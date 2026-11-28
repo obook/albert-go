@@ -8,7 +8,7 @@ Ce qui reste à faire, du plus simple au plus long. Le détail des failles est d
 - [ ] albert-atelier : passer aussi KaTeX de 0.16.47 à 0.18.11, même avis (GHSA-238p-pmpm-9mq7).
 - [ ] **E1** : demander aux administrateurs n8n une limite de débit par adresse IP sur le relais.
 - [ ] **E3, E5** : signaler à l'équipe de la Forge les en-têtes de sécurité manquants sur Pages.
-- [ ] Version en ligne : protéger la clé gardée dans le navigateur par une phrase de passe (WebCrypto : PBKDF2, puis AES-GCM).
+- [x] Version en ligne : clé chiffrée par une clé non exportable du navigateur (28/11/2026). Phrase de passe écartée : saisie à chaque ouverture, gain limité à la copie du profil.
 - [x] Relire `SECURITE.md` depuis le compteur d'appels : certaines lignes disent encore que le relais ne garde rien.
 
 ## Outils du modèle

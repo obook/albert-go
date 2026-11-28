@@ -59,6 +59,13 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
   documents et la bibliothèque de sources. En mode
   partagé, à cocher à la connexion ou dans les réglages, tout cela va dans `sessionStorage` et disparaît à
   la fermeture de l'onglet. Par défaut, dans `localStorage`, sans limite de durée.
+  La clé Albert y est chiffrée (AES-GCM 256, `socle/coffre.js`). La clé de
+  chiffrement reste dans IndexedDB (base `albert-go-coffre`) et le navigateur refuse
+  de l'exporter. La clé Albert n'apparaît donc plus en clair dans l'onglet Stockage
+  des outils de développement, ni dans une recherche de texte sur le disque. Elle reste
+  lisible dans la console et dans les requêtes de la page. Un script lancé dans la page
+  ou une copie complète du profil la retrouve. Si le navigateur ne peut pas chiffrer,
+  la clé n'est pas gardée.
   Les sources déposées dans Discussion ou Imprimerie vont dans une bibliothèque commune
   à toutes les conversations et à tous les documents (clé `bibliotheque`, dans `SENSIBLES`), gardée selon la même
   règle. Seul le texte lu est gardé, pas le fichier d'origine. Les sources cochées
