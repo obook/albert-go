@@ -16,7 +16,7 @@ set -eu
 
 PUBLIC="$(cd "$(dirname "$0")/.." && pwd)/public"
 SORTIE="$PUBLIC/images/lancement"
-FOND='#000091'
+FOND='#c24400'
 # Largeur du logo, en points CSS.
 LOGO=128
 
