@@ -17,6 +17,24 @@ const assert = require('node:assert');
 const { webkit, devices } = require('playwright');
 const { SAFARI_ANCIEN, SANS_WEBCRYPTO, servir, ouvrir } = require('./outils.js');
 
+/**
+ * Relais simulé : /stats et /models répondent, le reste est refusé.
+ * Sans /stats, le toast "relais indisponible" peut remplacer celui du coffre (vu sur la CI le 28/11/2026).
+ *
+ * @param {import('playwright').Route} route - Requête interceptée.
+ * @returns {Promise<void>}
+ */
+function relais(route) {
+    const url = route.request().url();
+    if (url.endsWith('/stats')) {
+        return route.fulfill({ json: { '2026-11-01': { appels: 1 } } });
+    }
+    if (url.endsWith('/models')) {
+        return route.fulfill({ json: { data: [{ id: 'albert-large', type: 'text-generation' }] } });
+    }
+    return route.abort();
+}
+
 test("iPad (WebKit) : la clé est chiffrée dans le stockage et la page reste connectée", async (t) => {
     const serveur = await servir();
     const origine = 'http://127.0.0.1:' + serveur.address().port;
@@ -59,7 +77,7 @@ test("iPad (WebKit) : sans WebCrypto, l'ancienne clé en clair est effacée et l
         serveur.close();
     });
     const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
-    await contexte.route((url) => url.origin !== origine, (route) => route.abort());
+    await contexte.route((url) => url.origin !== origine, relais);
     await contexte.addInitScript(SANS_WEBCRYPTO);
     await contexte.addInitScript(() => {
         localStorage.setItem('albert-go.cle', 'sk-test');
@@ -81,9 +99,7 @@ test("iPad (WebKit) : sans WebCrypto, la clé saisie n'est pas gardée et le mes
         serveur.close();
     });
     const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
-    await contexte.route((url) => url.origin !== origine, (route) => (route.request().url().endsWith('/models')
-        ? route.fulfill({ json: { data: [{ id: 'albert-large', type: 'text-generation' }] } })
-        : route.abort()));
+    await contexte.route((url) => url.origin !== origine, relais);
     await contexte.addInitScript(SANS_WEBCRYPTO);
     const page = await contexte.newPage();
 
