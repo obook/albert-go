@@ -73,11 +73,11 @@ Albert Go est un harnais agentique limité : dans Discussion, le modèle choisit
 python3 -m http.server 8642 -d public    # la version en ligne, sans serveur (origine acceptée par le relais n8n)
 node --test    # tests de la page
 .venv/bin/python -m pytest    # tests du serveur (.venv créé par local.sh)
-node --test tests/ipad.webkit.js    # la page dans WebKit, le moteur de l'iPad (Playwright, voir l'en-tête du fichier)
+node --test tests/webkit/*.webkit.js    # la page dans WebKit, le moteur de l'iPad (Playwright, voir tests/webkit/outils.js)
 outils/images-lancement.sh    # refait les images de lancement iOS (nouvel écran : une ligne dans ECRANS)
 ```
 
-GitHub lance ces tests à chaque pull request (`.github/workflows/tests.yml`). Un manque relevé sur un vrai iPad s'ajoute à `SAFARI_ANCIEN` dans `tests/ipad.webkit.js` : le WebKit de Playwright est plus récent que Safari sur un iPad pas à jour.
+GitHub lance ces tests à chaque pull request (`.github/workflows/tests.yml`). Un manque relevé sur un vrai iPad s'ajoute à `SAFARI_ANCIEN` dans `tests/webkit/outils.js` : le WebKit de Playwright est plus récent que Safari sur un iPad pas à jour.
 
 ### Traductions
 

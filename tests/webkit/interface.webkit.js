@@ -1,0 +1,132 @@
+/*
+ * webkit/interface.webkit.js
+ * Interface dans WebKit : menu du grand écran, "Effacer la clé et quitter"
+ * dans Réglages, synthèse vocale en ligne dans la carte Outils.
+ *
+ * Lancement : node --test tests/webkit/interface.webkit.js (Playwright, voir outils.js).
+ *
+ * Projet : Albert Go, https://github.com/obook/albert-go
+ * Auteur : O. Booklage
+ * Date : Octobre 2026
+ * Licence : GPL-3.0-or-later
+ */
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { webkit, devices } = require('playwright');
+const { servir, ouvrir, recharger } = require('./outils.js');
+
+test("Grand écran (WebKit) : le menu s'ouvre au lancement et reste ouvert après un clic au centre", async (t) => {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ viewport: { width: 1280, height: 800 }, serviceWorkers: 'block' });
+    await contexte.route((url) => url.origin !== origine, (route) => route.abort());
+    await contexte.addInitScript(() => {
+        localStorage.setItem('albert-go.cle', 'sk-test');
+        sessionStorage.setItem('albert-go.cle', 'sk-test');
+    });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on('pageerror', (err) => erreurs.push(String(err)));
+
+    await ouvrir(page, origine + '/');
+    assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé au lancement');
+    await page.click('#principal', { position: { x: 400, y: 300 } });
+    assert.ok(await page.evaluate(() => $('menu').open), 'menu replié par un clic au centre');
+    /* Seul son bouton le replie : ni une nouvelle discussion, ni un module, ni Imprimerie, ni Réglages. */
+    for (const choix of ['#nouvelle', '#nouveau-projet', '[data-outil="discuter"]', '#ouvrir-reglages']) {
+        /* Clic par script : le groupe des modules reste masqué tant qu'il n'y en a qu'un. */
+        assert.ok(await page.evaluate((choix) => {
+            const bouton = document.querySelector(choix);
+            if (bouton) {
+                bouton.click();
+            }
+            return !!bouton;
+        }, choix), 'bouton absent : ' + choix);
+        assert.ok(await page.evaluate(() => $('menu').open), 'menu replié par ' + choix);
+        await page.evaluate(() => $('reglages').open && $('reglages').close());
+    }
+    /* Ouvert comme replié, son bouton montre l'icône du volet. */
+    assert.ok(await page.isVisible('#ouvrir-menu .icone-volet'), 'pas d\'icône du volet sur le menu ouvert');
+    await page.click('#ouvrir-menu');
+    assert.ok(!await page.evaluate(() => $('menu').open), 'menu non replié par son bouton');
+    assert.ok(await page.isVisible('#ouvrir-menu .icone-volet'), 'pas d\'icône du volet sur le menu replié');
+    await page.click('#ouvrir-menu');
+
+    /* Bibliothèque en colonne (80rem) : sa flèche vers la droite la replie et s'en souvient. */
+    await page.click('#ouvrir-bibliotheque');
+    assert.ok(await page.evaluate(() => $('bibliotheque').open && !$('bibliotheque').matches(':modal')), 'bibliothèque pas en colonne');
+    await page.click('.fermer-bibliotheque');
+    assert.ok(!await page.evaluate(() => $('bibliotheque').open), 'bibliothèque non repliée par sa flèche');
+    assert.strictEqual(await page.evaluate(() => lire('bibliotheque-volet', null)), null);
+    await recharger(page);
+    assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé au rechargement');
+    assert.deepStrictEqual(erreurs, []);
+});
+
+test("iPad (WebKit) : 'Effacer la clé et quitter' est dans Réglages, Application", async (t) => {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
+    await contexte.route((url) => url.origin !== origine, (route) => route.abort());
+    await contexte.addInitScript(() => {
+        /* Clé conservée, le réglage par défaut : elle est dans localStorage. */
+        if (!sessionStorage.getItem('deja')) {
+            sessionStorage.setItem('deja', '1');
+            localStorage.setItem('albert-go.cle', 'sk-test');
+        }
+    });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on('pageerror', (err) => erreurs.push(String(err)));
+
+    await ouvrir(page, origine + '/');
+    assert.strictEqual(await page.locator('#menu #changer-cle').count(), 0, 'bouton encore dans le menu');
+    await page.evaluate(() => $('ouvrir-reglages').click());
+    await page.click('#reglages details:has(#changer-cle) > summary');
+    await page.click('#changer-cle');
+    await page.click('#confirmer-cle button[value=oui]');
+    assert.ok(!await page.evaluate(() => $('reglages').open), 'réglages restés ouverts');
+    assert.strictEqual(await page.evaluate(() => Albert.cle), null);
+    assert.strictEqual(await page.evaluate(() => localStorage.getItem('albert-go.cle')), null);
+    assert.deepStrictEqual(erreurs, []);
+});
+
+test("iPad (WebKit) : 'Autoriser la synthèse vocale en ligne' est dans Outils, sous les moteurs", async (t) => {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
+    await contexte.route((url) => url.origin !== origine, (route) => route.abort());
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on('pageerror', (err) => erreurs.push(String(err)));
+
+    await ouvrir(page, origine + '/');
+    assert.ok(await page.evaluate(() => $('choix-moteur').compareDocumentPosition($('voix-en-ligne')) & Node.DOCUMENT_POSITION_FOLLOWING),
+        'voix pas sous les moteurs');
+    await page.evaluate(() => $('ouvrir-reglages').click());
+    await page.click('#reglages details:has(#voix-en-ligne) > summary');
+    await page.click('label:has(#voix-en-ligne)');
+    assert.strictEqual(await page.evaluate(() => lire('voix-en-ligne', 'non')), 'oui');
+    /* Réglages conseillés de la carte Outils : voix de l'appareil seules. */
+    await page.click('#outils-conseilles');
+    assert.ok(!await page.evaluate(() => $('voix-en-ligne').checked), 'interrupteur resté coché');
+    assert.strictEqual(await page.evaluate(() => lire('voix-en-ligne', 'non')), 'non');
+    assert.deepStrictEqual(erreurs, []);
+});

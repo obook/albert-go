@@ -4,7 +4,7 @@ tests:
   script:
     - node --test tests/*.test.js tests/albert/*.test.js
     - npm i --no-save --no-audit --no-fund playwright@1.63.0
-    - node --test tests/ipad.webkit.js
+    - node --test tests/webkit/*.webkit.js
   rules:
     - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
 
