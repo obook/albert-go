@@ -63,8 +63,14 @@ async function validerCle() {
     }
     messageCle('', false);
     $('cle').value = '';
+    /* Retiré le 28/11/2026 : la clé était écrite en clair.
     Albert.cle = cle;
     ecrire('cle', cle);
+    */
+    if (!await Coffre.enregistrerCle(cle)) {
+        /* Ouvert avant la boîte de bienvenue, le message resterait sous son fond. */
+        $('bienvenue-cle').addEventListener('close', () => toast(t('toast.cle-non-conservee')), { once: true });
+    }
     afficherReglages();
     /* Ferme aussi la boîte. */
     afficher();

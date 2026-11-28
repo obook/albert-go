@@ -228,7 +228,7 @@ I18n.TEXTES.en = {
     /* Retiré le 24/11/2026 : 'cle.bienvenue': 'Your key is accepted. Ask your first question or choose a module in the menu.', */
     'cle.bienvenue': 'Your key is accepted.',
     'cle.label': 'Key',
-    'cle.stockee': '<ul><li>By default, "Keep it" is on: it stays in the browser\'s <code>localStorage</code> storage until you choose "Erase the key and quit" in the menu.</li><li>It only leaves this browser to reach Albert, through the <a href="https://n8n.incubateur.education.gouv.fr" target="_blank" rel="noopener noreferrer">relay of the Éducation nationale incubator</a>, which does not record it.</li></ul>',
+    'cle.stockee': '<ul><li>By default, "Keep it" is on: the key is encrypted in the browser\'s <em>localStorage</em> storage. It stays there until you choose "Erase the key and quit" in the menu.</li><li>It only leaves this browser to reach Albert, through the <a href="https://n8n.incubateur.education.gouv.fr" target="_blank" rel="noopener noreferrer">relay of the Éducation nationale incubator</a>, which does not record it.</li></ul>',
     'cle.demander': 'Request',
     'cle.verification': 'Checking the key...',
 
@@ -515,6 +515,7 @@ I18n.TEXTES.en = {
     'toast.telecharge': 'File downloaded: {nom}',
     'toast.telechargement-impossible': 'Download failed.',
     'toast.cle-effacee': 'Key erased from the browser',
+    'toast.cle-non-conservee': 'This browser cannot encrypt the key. You will have to enter it again next time.',
     'toast.relais-retabli': 'The Éducation nationale incubator relay is available.',
     'toast.partage-impossible': 'Change not possible: the data does not fit in the new storage.',
     'toast.conversation-supprimee': 'Conversation deleted.',
