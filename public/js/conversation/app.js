@@ -685,19 +685,30 @@ I18n.appliquer();
 afficherReglages();
 afficherTheme();
 afficherOutil();
-afficher();
-/* Origine refusée : le dire avant la saisie et fermer le champ, qui ne servirait à rien. */
-if (Albert.EN_LIGNE && !Albert.ORIGINES.includes(location.origin)) {
-    const origine = messageOrigine();
-    messageCle(origine.texte, true, origine.lien);
-    $('cle').disabled = true;
-    $('form-cle').querySelector('button[type="submit"]').disabled = true;
-}
-reprendreSources();
-if (Albert.pret()) {
-    rouvrirCourante();
-}
-chargerModeles();
+/* Le déchiffrement est asynchrone : on attend la clé avant de choisir l'écran. */
+Coffre.chargerCle().then((conservee) => {
+    afficher();
+    if (!conservee) {
+        toast(t('toast.cle-non-conservee'));
+    }
+    /* menu.js l'appelle avant que la clé soit lue. */
+    placerVolet();
+    /* Origine refusée : le dire avant la saisie et fermer le champ, qui ne servirait à rien. */
+    if (Albert.EN_LIGNE && !Albert.ORIGINES.includes(location.origin)) {
+        const origine = messageOrigine();
+        messageCle(origine.texte, true, origine.lien);
+        $('cle').disabled = true;
+        $('form-cle').querySelector('button[type="submit"]').disabled = true;
+    }
+    reprendreSources();
+    if (Albert.pret()) {
+        rouvrirCourante();
+    }
+    chargerModeles();
+}).finally(() => {
+    /* Les tests attendent cette marque. */
+    document.documentElement.dataset.pret = '';
+});
 /* Application sans clé : proposer aussi d'ouvrir le .env (standalone/preload.js).
    Ailleurs, l'écran de la clé suffit (Albert.CLE_PAGE). */
 if (Serveur.cleAbsente && window.Application) {

@@ -228,7 +228,7 @@ I18n.TEXTES.es = {
     /* Retiré le 24/11/2026 : 'cle.bienvenue': 'Su clave ha sido aceptada. Haga su primera pregunta o elija un módulo en el menú.', */
     'cle.bienvenue': 'Su clave ha sido aceptada.',
     'cle.label': 'Clave',
-    'cle.stockee': '<ul><li>Por defecto, "Conservarla" está activado: se queda en el almacenamiento <code>localStorage</code> del navegador hasta que elija "Borrar la clave y salir" en el menú.</li><li>Solo sale de este navegador para llegar a Albert, a través del <a href="https://n8n.incubateur.education.gouv.fr" target="_blank" rel="noopener noreferrer">relé de la incubadora de la Éducation nationale</a>, que no la guarda.</li></ul>',
+    'cle.stockee': '<ul><li>Por defecto, "Conservarla" está activado: la clave está cifrada en el almacenamiento <em>localStorage</em> del navegador. Se queda allí hasta que elija "Borrar la clave y salir" en el menú.</li><li>Solo sale de este navegador para llegar a Albert, a través del <a href="https://n8n.incubateur.education.gouv.fr" target="_blank" rel="noopener noreferrer">relé de la incubadora de la Éducation nationale</a>, que no la guarda.</li></ul>',
     'cle.demander': 'Solicitar',
     'cle.verification': 'Comprobando la clave...',
 
@@ -515,6 +515,7 @@ I18n.TEXTES.es = {
     'toast.telecharge': 'Archivo descargado: {nom}',
     'toast.telechargement-impossible': 'No se pudo descargar.',
     'toast.cle-effacee': 'Clave borrada del navegador',
+    'toast.cle-non-conservee': 'Este navegador no puede cifrar la clave. Tendrá que introducirla de nuevo la próxima vez.',
     'toast.relais-retabli': 'El relé de la incubadora de la Éducation nationale está disponible.',
     'toast.partage-impossible': 'Cambio imposible: los datos no caben en el nuevo almacenamiento.',
     'toast.conversation-supprimee': 'Conversación eliminada.',

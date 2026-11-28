@@ -8,7 +8,7 @@
 # Journal du démarrage automatique (deploiement/demarrage.sh).
 /albert-go.log*
 
-# Playwright pour tests/ipad.webkit.js, installé sans être enregistré.
+# Playwright pour tests/webkit/, installé sans être enregistré.
 node_modules/
 .venv/
 __pycache__/

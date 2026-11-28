@@ -297,10 +297,12 @@ const reglages = {
     cleRecherche: lire('cle-recherche', null)
 };
 
-/* En ligne ou serveur sans clé, celle de l'utilisateur ; sinon le serveur garde la sienne. */
+/* Retiré le 28/11/2026 : la clé est chiffrée, Coffre.chargerCle (app.js) la lit.
+// En ligne ou serveur sans clé, celle de l'utilisateur ; sinon le serveur garde la sienne.
 if (Albert.CLE_PAGE) {
     Albert.cle = lire('cle', null);
 }
+*/
 if (typeof Lecture !== 'undefined') {
     Lecture.enLigne = reglages.voixEnLigne;
 }

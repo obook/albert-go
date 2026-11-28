@@ -228,7 +228,7 @@ I18n.TEXTES.de = {
     /* Retiré le 24/11/2026 : 'cle.bienvenue': 'Ihr Schlüssel wurde akzeptiert. Stellen Sie Ihre erste Frage oder wählen Sie ein Modul im Menü.', */
     'cle.bienvenue': 'Ihr Schlüssel wurde akzeptiert.',
     'cle.label': 'Schlüssel',
-    'cle.stockee': '<ul><li>Standardmäßig ist "Im Browser behalten" aktiviert: er bleibt im Speicher <code>localStorage</code> des Browsers, bis Sie im Menü "Schlüssel löschen und beenden" wählen.</li><li>Er verlässt diesen Browser nur, um Albert zu erreichen, über das <a href="https://n8n.incubateur.education.gouv.fr" target="_blank" rel="noopener noreferrer">Relais des Inkubators der Éducation nationale</a>, das ihn nicht speichert.</li></ul>',
+    'cle.stockee': '<ul><li>Standardmäßig ist "Im Browser behalten" aktiviert: Der Schlüssel ist im Speicher <em>localStorage</em> des Browsers verschlüsselt. Er bleibt dort, bis Sie im Menü "Schlüssel löschen und beenden" wählen.</li><li>Er verlässt diesen Browser nur, um Albert zu erreichen, über das <a href="https://n8n.incubateur.education.gouv.fr" target="_blank" rel="noopener noreferrer">Relais des Inkubators der Éducation nationale</a>, das ihn nicht speichert.</li></ul>',
     'cle.demander': 'Beantragen',
     'cle.verification': 'Schlüssel wird geprüft...',
 
@@ -515,6 +515,7 @@ I18n.TEXTES.de = {
     'toast.telecharge': 'Datei heruntergeladen: {nom}',
     'toast.telechargement-impossible': 'Download fehlgeschlagen.',
     'toast.cle-effacee': 'Schlüssel aus dem Browser gelöscht',
+    'toast.cle-non-conservee': 'Dieser Browser kann den Schlüssel nicht verschlüsseln. Sie müssen ihn beim nächsten Öffnen erneut eingeben.',
     'toast.relais-retabli': 'Das Relais des Inkubators der Éducation nationale ist verfügbar.',
     'toast.partage-impossible': 'Wechsel nicht möglich: Die Daten passen nicht in den neuen Speicher.',
     'toast.conversation-supprimee': 'Gespräch gelöscht.',

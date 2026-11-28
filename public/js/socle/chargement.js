@@ -11,7 +11,7 @@
  * Les scripts cherchent leurs éléments dès leur exécution : ils ne partent
  * qu'une fois tout le HTML en place. Pas de preload : WebKit garde l'échec
  * d'un script préchargé et le rechargement de theme.js ne réparait plus rien.
- * À la fin, <html data-pret> signale aux tests que la page est prête.
+ * app.js pose <html data-pret> quand la clé est lue : les tests attendent cette marque.
  *
  * Projet : Albert Go, https://github.com/obook/albert-go
  * Auteur : O. Booklage
@@ -67,6 +67,7 @@ const SCRIPTS = [
     'js/tools/services/services.js',
     'js/tools/recherche/outils-modele.js',
     'js/socle/stockage.js',
+    'js/socle/coffre.js',
     'js/bibliotheque/pause.js',
     'js/bibliotheque/projet.js',
     'js/interface/affichage.js',
@@ -179,9 +180,11 @@ function chargerScripts() {
         script.dataset.lancement = '';
         document.body.append(script);
     }
+    /* Retiré le 28/11/2026 : app.js pose data-pret après la lecture de la clé.
     document.body.lastElementChild.addEventListener('load', () => {
         document.documentElement.dataset.pret = '';
     });
+    */
 }
 
 /**
