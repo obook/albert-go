@@ -8,6 +8,7 @@ Ce qui reste à faire, du plus simple au plus long. Le détail des failles est d
 - [ ] albert-atelier : passer aussi KaTeX de 0.16.47 à 0.18.11, même avis (GHSA-238p-pmpm-9mq7).
 - [ ] **E1** : demander aux administrateurs n8n une limite de débit par adresse IP sur le relais.
 - [ ] **E3, E5** : signaler à l'équipe de la Forge les en-têtes de sécurité manquants sur Pages.
+- [ ] Version en ligne : protéger la clé gardée dans le navigateur par une phrase de passe (WebCrypto : PBKDF2, puis AES-GCM).
 - [x] Relire `SECURITE.md` depuis le compteur d'appels : certaines lignes disent encore que le relais ne garde rien.
 
 ## Outils du modèle
@@ -54,6 +55,13 @@ Ce qui reste à faire, du plus simple au plus long. Le détail des failles est d
 
 - [ ] Niveau et matière (MR 2 du plan de fusion avec l'atelier) : choix dans le volet, consigne du serveur avec les extraits des programmes du BO dans `programmes/`.
 - [x] llm-proxy : inutile, `regulation.py` gère déjà le quota. À revoir si d'autres outils partagent le compte Albert sur radio-host.
+- [ ] Régulation : lire les limites de chaque modèle dans `/v1/limits` au lieu de la table `RPM_PAR_MODELE` de `regulation.py`.
+
+## Relais n8n et API Albert
+
+- [ ] Longues réponses en ligne : l'hébergeur de l'instance n8n (Scalingo) couperait une requête restée sans réponse au-delà de 30 à 60 s (non vérifié). Le relais attend 120 s. Poser depuis Pages une question à longue réponse. Si la coupure se confirme : la page dépose la demande, n8n interroge Albert en arrière-plan et garde la réponse dans une Data table, la page la relève par appels de moins de 30 s.
+- [ ] Consommation : ajouter au relais les routes `me/usage` (consommation jour par jour) et `limits` (limites par modèle et reste), puis les afficher dans Réglages. Noms des routes à confirmer dans la spécification d'Albert.
+- [ ] Consigner dans `docs/` les écarts vérifiés entre l'API Albert et celle d'OpenAI (champs refusés, valeurs par défaut, limites), chacun avec sa date de vérification.
 
 ## Réglages du modèle
 
@@ -79,6 +87,7 @@ Mesure du 11/11/2026 avec Large, 6 questions x 3, sans outils : les réponses so
 ## Interface
 
 - [ ] Script perdu au lancement : sur le Pixel 8, `rendu/images.js` et `rendu/export.js` n'étaient pas arrivés (10/11/2026), plus d'images ni d'exports. La page se recharge maintenant d'elle-même, mais la cause reste inconnue. Si ça revient, lire l'état par adb et CDP avant de recharger (note Obsidian "debogage-pixel8").
+- [ ] Accessibilité : passer axe-core (WCAG 2.1 AA) dans les tests Playwright, en thème clair et en thème sombre. Premier pas vers un audit RGAA.
 - [x] Grand écran : le titre de la conversation dans le bouton du volet, comme sur L'Assistant de la DINUM. Fait le 14/10/2026, dans l'en-tête à côté du bouton.
 
 ## À surveiller
