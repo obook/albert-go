@@ -15,20 +15,32 @@
 
 Object.assign(Albert, {
     /*
-    Liste de secours si /v1/models ne répond pas (relevée le 2 octobre 2026).
+    Liste de secours si /v1/models ne répond pas (relevée le 2 décembre 2026).
     Albert peut changer le modèle derrière un alias : /v1/models fait foi.
     */
     MODELES: [
-        { id: 'openweight-code', nom: 'Code', reel: 'qwen3-coder-30b-A3b-instruct', type: 'texte', contexte: 262144 },
-        { id: 'deepseek-v4-flash-0731', nom: 'DeepSeek V4 Flash', reel: 'deepseek-ai/DeepSeek-V4-Flash-0731', type: 'texte', contexte: 131072 },
-        { id: 'gemma-4-31b-it', nom: 'Gemma 4 31B', reel: 'google/gemma-4-31B-it', type: 'texte-images', contexte: 262144 },
+        { id: 'openweight-code', nom: 'Code', reel: 'deepseek-ai/DeepSeek-V4-Flash-0731', type: 'texte', contexte: 131072 },
         { id: 'openweight-large', nom: 'Large', reel: 'openai/gpt-oss-120b', type: 'texte', contexte: 131072 },
-        { id: 'openweight-medium', nom: 'Medium', reel: 'mistral-small-3-2-24b-instruct-2506', type: 'texte-images', contexte: 128000 },
-        { id: 'openweight-small', nom: 'Small', reel: 'ministral-3-8b-instruct-2512', type: 'texte-images', contexte: 262144 }
+        { id: 'openweight-medium', nom: 'Medium', reel: 'google/gemma-4-31B-it', type: 'texte-images', contexte: 131072 },
+        { id: 'openweight-small', nom: 'Small', reel: 'mistralai/Ministral-3-8B-Instruct-2512', type: 'texte-images', contexte: 262144 }
     ],
 
     /** Modèles préférés pour répondre à une question avec image, quand le modèle choisi ne les lit pas. */
-    MODELES_IMAGES: ['gemma-4-31b-it', 'openweight-medium'],
+    MODELES_IMAGES: ['openweight-medium'],
+
+    /**
+     * Modèle choisi dans les réglages.
+     *
+     * @param {Object[]} modeles - Modèles disponibles.
+     * @param {string} id - Identifiant enregistré : un alias, ou un ancien nom devenu alias.
+     * @returns {Object} Ce modèle, sinon le modèle conseillé, sinon le premier.
+     */
+    modeleChoisi(modeles, id) {
+        return modeles.find(m => m.id === id)
+            || modeles.find(m => (m.noms || []).includes(id))
+            || modeles.find(m => m.id === this.CONSEILLES.modele)
+            || modeles[0];
+    },
 
     /**
      * Demande la liste des modèles à Albert.
@@ -61,7 +73,7 @@ Object.assign(Albert, {
      * "id" sert de repli.
      *
      * @param {Object[]} liste - Modèles bruts renvoyés par /v1/models.
-     * @returns {Object[]} Modèles { id, nom, reel, type, contexte }.
+     * @returns {Object[]} Modèles { id, noms, nom, reel, type, contexte }.
      */
     normaliserModeles(liste) {
         return liste
@@ -77,6 +89,7 @@ Object.assign(Albert, {
                     || (connu && connu.type === 'texte-images');
                 return {
                     id: alias,
+                    noms: [m.id, ...(m.aliases || [])],
                     nom: connu ? connu.nom : this.nomCourt(alias),
                     reel: (m.aliases || []).find(a => a.includes('/')) || m.id,
                     type: images ? 'texte-images' : 'texte',

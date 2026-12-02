@@ -313,10 +313,10 @@ let modelesDispo = Albert.MODELES;
 /**
  * Modèle choisi dans les réglages.
  *
- * @returns {Object} Le modèle choisi, ou le premier de la liste s'il n'existe plus.
+ * @returns {Object} Le modèle choisi, ou le modèle conseillé s'il n'existe plus.
  */
 function modeleActuel() {
-    return modelesDispo.find(m => m.id === reglages.modele) || modelesDispo[0];
+    return Albert.modeleChoisi(modelesDispo, reglages.modele);
 }
 
 /** Messages de la conversation en cours : { role, content, affiche? } (affiche : texte de la bulle). */
