@@ -65,11 +65,11 @@ test('normaliserModeles : format de llm-proxy, id = alias, modèle réel parmi l
 test('normaliserModeles : lecteur d\'images connu même si Albert le dit text-generation', () => {
     /* Albert du 10/11/2026 : plus de type image-text-to-text, Large répondait sans voir la photo. */
     const liste = [
-        { id: 'gemma-4-31b-it', type: 'text-generation', aliases: ['google/gemma-4-31B-it'] },
+        { id: 'gemma-4-31b-it', type: 'text-generation', aliases: ['google/gemma-4-31B-it', 'openweight-medium'] },
         { id: 'gpt-oss-120b', type: 'text-generation', aliases: ['openweight-large', 'openai/gpt-oss-120b'] }
     ];
     assert.deepStrictEqual(Albert.normaliserModeles(liste).map(m => [m.id, m.type]),
-        [['gemma-4-31b-it', 'texte-images'], ['openweight-large', 'texte']]);
+        [['openweight-large', 'texte'], ['openweight-medium', 'texte-images']]);
 });
 
 test('normaliserModeles : input_modalities annoncé par Albert (OpenGateLLM #641)', () => {
@@ -82,26 +82,37 @@ test('normaliserModeles : input_modalities annoncé par Albert (OpenGateLLM #641
 });
 
 test('MODELES : chaque modèle de secours figure dans /v1/models', () => {
-    /* Modèles de conversation relevés sur Albert le 2 octobre 2026. */
+    /* Modèles de conversation relevés sur Albert le 2 décembre 2026. Albert les
+       dit tous text-generation : la liste de secours sait qui lit les images. */
     const liste = [
-        { id: 'openweight-large', model_type: 'text-generation', aliases: ['openweight-large', 'openai/gpt-oss-120b'], max_context_length: 131072 },
-        { id: 'openweight-code', model_type: 'text-generation', aliases: ['openweight-code', 'Qwen/Qwen3-Coder-30B-A3B-Instruct'], max_context_length: 262144 },
-        { id: 'openweight-small', model_type: 'image-text-to-text', aliases: ['openweight-small', 'mistralai/Ministral-3-8B-Instruct-2512'], max_context_length: 262144 },
-        { id: 'openweight-medium', model_type: 'image-text-to-text', aliases: ['openweight-medium', 'mistralai/Mistral-Small-3.2-24B-Instruct-2506'], max_context_length: 128000 },
-        { id: 'deepseek-v4-flash-0731', model_type: 'text-generation', aliases: ['deepseek-ai/DeepSeek-V4-Flash-0731', 'deepseek-v4-flash'], max_context_length: 131072 },
-        { id: 'gemma-4-31b-it', model_type: 'image-text-to-text', aliases: ['google/gemma-4-31B-it'], max_context_length: 262144 }
+        { id: 'deepseek-v4-flash-0731', type: 'text-generation', aliases: ['deepseek-ai/DeepSeek-V4-Flash-0731', 'deepseek-v4-flash', 'openweight-code'], max_context_length: 131072 },
+        { id: 'gemma-4-31b-it', type: 'text-generation', aliases: ['google/gemma-4-31B-it', 'openweight-medium'], max_context_length: 131072 },
+        { id: 'gpt-oss-120b', type: 'text-generation', aliases: ['openweight-large', 'openai/gpt-oss-120b'], max_context_length: 131072 },
+        { id: 'ministral-3-8b-instruct-2512', type: 'text-generation', aliases: ['mistralai/Ministral-3-8B-Instruct-2512', 'openweight-small'], max_context_length: 262144 }
     ];
-    const reels = Albert.normaliserModeles(liste).map(m => [m.id, m.type, m.contexte]);
-    for (const m of Albert.MODELES) assert.deepStrictEqual(reels.find(r => r[0] === m.id), [m.id, m.type, m.contexte]);
+    assert.deepStrictEqual(
+        Albert.normaliserModeles(liste).map(m => [m.id, m.nom, m.reel, m.type, m.contexte]),
+        Albert.MODELES.map(m => [m.id, m.nom, m.reel, m.type, m.contexte]));
+});
+
+test('modeleChoisi : un ancien nom retrouve son alias, un modèle disparu donne le conseillé', () => {
+    const modeles = Albert.normaliserModeles([
+        { id: 'deepseek-v4-flash-0731', type: 'text-generation', aliases: ['openweight-code'] },
+        { id: 'gemma-4-31b-it', type: 'text-generation', aliases: ['openweight-medium'] },
+        { id: 'gpt-oss-120b', type: 'text-generation', aliases: ['openweight-large'] }
+    ]);
+    const choisi = id => Albert.modeleChoisi(modeles, id).id;
+    assert.strictEqual(choisi('openweight-medium'), 'openweight-medium');
+    assert.strictEqual(choisi('gemma-4-31b-it'), 'openweight-medium');
+    assert.strictEqual(choisi('qwen3-coder-30b-A3b-instruct'), 'openweight-large');
+    assert.strictEqual(Albert.modeleChoisi([modeles[0]], 'inconnu'), modeles[0]);
 });
 
 test('modeleImages : le modèle choisi s\'il lit les images, sinon le préféré, sinon aucun', () => {
     const large = { id: 'openweight-large', type: 'texte' };
     const small = { id: 'openweight-small', type: 'texte-images' };
     const medium = { id: 'openweight-medium', type: 'texte-images' };
-    const gemma = { id: 'gemma-4-31b-it', type: 'texte-images' };
-    assert.strictEqual(Albert.modeleImages([large, small, medium, gemma], small), small);
-    assert.strictEqual(Albert.modeleImages([large, small, medium, gemma], large), gemma);
+    assert.strictEqual(Albert.modeleImages([large, small, medium], small), small);
     assert.strictEqual(Albert.modeleImages([large, small, medium], large), medium);
     assert.strictEqual(Albert.modeleImages([large, small], large), small);
     assert.strictEqual(Albert.modeleImages([large], large), null);
