@@ -134,7 +134,7 @@ const Albert = {
     /* Lecture des réponses (variantes, langue, calcul, Mermaid) : albert/reponses.js. */
 
     /** Réglages conseillés, aussi utilisés au premier lancement. */
-    CONSEILLES: { modele: 'openweight-large', temperature: 0.2, topK: 40, echanges: 11 },
+    CONSEILLES: { modele: 'openweight-medium', temperature: 0.2, topK: 40, echanges: 11 },
 
     /** Position du curseur de contexte qui veut dire "toute la conversation". */
     ECHANGES_TOUS: 11,

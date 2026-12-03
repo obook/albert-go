@@ -255,7 +255,7 @@ I18n.TEXTES.en = {
 
     /* Settings. */
     'reglages.titre': 'Settings',
-    'reglages.conseil': 'Recommended: Large model, whole conversation sent, temperature 0.2, top-k 40.',
+    'reglages.conseil': 'Recommended: Medium model, whole conversation sent, temperature 0.2, top-k 40.',
     'reglages.conseil-outils': 'Recommended: all tools on, Internet off, Wikipedia as search engine, device voices only.',
     'reglages.conseil-competences': 'Recommended: all skills on.',
     'reglages.conseil-application': 'Recommended: name Albert Go, ideas hidden, key kept.',

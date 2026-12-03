@@ -255,7 +255,7 @@ I18n.TEXTES.fr = {
 
     /* Réglages. */
     'reglages.titre': 'Réglages',
-    'reglages.conseil': 'Conseillé : modèle Large, toute la conversation envoyée, température 0,2, top-k 40.',
+    'reglages.conseil': 'Conseillé : modèle Medium, toute la conversation envoyée, température 0,2, top-k 40.',
     'reglages.conseil-outils': 'Conseillé : tous les outils activés, Internet désactivé, moteur Wikipédia, voix de l\'appareil seules.',
     'reglages.conseil-competences': 'Conseillé : toutes les compétences activées.',
     'reglages.conseil-application': 'Conseillé : nom Albert Go, idées masquées, clé conservée.',

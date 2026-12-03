@@ -104,7 +104,7 @@ test('modeleChoisi : un ancien nom retrouve son alias, un modèle disparu donne 
     const choisi = id => Albert.modeleChoisi(modeles, id).id;
     assert.strictEqual(choisi('openweight-medium'), 'openweight-medium');
     assert.strictEqual(choisi('gemma-4-31b-it'), 'openweight-medium');
-    assert.strictEqual(choisi('qwen3-coder-30b-A3b-instruct'), 'openweight-large');
+    assert.strictEqual(choisi('qwen3-coder-30b-A3b-instruct'), 'openweight-medium');
     assert.strictEqual(Albert.modeleChoisi([modeles[0]], 'inconnu'), modeles[0]);
 });
 
