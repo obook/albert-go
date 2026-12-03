@@ -124,9 +124,12 @@ test("iPad (WebKit) : 'Autoriser la synthèse vocale en ligne' est dans Outils, 
     await page.click('#reglages details:has(#voix-en-ligne) > summary');
     await page.click('label:has(#voix-en-ligne)');
     assert.strictEqual(await page.evaluate(() => lire('voix-en-ligne', 'non')), 'oui');
-    /* Réglages conseillés de la carte Outils : voix de l'appareil seules. */
+    /* Réglages conseillés de la carte Outils : Internet désactivé, Wikipédia seul, voix de l'appareil seules. */
     await page.click('#outils-conseilles');
     assert.ok(!await page.evaluate(() => $('voix-en-ligne').checked), 'interrupteur resté coché');
     assert.strictEqual(await page.evaluate(() => lire('voix-en-ligne', 'non')), 'non');
+    assert.deepStrictEqual(await page.evaluate(() => [lire('recherche', null), lire('fournisseurs', null)]), ['non', 'wikipedia']);
+    assert.ok(!await page.evaluate(() => $('recherche-reglage').checked), 'Internet resté activé');
+    assert.deepStrictEqual(await page.evaluate(() => [...$('moteurs').querySelectorAll('input:checked')].map(c => c.value)), ['wikipedia']);
     assert.deepStrictEqual(erreurs, []);
 });
