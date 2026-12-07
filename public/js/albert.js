@@ -293,8 +293,22 @@ const Albert = {
         if (!piece) {
             return question;
         }
-        const fichier = t('demande.fichier', { nom: piece.nom, texte: piece.texte });
-        return (question ? question + '\n\n' : '') + fichier;
+        return (question ? question + '\n\n' : '') + this.blocFichier(piece.nom, piece.texte);
+    },
+
+    /**
+     * Contenu d'un fichier pour le modèle, entre deux balises au nom tiré au hasard.
+     *
+     * Le texte ne peut pas fermer une balise dont il ignore le nom : une consigne glissée
+     * dans un document reste du contenu (repris de prompt_boundary, Conversations de la DINUM).
+     *
+     * @param {string} nom - Nom du fichier.
+     * @param {string} texte - Contenu du fichier.
+     * @returns {string} Bloc à joindre à la demande.
+     */
+    blocFichier(nom, texte) {
+        const hasard = [...crypto.getRandomValues(new Uint8Array(8))].map(o => o.toString(16).padStart(2, '0')).join('');
+        return t('demande.fichier', { nom: nom, texte: texte, balise: 'document-' + hasard });
     },
 
     /**

@@ -64,12 +64,12 @@ test("iPad (WebKit) : 'Modifier la source' remplace son texte et son nom sans la
         serveur.close();
     });
     const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
-    /* Albert simulé : chaque fiche reprend le texte lu, pour voir laquelle est gardée. */
+    /* Albert simulé : chaque fiche reprend le texte lu entre ses balises, pour voir laquelle est gardée. */
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
             return route.abort();
         }
-        const lu = route.request().postDataJSON().messages.at(-1).content;
+        const lu = route.request().postDataJSON().messages.at(-1).content.match(/<(document-[0-9a-f]{16})>\n([\s\S]*)\n<\/\1>/)[2];
         return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ resume: lu, themes: [], questions: [] }) } }] } });
     });
     await contexte.addInitScript(SAFARI_ANCIEN);

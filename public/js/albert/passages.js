@@ -124,7 +124,7 @@ Object.assign(Albert, {
             }
             blocs.at(-1).passages.push(entete + '\n' + p.texte);
         }
-        return [t('demande.citer'), ...blocs.map(b => t('demande.fichier', { nom: b.nom, texte: b.passages.join('\n\n') }))].join('\n\n');
+        return [t('demande.citer'), ...blocs.map(b => this.blocFichier(b.nom, b.passages.join('\n\n')))].join('\n\n');
     },
 
     /**

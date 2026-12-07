@@ -653,7 +653,7 @@ function redigerGuide(nom) {
     if (!guidesEnCours.has(nom)) {
         const texte = bibliotheque.find(d => d.nom === nom).texte;
         const promesse = fileGuides
-            .then(() => Albert.repondre(Albert.demandeGuide(modeleActuel().id, texte), new AbortController().signal))
+            .then(() => Albert.repondre(Albert.demandeGuide(modeleActuel().id, nom, texte), new AbortController().signal))
             .then((reponse) => {
                 const guide = Albert.lireGuide(reponse.texte);
                 if (!guide) {
