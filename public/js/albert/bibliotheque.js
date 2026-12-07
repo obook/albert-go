@@ -33,7 +33,7 @@ Object.assign(Albert, {
      */
     joindreDocuments(documents) {
         /* ponytail: documents envoyés en entier ; recherche dans les documents (RAG) s'ils dépassent le contexte. */
-        return documents.map(d => t('demande.fichier', { nom: d.nom, texte: d.texte })).join('\n\n');
+        return documents.map(d => this.blocFichier(d.nom, d.texte)).join('\n\n');
     },
 
     /**
@@ -173,10 +173,11 @@ Object.assign(Albert, {
      * Demande le guide d'une source : résumé, thèmes clés et questions, en JSON.
      *
      * @param {string} modele - Alias du modèle.
+     * @param {string} nom - Nom de la source.
      * @param {string} texte - Texte de la source.
      * @returns {Object} Corps pour repondre.
      */
-    demandeGuide(modele, texte) {
+    demandeGuide(modele, nom, texte) {
         return {
             model: modele,
             /* Pas 0 : "Refaire le guide" en donnerait presque le même. */
@@ -184,7 +185,7 @@ Object.assign(Albert, {
             response_format: { type: 'json_object' },
             messages: [
                 { role: 'system', content: t('guide.consigne') },
-                { role: 'user', content: texte }
+                { role: 'user', content: this.blocFichier(nom, texte) }
             ]
         };
     },
