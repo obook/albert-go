@@ -1,0 +1,55 @@
+# Tests du skill mathématiques
+
+Essais du 8 décembre 2026 par llm-proxy, avec la consigne de Discussion
+d'albert-go, les compétences d'écriture, les outils locaux, Internet coupé et
+une température de 0,2. Le skill était placé dans la consigne système.
+
+## Appel de la calculatrice (Medium)
+
+| Consigne donnée | Réponses avec calculatrice |
+|---|---|
+| "Vérifie tes résultats à la calculatrice avant de répondre" | 0 sur 28 |
+| La même, en forçant l'outil (`tool_choice: required`) | 0 sur 6 |
+| Le skill | 58 sur 58 |
+
+Le skill demande de calculer avant d'écrire les propositions. La première
+consigne demandait de vérifier après coup et Medium s'en passait.
+
+À la question "Tu as vérifié ?", posée après un QCM écrit sans calculatrice,
+Medium avec le skill l'a appelée 3 fois sur 4 et a répondu "non" la quatrième.
+
+## Bonne réponse dans les QCM (Medium)
+
+Avec la version actuelle du skill, 18 QCM de 6e sur les priorités opératoires
+et le périmètre : les 90 lignes contiennent la bonne réponse.
+
+Sans le skill, sur 6 QCM des mêmes sujets, Medium la donnait aussi dans les 30
+lignes, en calculant de tête. Le skill fait appeler la calculatrice, mais ces
+essais ne montrent pas qu'il réduit les erreurs.
+
+## Comparaison des modèles
+
+6 QCM par modèle, avec le skill.
+
+| Modèle | Temps moyen | Calculs demandés par QCM | Défauts vus |
+|---|---|---|---|
+| Medium | 13 s | 5 ou plus | aucun |
+| Large | 13 s | 2 au plus | solutions écrites au-dessus du tableau 2 fois sur 6 |
+| Code | 18 s | 5 | 1 réponse sur 6 sans retour après 180 s, hors moyenne |
+| Small | 3 s | 5 ou plus | au moins 4 lignes sans la bonne réponse |
+
+Large demande un calcul à la fois et l'application n'accorde que deux tours
+d'outils. Medium reste le meilleur choix sur ces sujets.
+
+## Limites
+
+- La calculatrice ne vérifie que le calcul envoyé. Dans un essai, Medium a
+  envoyé `2 * 8` pour le périmètre d'un carré de côté 8.
+- Dans l'application, un QCM contenait une question mal posée sans bonne
+  réponse. La règle sur les énoncés date de ce cas, qui n'a pas été reproduit.
+- Une question sur le périmètre s'est réduite à `E = 4 × 3,5`, sans énoncé.
+- Restent à tester : l'ajout du skill par la bibliothèque, un Bulletin
+  officiel coché, Internet activé et les niveaux au-dessus de la 6e.
+
+Relisez un QCM avant de le distribuer. Les scripts de mesure ne sont pas dans
+le dépôt.
