@@ -46,6 +46,14 @@ def test_cle_refusee_par_albert(kiosque_client, albert):
     assert not kiosque.session_active()
 
 
+def test_formulaire_trop_long_renvoie_a_la_page(kiosque_client, albert):
+    """Un long texte collé à la place de la clé : la page de connexion et son message, pas un JSON brut."""
+    reponse = _ouvrir(kiosque_client, "’" * 500)
+    assert reponse.status_code == 302
+    assert reponse.headers["Location"] == "/kiosque?erreur=cle-refusee"
+    assert albert.recues == [] and not kiosque.session_active()
+
+
 def test_cle_vide(kiosque_client):
     reponse = _ouvrir(kiosque_client, "  ")
     assert reponse.headers["Location"] == "/kiosque?erreur=cle-requise"

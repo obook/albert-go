@@ -171,10 +171,11 @@ class Gestionnaire(http.server.BaseHTTPRequestHandler):
             return -1
 
     def _formulaire(self):
-        """Champs d'un formulaire POST (4 Ko au plus), ou None après avoir répondu 400."""
+        """Champs d'un formulaire POST (4 Ko au plus), ou None après avoir renvoyé à la page de connexion."""
         taille = self._longueur_corps()
         if not 0 <= taille <= FORMULAIRE_MAX:
-            relais.repondre_json(self, 400, {"detail": "Formulaire invalide."})
+            # Long texte collé à la place de la clé : retour à la page, pas un JSON brut. Corps non lu.
+            self._rediriger("/kiosque?erreur=cle-refusee")
             self.close_connection = True
             return None
         texte = self.rfile.read(taille).decode("utf-8", "replace")
