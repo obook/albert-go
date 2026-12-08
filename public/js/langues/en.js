@@ -253,6 +253,7 @@ I18n.TEXTES.en = {
     'duree': '{secondes} s',
     'attente.lente': 'Albert is busy. The answer is on its way.',
     'attente.longue': 'Still waiting. You can click Stop and try again.',
+    'attente.suite': 'Continuing the document, part {numero}...',
 
     /* Settings. */
     'reglages.titre': 'Settings',
@@ -543,6 +544,8 @@ I18n.TEXTES.en = {
     'etat.annulee': 'Question cancelled.',
     'etat.modification': 'Edit the question, then send it.',
     'etat.coupee': 'Answer cut off: it was too long; the end is missing.',
+    'etat.coupee-imprimerie': 'Incomplete document: it is too long to be written in one go in the online version. Choose the Large model, which is faster, or continue in a new document.',
+    'etat.coupee-imprimerie-large': 'Incomplete document: it is too long to be written in one go in the online version. Continue in a new document.',
     'etat.attendre-lecture': 'Wait until the file has been read.',
     'etat.lecture-image': 'Albert is reading the image...',
     'etat.lecture-audio': 'Albert is transcribing the recording...',
@@ -563,6 +566,9 @@ I18n.TEXTES.en = {
     'erreur.relais-hs-en-ligne': 'The Éducation nationale incubator relay is unavailable. Try again later.',
     'erreur.relais-coupure': 'The relay cut the answer off after {secondes} s: Albert was taking too long to write it. Ask for a shorter answer or split the request, or try again a little later.',
     'erreur.relais-coupure-imprimerie': 'The relay cut the answer off: Albert rewrites the whole document with each request, and this one has become too long for the online version. Choose the Large model, which is faster, or continue in a new document.',
+    'erreur.document-trop-long': 'The document has become too long to be rewritten in the online version: the request did not go through and the document stays as it was. Choose the Large model, which is faster, or continue in a new document.',
+    'erreur.document-trop-long-large': 'The document has become too long to be rewritten in the online version: the request did not go through and the document stays as it was. Continue in a new document.',
+    'erreur.relais-coupure-imprimerie-large': 'The relay cut the answer off: Albert rewrites the whole document with each request, and this one has become too long for the online version. Continue in a new document.',
     'erreur.hors-ligne': 'You are offline. Check your connection.',
     'erreur.timeout': 'Albert is not answering. Try again.',
     'erreur.origine': 'The n8n relay will not accept the address {origine}. Open ',

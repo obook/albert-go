@@ -253,6 +253,7 @@ I18n.TEXTES.de = {
     'duree': '{secondes} s',
     'attente.lente': 'Albert ist ausgelastet, die Antwort kommt.',
     'attente.longue': 'Noch immer keine Antwort. Sie können auf Anhalten klicken und es erneut versuchen.',
+    'attente.suite': 'Fortsetzung des Dokuments, Teil {numero}...',
 
     /* Einstellungen. */
     'reglages.titre': 'Einstellungen',
@@ -543,6 +544,8 @@ I18n.TEXTES.de = {
     'etat.annulee': 'Frage abgebrochen.',
     'etat.modification': 'Frage bearbeiten und senden.',
     'etat.coupee': 'Antwort abgeschnitten: Sie war zu lang, das Ende fehlt.',
+    'etat.coupee-imprimerie': 'Unvollständiges Dokument: Es ist zu lang, um in der Online-Version in einem Zug geschrieben zu werden. Wählen Sie das schnellere Modell Large oder fahren Sie in einem neuen Dokument fort.',
+    'etat.coupee-imprimerie-large': 'Unvollständiges Dokument: Es ist zu lang, um in der Online-Version in einem Zug geschrieben zu werden. Fahren Sie in einem neuen Dokument fort.',
     'etat.attendre-lecture': 'Warten Sie, bis die Datei gelesen ist.',
     'etat.lecture-image': 'Albert liest das Bild...',
     'etat.lecture-audio': 'Albert transkribiert die Aufnahme...',
@@ -563,6 +566,9 @@ I18n.TEXTES.de = {
     'erreur.relais-hs-en-ligne': 'Das Relais des Inkubators der Éducation nationale ist nicht verfügbar. Versuchen Sie es später erneut.',
     'erreur.relais-coupure': 'Das Relais hat die Antwort nach {secondes} s abgebrochen: Albert brauchte zu lange, um sie zu schreiben. Bitten Sie um eine kürzere Antwort oder teilen Sie die Anfrage auf, oder versuchen Sie es etwas später erneut.',
     'erreur.relais-coupure-imprimerie': 'Das Relais hat die Antwort abgebrochen: Albert schreibt bei jeder Anfrage das ganze Dokument neu, und dieses ist für die Online-Version zu lang geworden. Wählen Sie das schnellere Modell Large oder fahren Sie in einem neuen Dokument fort.',
+    'erreur.document-trop-long': 'Das Dokument ist zu lang geworden, um in der Online-Version neu geschrieben zu werden: Die Anfrage ist nicht durchgegangen, das Dokument bleibt unverändert. Wählen Sie das schnellere Modell Large oder fahren Sie in einem neuen Dokument fort.',
+    'erreur.document-trop-long-large': 'Das Dokument ist zu lang geworden, um in der Online-Version neu geschrieben zu werden: Die Anfrage ist nicht durchgegangen, das Dokument bleibt unverändert. Fahren Sie in einem neuen Dokument fort.',
+    'erreur.relais-coupure-imprimerie-large': 'Das Relais hat die Antwort abgebrochen: Albert schreibt bei jeder Anfrage das ganze Dokument neu, und dieses ist für die Online-Version zu lang geworden. Fahren Sie in einem neuen Dokument fort.',
     'erreur.hors-ligne': 'Sie sind offline. Prüfen Sie die Verbindung.',
     'erreur.timeout': 'Albert antwortet nicht. Versuchen Sie es erneut.',
     'erreur.origine': 'Das n8n-Relais akzeptiert die Adresse {origine} nicht. Öffnen Sie ',

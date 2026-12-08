@@ -225,6 +225,8 @@ async function repondreAvecOutils(requete, signal) {
     const rendre = (reponse) => ({
         ...reponse,
         texte: avecTableaux(Recherche.citations(reponse.texte), faites),
+        /* Texte du modèle seul : une suite d'Imprimerie le coupe et le recolle (poursuivreDocument, app.js). */
+        brut: reponse.texte,
         recherches: faites,
         appels: appelsAlbert
     });

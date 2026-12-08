@@ -271,7 +271,10 @@ function ajouterAttente(demande = '') {
         const secondes = Math.round((Date.now() - debut) / 1000);
         duree.textContent = t('duree', { secondes });
         let message = '';
-        if (secondes >= 60) {
+        /* Suite d'un document d'Imprimerie : rien n'est bloqué, Arrêter jetterait les morceaux reçus. */
+        if (typeof suiteEnCours !== 'undefined' && suiteEnCours) {
+            message = t('attente.suite', { numero: suiteEnCours });
+        } else if (secondes >= 60) {
             message = t('attente.longue');
         } else if (secondes >= 20) {
             message = t('attente.lente');

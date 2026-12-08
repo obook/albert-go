@@ -1,0 +1,177 @@
+/*
+ * webkit/imprimerie-suite.webkit.js
+ * Imprimerie en ligne dans WebKit : chaque appel est plafonné, une réponse
+ * arrêtée par son plafond est poursuivie par des appels de suite, et le
+ * document recollé n'est enregistré que s'il ne remplace pas une version complète.
+ *
+ * Lancement : node --test tests/webkit/imprimerie-suite.webkit.js (Playwright, voir outils.js).
+ *
+ * Projet : Albert Go, https://github.com/obook/albert-go
+ * Auteur : O. Booklage
+ * Date : Décembre 2026
+ * Licence : GPL-3.0-or-later
+ */
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+const { webkit, devices } = require('playwright');
+const { SAFARI_ANCIEN, servir, ouvrir } = require('./outils.js');
+
+/**
+ * Ouvre la page avec un Albert simulé qui rend, dans l'ordre, les réponses de la file.
+ * Chaque réponse : { contenu, fin } pour un 200, { statut, corps } pour une erreur, delai en ms.
+ *
+ * @param {Object} t - Contexte du test, pour fermer navigateur et serveur.
+ * @param {Object[]} file - Réponses d'Albert aux appels chat/completions, dans l'ordre.
+ * @returns {Promise<{page: Object, requetes: Object[]}>} Onglet ouvert et corps des requêtes reçues.
+ */
+async function lancer(t, file) {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
+    const requetes = [];
+    await contexte.route((url) => url.origin !== origine, async (route) => {
+        const url = route.request().url();
+        if (url.endsWith('/stats')) {
+            return route.fulfill({ json: { '2026-12-08': { appels: 1 } } });
+        }
+        if (!url.endsWith('/chat/completions')) {
+            return route.abort();
+        }
+        requetes.push(route.request().postDataJSON());
+        const reponse = file.shift();
+        if (reponse.delai) {
+            await new Promise((pret) => setTimeout(pret, reponse.delai));
+        }
+        try {
+            if (reponse.statut) {
+                return await route.fulfill({ status: reponse.statut, json: reponse.corps });
+            }
+            return await route.fulfill({ json: {
+                choices: [{ message: { role: 'assistant', content: reponse.contenu }, finish_reason: reponse.fin }],
+                usage: { prompt_tokens: 10, completion_tokens: 5 }
+            } });
+        } catch {
+            /* Requête annulée par la page (Arrêter) pendant le délai. */
+        }
+    });
+    await contexte.addInitScript(SAFARI_ANCIEN);
+    await contexte.addInitScript(() => {
+        localStorage.setItem('albert-go.cle', 'sk-test');
+        sessionStorage.setItem('albert-go.cle', 'sk-test');
+    });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on('pageerror', (err) => erreurs.push(String(err)));
+    t.after(() => assert.deepStrictEqual(erreurs, []));
+    await ouvrir(page, origine + '/');
+    return { page, requetes };
+}
+
+/**
+ * Pose une question et attend la fin de la réponse (ou de l'échec).
+ *
+ * @param {Object} page - Onglet ouvert.
+ * @param {string} question - Texte à envoyer.
+ */
+async function demander(page, question) {
+    await page.fill('#saisie', question);
+    await page.press('#saisie', 'Enter');
+    await page.waitForFunction(() => !annulation);
+}
+
+const reponses = (page) => page.evaluate(() => conversation.filter(m => m.role === 'assistant').map(m => m.content));
+const ligneEtat = (page) => page.evaluate(() => $('etat').textContent);
+
+test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursuivi puis recollé', async (t) => {
+    const { page, requetes } = await lancer(t, [
+        { contenu: '# T\n\n## Exercice 1 (4 points)\n\nun\n\ndeu', fin: 'length' },
+        { contenu: '## Exercice 2 (4 points)\n\ndeux', fin: 'stop' }
+    ]);
+    await page.evaluate(() => choisirOutil('projet'));
+    await demander(page, 'Un devoir.');
+    assert.strictEqual(requetes.length, 2);
+    assert.strictEqual(requetes[0].max_tokens, 700);
+    assert.strictEqual(requetes[1].max_tokens, 700);
+    assert.strictEqual(requetes[1].tools, undefined);
+    assert.deepStrictEqual(requetes[1].messages.at(-2), { role: 'assistant', content: '# T\n\n## Exercice 1 (4 points)\n\nun' });
+    assert.strictEqual(requetes[1].messages.at(-1).content, await page.evaluate(() => t('demande.suite-document')));
+    assert.deepStrictEqual(await reponses(page), ['# T\n\n## Exercice 1 (4 points)\n\nun\n\n## Exercice 2 (4 points)\n\ndeux']);
+    assert.strictEqual(await page.evaluate(() => conversation.at(-1).recherches.find(r => r.mesure).mesure.appels), 2);
+    assert.strictEqual(await ligneEtat(page), '');
+});
+
+test('Imprimerie en ligne : une modification jamais finie laisse la version complète en place', async (t) => {
+    const { page, requetes } = await lancer(t, [
+        { contenu: '# T\n\nun', fin: 'stop' },
+        { contenu: '# T\n\nun\n\ndeu', fin: 'length' },
+        { contenu: 'deux\n\ntro', fin: 'length' },
+        { contenu: 'trois\n\nqua', fin: 'length' },
+        { contenu: 'quatre\n\ncin', fin: 'length' }
+    ]);
+    await page.evaluate(() => choisirOutil('projet'));
+    await demander(page, 'Un document.');
+    await demander(page, 'Allonge-le.');
+    assert.strictEqual(requetes.length, 5);
+    assert.deepStrictEqual(await reponses(page), ['# T\n\nun']);
+    assert.strictEqual(await page.inputValue('#saisie'), 'Allonge-le.');
+    assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('erreur.document-trop-long')));
+});
+
+test('Imprimerie en ligne : Large qui rend un contenu vide affiche la coupure sans conseiller Large', async (t) => {
+    const { page, requetes } = await lancer(t, [{ contenu: '', fin: 'length' }]);
+    await page.evaluate(() => {
+        choisirOutil('projet');
+        reglages.modele = 'openweight-large';
+    });
+    await demander(page, 'Un devoir.');
+    assert.strictEqual(requetes.length, 1);
+    assert.strictEqual(requetes[0].max_tokens, 2500);
+    assert.deepStrictEqual(await reponses(page), []);
+    assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('erreur.relais-coupure-imprimerie-large')));
+});
+
+test('Imprimerie en ligne : Arrêter pendant une suite annule tout', async (t) => {
+    const { page, requetes } = await lancer(t, [
+        { contenu: '# T\n\nun\n\ndeu', fin: 'length' },
+        { contenu: 'deux', fin: 'stop', delai: 3000 }
+    ]);
+    await page.evaluate(() => choisirOutil('projet'));
+    await page.fill('#saisie', 'Un devoir.');
+    await page.press('#saisie', 'Enter');
+    /* La suite est partie : son appel attend 3 s avant de répondre. */
+    for (let essai = 0; requetes.length < 2 && essai < 100; essai++) {
+        await new Promise((pret) => setTimeout(pret, 50));
+    }
+    assert.strictEqual(requetes.length, 2);
+    await page.click('#envoyer');
+    await page.waitForFunction(() => !annulation);
+    assert.deepStrictEqual(await reponses(page), []);
+    assert.strictEqual(await page.inputValue('#saisie'), 'Un devoir.');
+    assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('etat.annulee')));
+});
+
+test('Imprimerie en ligne : une suite en échec garde le début d\'un document neuf et dit pourquoi', async (t) => {
+    const { page, requetes } = await lancer(t, [
+        { contenu: '# T\n\nun\n\ndeu', fin: 'length' },
+        { statut: 429, corps: { detail: 'Trop de requêtes' } }
+    ]);
+    await page.evaluate(() => choisirOutil('projet'));
+    await demander(page, 'Un devoir.');
+    assert.strictEqual(requetes.length, 2);
+    assert.deepStrictEqual(await reponses(page), ['# T\n\nun']);
+    assert.strictEqual(await ligneEtat(page), await page.evaluate(() => Albert.messageErreur(429, { detail: 'Trop de requêtes' })));
+});
+
+test('Discussion en ligne : aucun plafond sur la requête', async (t) => {
+    const { page, requetes } = await lancer(t, [{ contenu: 'Réponse.', fin: 'stop' }]);
+    await demander(page, 'Bonjour ?');
+    assert.strictEqual(requetes.length, 1);
+    assert.strictEqual(requetes[0].max_tokens, undefined);
+});

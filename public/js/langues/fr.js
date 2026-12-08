@@ -253,6 +253,7 @@ I18n.TEXTES.fr = {
     'duree': '{secondes} s',
     'attente.lente': 'Albert est chargé, la réponse arrive.',
     'attente.longue': 'Toujours en attente. Vous pouvez cliquer sur Arrêter et réessayer.',
+    'attente.suite': 'Suite {numero} du document...',
 
     /* Réglages. */
     'reglages.titre': 'Réglages',
@@ -543,6 +544,8 @@ I18n.TEXTES.fr = {
     'etat.annulee': 'Question annulée.',
     'etat.modification': 'Modifiez la question puis envoyez-la.',
     'etat.coupee': 'Réponse coupée : elle était trop longue, la fin manque.',
+    'etat.coupee-imprimerie': 'Document incomplet : il est trop long pour être écrit en une fois dans la version en ligne. Choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.',
+    'etat.coupee-imprimerie-large': 'Document incomplet : il est trop long pour être écrit en une fois dans la version en ligne. Continuez dans un nouveau document.',
     'etat.attendre-lecture': 'Attendez la fin de la lecture du fichier.',
     'etat.lecture-image': 'Lecture de l\'image par Albert...',
     'etat.lecture-audio': 'Transcription de l\'enregistrement par Albert...',
@@ -563,6 +566,9 @@ I18n.TEXTES.fr = {
     'erreur.relais-hs-en-ligne': 'Relais de l\'incubateur de l\'Éducation nationale indisponible. Réessayez plus tard.',
     'erreur.relais-coupure': 'Le relais a coupé la réponse au bout de {secondes} s : Albert mettait trop de temps à la rédiger. Demandez une réponse plus courte ou découpez la demande, ou réessayez un peu plus tard.',
     'erreur.relais-coupure-imprimerie': 'Le relais a coupé la réponse : Albert réécrit tout le document à chaque demande, et celui-ci est devenu trop long pour la version en ligne. Choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.',
+    'erreur.document-trop-long': 'Le document est devenu trop long pour être réécrit dans la version en ligne : la demande n\'a pas abouti, le document reste tel quel. Choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.',
+    'erreur.document-trop-long-large': 'Le document est devenu trop long pour être réécrit dans la version en ligne : la demande n\'a pas abouti, le document reste tel quel. Continuez dans un nouveau document.',
+    'erreur.relais-coupure-imprimerie-large': 'Le relais a coupé la réponse : Albert réécrit tout le document à chaque demande, et celui-ci est devenu trop long pour la version en ligne. Continuez dans un nouveau document.',
     'erreur.hors-ligne': 'Vous êtes hors ligne. Vérifiez la connexion.',
     'erreur.timeout': 'Albert ne répond pas. Réessayez.',
     'erreur.origine': 'Le relais n8n n\'acceptera pas l\'adresse {origine}. Ouvrez ',

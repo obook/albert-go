@@ -253,6 +253,7 @@ I18n.TEXTES.es = {
     'duree': '{secondes} s',
     'attente.lente': 'Albert está ocupado, la respuesta llega.',
     'attente.longue': 'Aún en espera. Puede hacer clic en Detener y volver a intentarlo.',
+    'attente.suite': 'Continuación del documento, parte {numero}...',
 
     /* Ajustes. */
     'reglages.titre': 'Ajustes',
@@ -543,6 +544,8 @@ I18n.TEXTES.es = {
     'etat.annulee': 'Pregunta cancelada.',
     'etat.modification': 'Edite la pregunta y envíela.',
     'etat.coupee': 'Respuesta cortada: era demasiado larga, falta el final.',
+    'etat.coupee-imprimerie': 'Documento incompleto: es demasiado largo para escribirse de una vez en la versión en línea. Elija el modelo Large, más rápido, o continúe en un documento nuevo.',
+    'etat.coupee-imprimerie-large': 'Documento incompleto: es demasiado largo para escribirse de una vez en la versión en línea. Continúe en un documento nuevo.',
     'etat.attendre-lecture': 'Espere a que termine la lectura del archivo.',
     'etat.lecture-image': 'Albert está leyendo la imagen...',
     'etat.lecture-audio': 'Albert está transcribiendo la grabación...',
@@ -563,6 +566,9 @@ I18n.TEXTES.es = {
     'erreur.relais-hs-en-ligne': 'El relé de la incubadora de la Éducation nationale no está disponible. Inténtelo más tarde.',
     'erreur.relais-coupure': 'El relé cortó la respuesta a los {secondes} s: Albert tardaba demasiado en redactarla. Pida una respuesta más corta o divida la petición, o inténtelo un poco más tarde.',
     'erreur.relais-coupure-imprimerie': 'El relé cortó la respuesta: Albert reescribe todo el documento en cada petición, y este se ha vuelto demasiado largo para la versión en línea. Elija el modelo Large, más rápido, o continúe en un documento nuevo.',
+    'erreur.document-trop-long': 'El documento se ha vuelto demasiado largo para reescribirse en la versión en línea: la petición no ha prosperado y el documento queda como estaba. Elija el modelo Large, más rápido, o continúe en un documento nuevo.',
+    'erreur.document-trop-long-large': 'El documento se ha vuelto demasiado largo para reescribirse en la versión en línea: la petición no ha prosperado y el documento queda como estaba. Continúe en un documento nuevo.',
+    'erreur.relais-coupure-imprimerie-large': 'El relé cortó la respuesta: Albert reescribe todo el documento en cada petición, y este se ha vuelto demasiado largo para la versión en línea. Continúe en un documento nuevo.',
     'erreur.hors-ligne': 'Está sin conexión. Compruebe la conexión.',
     'erreur.timeout': 'Albert no responde. Inténtelo de nuevo.',
     'erreur.origine': 'El relé n8n no aceptará la dirección {origine}. Abra ',
