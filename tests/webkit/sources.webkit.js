@@ -250,7 +250,9 @@ test("iPad (WebKit) : un texte collé devient une source cochée et une réponse
     await page.evaluate(() => $('nouvelle').click());
     assert.deepStrictEqual(await page.evaluate(() => ({
         fil: conversation.length, coches: sourcesProjet, envoyes: documentsProjet.map(d => d.nom),
-        cases: [...$('liste-documents').querySelectorAll('input[type=checkbox]')].map(c => c.checked)
-    })), { fil: 0, coches: [colle], envoyes: [colle], cases: [true, false] });
+        cases: [...$('liste-documents').querySelectorAll('li')].map(l => [l.querySelector('.nom-source').textContent, l.querySelector('input').checked])
+    })), { fil: 0, coches: [colle], envoyes: [colle], cases: [[note + ' - Volcan effusif ?', false], [colle, true]] });
+    /* Liste par titre, pas par ajout : la note, ajoutée après, passe devant. L'ordre enregistré reste celui de l'ajout. */
+    assert.deepStrictEqual(await page.evaluate(() => bibliotheque.map(d => d.nom)), [colle, note + ' - Volcan effusif ?.md']);
     assert.deepStrictEqual(erreurs, []);
 });

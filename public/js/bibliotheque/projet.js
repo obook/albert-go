@@ -267,7 +267,11 @@ function afficherDocuments() {
     $('groupe-sources').hidden = !bibliotheque.length;
     $('bibliotheque-vide').hidden = !!bibliotheque.length;
     afficherVersions();
-    $('liste-documents').replaceChildren(...bibliotheque.map((doc) => {
+    /* Par titre affiché : accents et majuscules ignorés, "2" avant "10". L'ordre enregistré, celui de l'envoi, ne change pas. */
+    const titre = doc => doc.titre || nomLisible(doc.nom);
+    const ordre = new Intl.Collator(undefined, { sensitivity: 'base', numeric: true });
+    const tries = [...bibliotheque].sort((a, b) => ordre.compare(titre(a), titre(b)));
+    $('liste-documents').replaceChildren(...tries.map((doc) => {
         const ligne = document.createElement('li');
         const coche = document.createElement('input');
         coche.type = 'checkbox';
@@ -278,7 +282,7 @@ function afficherDocuments() {
         nom.type = 'button';
         nom.className = 'nom-source';
         /* Sans extension ni numéro de téléchargement ; le nom entier dans l'infobulle. */
-        nom.textContent = doc.titre || nomLisible(doc.nom);
+        nom.textContent = titre(doc);
         nom.dataset.nom = doc.nom;
         nom.title = t('documents.guide', { nom: doc.nom });
         /* Retiré le 21/11/2026 : le nom pulsait pendant la fiche de lecture ; l'anneau remplace la case.
