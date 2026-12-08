@@ -135,6 +135,7 @@ I18n.TEXTES.de = {
     'coller.enregistrer': 'Speichern',
     /* Retiré le 21/11/2026, passé dans aide.bibliotheque : 'documents.garde': 'Ihr Text bleibt in diesem Browser gespeichert: keine personenbezogenen Daten hinzufügen.', */
     'documents.supprimer': '{nom} aus der Bibliothek löschen',
+    'documents.renommer': '{nom} umbenennen',
     'documents.utiliser': '{nom} hier verwenden',
     'documents.telecharger': 'Text herunterladen: {nom}',
     'documents.guide': 'Lesenotiz zu {nom}',
