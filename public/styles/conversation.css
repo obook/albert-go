@@ -303,11 +303,13 @@ main {
     background: transparent;
     color: var(--texte-doux);
 }
-.bouton-action:hover { background: var(--accent-clair); color: var(--accent); }
+/* Dépliée (trace d'un outil, recherches) : l'icône reste sélectionnée jusqu'au repli. */
+.bouton-action:hover, .bouton-action[aria-expanded="true"] { background: var(--accent-clair); color: var(--accent); }
 /* Sous la réponse, les icônes s'effacent devant le texte ; plus bas, le contraste passe sous 3:1 en thème clair. */
 .actions-reponse .bouton-action { opacity: 0.6; }
 .actions-reponse .bouton-action:hover,
-.actions-reponse .bouton-action:focus-visible { opacity: 1; }
+.actions-reponse .bouton-action:focus-visible,
+.actions-reponse .bouton-action[aria-expanded="true"] { opacity: 1; }
 /* Modifier la dernière question : à la fin de sa bulle, visible sans survol (iPad). */
 .fil .user .bouton-echange {
     display: inline-grid;

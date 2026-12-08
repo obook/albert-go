@@ -170,11 +170,18 @@ test("iPad (WebKit) : jetons lus pendant l'attente, chronomètre sous la répons
     assert.strictEqual(await page.getAttribute(bouton, 'aria-expanded'), 'false');
     await page.click(bouton);
     assert.strictEqual(await page.getAttribute(bouton, 'aria-expanded'), 'true');
+    /* Souris partie, l'icône reste sélectionnée tant que la trace est dépliée. */
+    const aspect = () => page.$eval(bouton, (b) => [getComputedStyle(b).opacity, getComputedStyle(b).backgroundColor !== 'rgba(0, 0, 0, 0)']);
+    await page.mouse.move(5, 5);
+    assert.deepStrictEqual(await aspect(), ['1', true]);
     const detail = await page.textContent('#fil li.assistant .mesure');
     assert.match(detail, /Envoyé : 1[\s ]200 jetons/);
     assert.match(detail, /Reçu : 80 jetons/);
     assert.match(detail, /Réponse d'Albert : [\d,]+ s/);
     assert.ok(await page.locator('#fil li.assistant .mesure meter').count() >= 2, 'barres absentes');
+    await page.click(bouton);
+    await page.mouse.move(5, 5);
+    assert.deepStrictEqual(await aspect(), ['0.6', false]);
 
     /* La mesure est gardée avec l'échange : l'icône revient avec la conversation. */
     await recharger(page);
