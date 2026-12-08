@@ -590,6 +590,7 @@ I18n.TEXTES.en = {
     'demande.citer': 'The passages of the sources are numbered, for example [P12]. After each statement taken from a source, give the passage number in brackets. Never invent a number.',
     'demande.mot-rare': 'Passages containing "{mot}": {passages}.',
     'demande.document-entier': 'Return the whole document, updated, with nothing written before or after it. Whatever the request does not touch stays as it is.',
+    'demande.suite-document': 'The document above stops partway. Write only what comes next, from the exact point where it stops, without repeating anything or writing anything before it. Whatever the request does not touch stays as it is. If there is a marking scheme, it uses the marks already written in the exercises.',
     'demande.image': 'Transcribe faithfully all the text visible in this image, in Markdown. '
         + 'Write formulas in LaTeX between $. Copy a diagram, a tree or a chart into a '
         + '```mermaid block (flowchart TD, labels in straight quotes, "..." in an empty box), '

@@ -590,6 +590,7 @@ I18n.TEXTES.fr = {
     'demande.citer': 'Les passages des sources sont numérotés, par exemple [P12]. Après chaque affirmation tirée d\'une source, indique le numéro du passage entre crochets. N\'invente aucun numéro.',
     'demande.mot-rare': 'Passages contenant "{mot}" : {passages}.',
     'demande.document-entier': 'Rends le document entier, mis à jour, sans rien écrire avant ni après. Ce que la demande ne touche pas reste tel quel.',
+    'demande.suite-document': 'Le document ci-dessus s\'arrête en cours de route. Écris seulement la suite, à partir de l\'endroit exact où il s\'arrête, sans rien répéter ni rien écrire avant. Ce que la demande ne touche pas reste tel quel. S\'il y a un barème, il reprend les points déjà écrits dans les exercices.',
     'demande.image': 'Transcris fidèlement tout le texte visible dans cette image, en Markdown. '
         + 'Écris les formules en LaTeX entre $. Un schéma, un arbre ou un organigramme se recopie '
         + 'dans un bloc ```mermaid (flowchart TD, étiquettes entre guillemets droits, "..." dans '

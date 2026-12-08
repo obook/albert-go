@@ -224,6 +224,82 @@ Object.assign(Albert, {
     },
 
     /**
+     * Plafond de jetons d'un appel en Imprimerie en ligne, par modèle : débit pessimiste x 40 s,
+     * pour finir avant la coupure du relais à 60 s. Sans plafond, le modèle n'est pas mesuré.
+     * Limite : débits mesurés le 08/12/2026 (Medium 17 jetons/s un jour chargé, Large estimé), à recaler si Albert change.
+     */
+    PLAFONDS_EN_LIGNE: { 'openweight-medium': 700, 'openweight-large': 2500 },
+
+    /** Appels de suite au plus, après une réponse arrêtée par son plafond. */
+    SUITES_MAX: 3,
+
+    /**
+     * Début d'un document coupé, arrêté à la dernière ligne vide : le paragraphe inachevé saute,
+     * et la suite le réécrit depuis son début.
+     *
+     * @param {string} texte - Document arrêté par son plafond.
+     * @returns {string} Texte jusqu'au dernier paragraphe complet, ou le texte entier sans ligne vide utilisable.
+     */
+    couperAuParagraphe(texte) {
+        let fin = texte.lastIndexOf('\n\n');
+        while (fin > 0) {
+            const garde = texte.slice(0, fin);
+            const blocs = [...garde.matchAll(/^```/gm)];
+            if (blocs.length % 2 === 0) {
+                return garde;
+            }
+            /* Ligne vide dans un bloc de code ouvert (mermaid, svg) : on recule avant son ouverture. */
+            fin = texte.lastIndexOf('\n\n', blocs.at(-1).index - 1);
+        }
+        return texte;
+    },
+
+    /**
+     * Document recollé : le début gardé, puis la suite.
+     *
+     * @param {string} garde - Début, de couperAuParagraphe.
+     * @param {string} suite - Texte rendu par l'appel de suite.
+     * @returns {string} Document recollé.
+     */
+    collerSuite(garde, suite) {
+        return garde + '\n\n' + suite.trim();
+    },
+
+    /**
+     * Suite à rejeter : vide, ou qui recommence le document au lieu de le continuer.
+     *
+     * @param {string} garde - Début gardé.
+     * @param {string} suite - Texte rendu par l'appel de suite.
+     * @returns {boolean} true si la chaîne doit s'arrêter.
+     */
+    suiteInutile(garde, suite) {
+        const premiere = (texte) => (texte.split('\n').find(ligne => ligne.trim()) || '').trim();
+        return !suite.trim() || premiere(suite) === premiere(garde);
+    },
+
+    /**
+     * Messages d'un appel de suite : ceux de la demande, le début gardé, puis la consigne de suite.
+     *
+     * @param {Object[]} messages - Messages de la demande (consigne système comprise).
+     * @param {string} garde - Début gardé.
+     * @returns {Object[]} Messages à envoyer.
+     */
+    messagesSuite(messages, garde) {
+        return [...messages, { role: 'assistant', content: garde }, { role: 'user', content: t('demande.suite-document') }];
+    },
+
+    /**
+     * Clé d'un message qui conseille le modèle Large : sa variante sans ce conseil si Large est déjà choisi.
+     *
+     * @param {string} cle - Clé du message avec le conseil.
+     * @param {string} modeleId - Modèle de la demande.
+     * @returns {string} Clé à afficher.
+     */
+    cleConseil(cle, modeleId) {
+        return modeleId === 'openweight-large' ? cle + '-large' : cle;
+    },
+
+    /**
      * Affiche une version du dernier échange : sa question et sa réponse le remplacent.
      *
      * @param {Object[]} conversation - Messages de la conversation.

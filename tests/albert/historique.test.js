@@ -239,3 +239,31 @@ test('versionsEchange et choisirVersionEchange : les versions du dernier échang
     /* Seuls role et content partent chez Albert. */
     assert.deepStrictEqual(Albert.messagesAEnvoyer(premiere, Albert.ECHANGES_TOUS).at(-1), { role: 'assistant', content: 'R2' });
 });
+
+test('couperAuParagraphe : coupe à la dernière ligne vide', () => {
+    assert.strictEqual(Albert.couperAuParagraphe('# A\n\nun\n\ndeux inach'), '# A\n\nun');
+    assert.strictEqual(Albert.couperAuParagraphe('sans ligne vide'), 'sans ligne vide');
+    /* Tableau en cours : pas de ligne vide dedans, il saute en entier. */
+    assert.strictEqual(Albert.couperAuParagraphe('avant\n\n| a | b |\n|---|---|\n| 1 |'), 'avant');
+    /* Ligne vide dans un bloc de code ouvert : on recule avant le bloc. */
+    assert.strictEqual(Albert.couperAuParagraphe('avant\n\n```mermaid\nA-->B\n\nB-->C'), 'avant');
+    assert.strictEqual(Albert.couperAuParagraphe('a\n\n```svg\n<svg/>\n```\n\nb inach'), 'a\n\n```svg\n<svg/>\n```');
+});
+
+test('collerSuite et suiteInutile : jointure et suites à rejeter', () => {
+    assert.strictEqual(Albert.collerSuite('# A\n\nun', '\ndeux\n'), '# A\n\nun\n\ndeux');
+    assert.strictEqual(Albert.suiteInutile('# A\n\nun', '  \n'), true);
+    assert.strictEqual(Albert.suiteInutile('# A\n\nun', '# A\n\nun\n\ndeux'), true);
+    assert.strictEqual(Albert.suiteInutile('# A\n\nun', 'deux'), false);
+});
+
+test('messagesSuite et cleConseil', () => {
+    const messages = [{ role: 'system', content: 's' }, { role: 'user', content: 'u' }];
+    const suite = Albert.messagesSuite(messages, 'g');
+    assert.deepStrictEqual(suite.slice(0, 3).map(m => [m.role, m.content]), [['system', 's'], ['user', 'u'], ['assistant', 'g']]);
+    assert.strictEqual(suite[3].role, 'user');
+    assert.strictEqual(suite[3].content, t('demande.suite-document'));
+    assert.notStrictEqual(suite[3].content, 'demande.suite-document');
+    assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-large'), 'etat.coupee-imprimerie-large');
+    assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-medium'), 'etat.coupee-imprimerie');
+});

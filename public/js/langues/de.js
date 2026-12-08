@@ -590,6 +590,7 @@ I18n.TEXTES.de = {
     'demande.citer': 'Die Abschnitte der Quellen sind nummeriert, zum Beispiel [P12]. Gib nach jeder Aussage aus einer Quelle die Nummer des Abschnitts in eckigen Klammern an. Erfinde keine Nummer.',
     'demande.mot-rare': 'Abschnitte mit "{mot}": {passages}.',
     'demande.document-entier': 'Gib das ganze Dokument aktualisiert zurück, ohne etwas davor oder danach zu schreiben. Was die Anfrage nicht betrifft, bleibt unverändert.',
+    'demande.suite-document': 'Das Dokument oben bricht mittendrin ab. Schreibe nur die Fortsetzung, genau ab der Stelle, an der es aufhört, ohne etwas zu wiederholen oder davor zu schreiben. Was die Anfrage nicht betrifft, bleibt unverändert. Gibt es ein Bewertungsschema, übernimmt es die Punkte, die schon bei den Aufgaben stehen.',
     'demande.image': 'Übertrage getreu den gesamten sichtbaren Text dieses Bildes, in Markdown. '
         + 'Schreibe Formeln in LaTeX zwischen $. Ein Schema, einen Baum oder ein Organigramm '
         + 'überträgst du in einen ```mermaid-Block (flowchart TD, Beschriftungen in geraden '

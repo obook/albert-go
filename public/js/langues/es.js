@@ -590,6 +590,7 @@ I18n.TEXTES.es = {
     'demande.citer': 'Los pasajes de las fuentes están numerados, por ejemplo [P12]. Después de cada afirmación sacada de una fuente, indica el número del pasaje entre corchetes. No inventes ningún número.',
     'demande.mot-rare': 'Pasajes que contienen "{mot}": {passages}.',
     'demande.document-entier': 'Devuelve el documento entero, actualizado, sin escribir nada antes ni después. Lo que la petición no toca queda tal cual.',
+    'demande.suite-document': 'El documento de arriba se detiene a medias. Escribe solo la continuación, desde el punto exacto donde se detiene, sin repetir nada ni escribir nada antes. Lo que la petición no toca queda tal cual. Si hay un baremo, retoma los puntos ya escritos en los ejercicios.',
     'demande.image': 'Transcribe fielmente todo el texto visible en esta imagen, en Markdown. '
         + 'Escribe las fórmulas en LaTeX entre $. Un esquema, un árbol o un organigrama se copia '
         + 'en un bloque ```mermaid (flowchart TD, etiquetas entre comillas rectas, "..." en una '
