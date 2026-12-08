@@ -278,7 +278,14 @@ function afficherDocuments() {
         nom.type = 'button';
         nom.className = 'nom-source';
         /* Sans extension ni numéro de téléchargement ; le nom entier dans l'infobulle. */
-        nom.textContent = nomLisible(doc.nom);
+        nom.textContent = doc.titre || nomLisible(doc.nom);
+        /* Renommée : son vrai nom dessous, celui qu'Albert reçoit. */
+        if (doc.titre) {
+            const vrai = document.createElement('small');
+            vrai.className = 'vrai-nom';
+            vrai.textContent = doc.nom;
+            nom.append(vrai);
+        }
         nom.dataset.nom = doc.nom;
         nom.title = t('documents.guide', { nom: doc.nom });
         /* Retiré le 21/11/2026 : le nom pulsait pendant la fiche de lecture ; l'anneau remplace la case.
@@ -287,9 +294,11 @@ function afficherDocuments() {
         ligne.classList.toggle('en-cours', guidesEnCours.has(doc.nom));
         ligne.setAttribute('aria-busy', String(guidesEnCours.has(doc.nom)));
         nom.addEventListener('click', () => ouvrirGuide(doc.nom));
+        const renommer = boutonAction(ICONES.modifier, t('documents.renommer', { nom: doc.nom }));
+        renommer.addEventListener('click', () => editerTitre(nom, doc));
         const supprimer = boutonAction(ICONE_RETIRER, t('documents.supprimer', { nom: doc.nom }));
         supprimer.addEventListener('click', () => demanderSuppressionSource(doc.nom));
-        ligne.append(anneauSource(), coche, nom, supprimer);
+        ligne.append(anneauSource(), coche, nom, renommer, supprimer);
         return ligne;
     }));
 }
@@ -513,7 +522,8 @@ function ajouterDocument(piece, note = false) {
         etat(t('erreur.document-vide'), true);
         return false;
     }
-    const nouveau = { nom: piece.nom, texte: piece.texte };
+    /* Un fichier redéposé sous le même nom garde le titre qu'on lui avait donné. */
+    const nouveau = { nom: piece.nom, texte: piece.texte, titre: (bibliotheque.find(d => d.nom === piece.nom) || {}).titre };
     /* Coché pour ce document : en Imprimerie, il doit tenir dans le contexte avec les autres sources cochées. */
     if (!note && tropDeSources(nouveau)) {
         etat(t('erreur.projet-plein'), true);
@@ -577,7 +587,7 @@ function modifierSource(nom, texte, voulu = '') {
     const nouveau = voulu.trim() && voulu.trim() !== nom
         ? Albert.nomLibre(voulu.trim(), bibliotheque.filter(d => d.nom !== nom).map(d => d.nom)) : nom;
     /* À sa place dans la liste, sans l'ancienne fiche. */
-    const fichiers = bibliotheque.map(d => (d.nom === nom ? { nom: nouveau, texte } : d));
+    const fichiers = bibliotheque.map(d => (d.nom === nom ? { nom: nouveau, texte, titre: d.titre } : d));
     if (!ecrireBibliotheque(fichiers)) {
         etat(t('erreur.bibliotheque-pleine'), true);
         return;
@@ -596,6 +606,63 @@ function modifierSource(nom, texte, voulu = '') {
     choisirSources(sourcesProjet.map(s => (s === nom ? nouveau : s)));
     afficherDocuments();
     ouvrirGuide(nouveau);
+}
+
+/**
+ * Remplace le nom d'une ligne par un champ pour donner un titre à la source, sur place.
+ * Entrée ou sortie du champ enregistre, Échap annule.
+ *
+ * @param {HTMLButtonElement} bouton - Nom de la source dans la liste.
+ * @param {{nom: string, titre?: string}} doc - La source.
+ */
+function editerTitre(bouton, doc) {
+    const champ = document.createElement('input');
+    champ.type = 'text';
+    champ.className = 'titre-source';
+    champ.value = doc.titre || nomLisible(doc.nom);
+    champ.setAttribute('aria-label', t('documents.renommer', { nom: doc.nom }));
+    let fini = false;
+    const finir = (garder) => {
+        if (fini) {
+            return;
+        }
+        fini = true;
+        if (garder) {
+            titrerSource(doc.nom, champ.value);
+        }
+        afficherDocuments();
+    };
+    champ.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === 'Escape') {
+            /* Échap ne ferme pas le tiroir de la bibliothèque. */
+            e.preventDefault();
+            e.stopPropagation();
+            finir(e.key === 'Enter');
+        }
+    });
+    champ.addEventListener('blur', () => finir(true));
+    bouton.replaceWith(champ);
+    champ.focus();
+    champ.select();
+}
+
+/**
+ * Donne un titre à une source, affiché à la place de son nom.
+ *
+ * Le nom ne change pas : documents, fiche, vecteurs et Albert le gardent, rien n'est renvoyé.
+ *
+ * @param {string} nom - Nom de la source.
+ * @param {string} voulu - Titre tapé ; vide ou égal au nom lisible, la source reprend son nom.
+ */
+function titrerSource(nom, voulu) {
+    const titre = voulu.trim() !== nomLisible(nom) ? voulu.trim() : '';
+    /* Sans titre, la clé disparaît du stockage (JSON ignore undefined). */
+    const fichiers = bibliotheque.map(d => (d.nom === nom ? { ...d, titre: titre || undefined } : d));
+    if (!ecrireBibliotheque(fichiers)) {
+        etat(t('erreur.bibliotheque-pleine'), true);
+        return;
+    }
+    bibliotheque = fichiers;
 }
 
 /**

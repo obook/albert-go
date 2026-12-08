@@ -16,7 +16,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const { webkit, devices } = require('playwright');
-const { SAFARI_ANCIEN, servir, ouvrir } = require('./outils.js');
+const { SAFARI_ANCIEN, servir, ouvrir, recharger } = require('./outils.js');
 
 test("iPad (WebKit) : la fiche de lecture d'une source s'ouvre par son nom et sa question arrive dans la saisie", async (t) => {
     const serveur = await servir();
@@ -109,6 +109,80 @@ test("iPad (WebKit) : 'Modifier la source' remplace son texte et son nom sans la
     await page.click('#coller-texte');
     assert.deepStrictEqual(await page.evaluate(() => ({ texte: $('texte-colle').value, nomFige: $('nom-colle').readOnly })),
         { texte: '', nomFige: false });
+    assert.deepStrictEqual(erreurs, []);
+});
+
+test("iPad (WebKit) : le crayon donne un titre à une source, son vrai nom dessous, sans rien renvoyer à Albert", async (t) => {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
+    let appels = 0;
+    await contexte.route((url) => url.origin !== origine, (route) => {
+        if (!route.request().url().endsWith('/chat/completions')) {
+            return route.abort();
+        }
+        appels++;
+        return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ resume: 'Fiche.', themes: [], questions: [] }) } }] } });
+    });
+    await contexte.addInitScript(SAFARI_ANCIEN);
+    await contexte.addInitScript(() => {
+        localStorage.setItem('albert-go.cle', 'sk-test');
+        sessionStorage.setItem('albert-go.cle', 'sk-test');
+    });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on('pageerror', (err) => erreurs.push(String(err)));
+    const crayon = '#liste-documents .nom-source + .bouton-action';
+    const liste = () => page.evaluate(() => ({
+        titre: bibliotheque[0].titre, nom: bibliotheque[0].nom, court: nomCourt('programme-4e.pdf'),
+        affiche: $('liste-documents').querySelector('.nom-source').firstChild.textContent,
+        vrai: ($('liste-documents').querySelector('.vrai-nom') || {}).textContent
+    }));
+
+    await ouvrir(page, origine + '/');
+    await page.click('#ouvrir-bibliotheque');
+    await page.click('#coller-texte');
+    await page.fill('#nom-colle', 'programme-4e.pdf');
+    await page.fill('#texte-colle', 'Le programme de quatrième.');
+    await page.click('#dialogue-coller button[value=oui]');
+    await page.waitForFunction(() => !guidesEnCours.size);
+    await page.evaluate(() => $('guide').close());
+    const avant = appels;
+
+    await page.click(crayon);
+    assert.strictEqual(await page.evaluate(() => document.activeElement.className + ' ' + document.activeElement.value),
+        'titre-source programme-4e');
+    await page.fill('.titre-source', 'Programme de 4e');
+    await page.press('.titre-source', 'Enter');
+    const renomme = { titre: 'Programme de 4e', nom: 'programme-4e.pdf', court: 'Programme de 4e',
+        affiche: 'Programme de 4e', vrai: 'programme-4e.pdf' };
+    assert.deepStrictEqual(await liste(), renomme);
+    /* Le nom ne change pas : la case reste cochée. */
+    assert.deepStrictEqual(await page.evaluate(() => sourcesProjet), ['programme-4e.pdf']);
+
+    /* Échap : rien ne change. */
+    await page.click(crayon);
+    await page.fill('.titre-source', 'Autre');
+    await page.press('.titre-source', 'Escape');
+    assert.deepStrictEqual(await liste(), renomme);
+
+    /* Gardé d'un chargement à l'autre. */
+    await recharger(page);
+    await page.click('#ouvrir-bibliotheque');
+    assert.deepStrictEqual(await liste(), renomme);
+
+    /* Vide : la source reprend son nom, sans sous-titre. */
+    await page.click(crayon);
+    await page.fill('.titre-source', '');
+    await page.press('.titre-source', 'Enter');
+    assert.deepStrictEqual(await liste(), { titre: undefined, nom: 'programme-4e.pdf',
+        court: 'programme-4e', affiche: 'programme-4e', vrai: undefined });
+    assert.strictEqual(appels, avant);
     assert.deepStrictEqual(erreurs, []);
 });
 
