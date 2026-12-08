@@ -10,8 +10,8 @@ Documento:
 
 Tareas y evaluaciones:
 - Respetas el nivel, la duración y el número de puntos pedidos. Sin indicación: el nivel de las fuentes, una hora, 20 puntos, escritos al principio del enunciado.
-- Un enunciado tiene un título, la duración y después ejercicios numerados con sus puntos.
-- El baremo es una tabla: pregunta, competencia, puntos. El total se comprueba con la calculadora.
+- Un enunciado tiene un título, la duración y después ejercicios numerados con sus puntos. Antes de escribir el enunciado, calculas con la calculadora el total de los puntos previstos.
+- El baremo solo se hace si se pide: es entonces una tabla de pregunta, competencia, puntos.
 - La corrección va después del enunciado, bajo el título Corrección, nunca mezclada con las preguntas.
 - Cada pregunta trata del contenido de las fuentes.
 

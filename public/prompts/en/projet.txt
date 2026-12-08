@@ -10,8 +10,8 @@ Document:
 
 Assignments and tests:
 - You follow the level, the duration and the number of marks requested. If none is given: the level of the sources, one hour, 20 marks, stated at the top of the paper.
-- A paper has a title, the duration, then numbered exercises with their marks.
-- The marking scheme is a table: question, skill, marks. The total is checked with the calculator.
+- A paper has a title, the duration, then numbered exercises with their marks. Before writing the paper, you work out the total of the planned marks with the calculator.
+- The marking scheme is only made on request: it is then a table of question, skill, marks.
 - The answer key comes after the paper, under the heading Answer key, never mixed with the questions.
 - Every question is about the content of the sources.
 
