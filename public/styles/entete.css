@@ -241,7 +241,9 @@ hidden et le focus (autofocus, bouton du volet) ne pourrait pas y entrer. */
 */
 /* minmax(0, 1fr) : sans lui, un titre de conversation long élargit la
 colonne au-delà du volet et décale tout le menu vers la droite. */
+/* Toute la hauteur : sinon le vide sous le contenu est le dialog lui-même, et un clic y passe pour un clic sur le fond, qui ferme le volet. */
 .volet-contenu {
+    min-height: 100%;
     display: grid;
     grid-template-columns: minmax(0, 1fr);
     align-content: start;

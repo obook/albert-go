@@ -43,6 +43,14 @@ test("iPad (WebKit) : la fiche de lecture d'une source s'ouvre par son nom et sa
 
     await ouvrir(page, origine + '/');
     await page.click('#ouvrir-bibliotheque');
+    /* Tiroir : un clic dans le vide sous son contenu le laisse ouvert, un clic sur le fond le ferme. */
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+    const tiroir = await page.locator('#bibliotheque').boundingBox();
+    await page.mouse.click(tiroir.x + tiroir.width / 2, tiroir.y + tiroir.height - 40);
+    assert.ok(await page.evaluate(() => $('bibliotheque').open), 'tiroir fermé par un clic dans son vide');
+    await page.mouse.click(20, 300);
+    assert.ok(!await page.evaluate(() => $('bibliotheque').open), 'tiroir resté ouvert après un clic sur le fond');
+    await page.click('#ouvrir-bibliotheque');
     await page.setInputFiles('#fichier-sources', path.join(__dirname, '..', 'fixtures', 'programme.pdf'));
     await page.waitForFunction(() => !depotEnCours && !guidesEnCours.size);
     /* Décochée : la question du guide la recoche. */
