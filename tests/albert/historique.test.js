@@ -273,3 +273,15 @@ test('collerSuite : retire les lignes gardées qu\'Albert recopie en tête de su
     assert.strictEqual(Albert.collerSuite('# A\n\nun\ndeux', 'un\ndeux\n\ntrois'), '# A\n\nun\ndeux\n\ntrois');
     assert.strictEqual(Albert.collerSuite('# A\n\nun', 'deux'), '# A\n\nun\n\ndeux');
 });
+
+test('couperPourSuite : coupe à la ligne quand un bloc plus long que le plafond empêche d\'avancer', () => {
+    assert.deepStrictEqual(Albert.couperPourSuite('# A\n\nun\n\ndeu', ''), { garde: '# A\n\nun', joint: '\n\n' });
+    /* Figure SVG plus longue que le plafond : la coupe au paragraphe redonnerait "avant" à chaque suite. */
+    assert.deepStrictEqual(Albert.couperPourSuite('avant\n\n```svg\n<svg>\n<line/>\n<li', 'avant'),
+        { garde: 'avant\n\n```svg\n<svg>\n<line/>', joint: '\n' });
+    assert.strictEqual(Albert.collerSuite('a\n```svg\n<svg>', '<line/>\n</svg>\n```', '\n'), 'a\n```svg\n<svg>\n<line/>\n</svg>\n```');
+});
+
+test('collerSuite : un chevauchement sans lettre ni chiffre n\'est pas retiré', () => {
+    assert.strictEqual(Albert.collerSuite('a\n\n$$\nb = c\n$$', '$$\nc = d\n$$'), 'a\n\n$$\nb = c\n$$\n\n$$\nc = d\n$$');
+});

@@ -227,6 +227,7 @@ async function repondreAvecOutils(requete, signal) {
         texte: avecTableaux(Recherche.citations(reponse.texte), faites),
         /* Texte du modèle seul : une suite d'Imprimerie le coupe et le recolle (poursuivreDocument, app.js). */
         brut: reponse.texte,
+        messagesSansOutils: messagesSansOutils(),
         recherches: faites,
         appels: appelsAlbert
     });

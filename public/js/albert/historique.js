@@ -258,20 +258,41 @@ Object.assign(Albert, {
      * Document recollé : le début gardé, puis la suite. Albert recopie parfois en tête de suite
      * les dernières lignes gardées (vu le 08/12/2026) : elles ne sont gardées qu'une fois.
      *
-     * @param {string} garde - Début, de couperAuParagraphe.
+     * @param {string} garde - Début, de couperPourSuite.
      * @param {string} suite - Texte rendu par l'appel de suite.
+     * @param {string} [joint] - Séparateur, de couperPourSuite : ligne vide, ou retour à la ligne dans un bloc.
      * @returns {string} Document recollé.
      */
-    collerSuite(garde, suite) {
+    collerSuite(garde, suite, joint = '\n\n') {
         const fin = garde.split('\n');
         let lignes = suite.trim().split('\n');
         for (let n = Math.min(fin.length, lignes.length, 20); n > 0; n--) {
-            if (fin.slice(-n).join('\n').trim() === lignes.slice(0, n).join('\n').trim()) {
+            const commun = lignes.slice(0, n).join('\n').trim();
+            /* Sans lettre ni chiffre ($$, pointillés), deux lignes identiques ne sont pas une recopie. */
+            if (commun === fin.slice(-n).join('\n').trim() && /[\p{L}\p{N}]/u.test(commun)) {
                 lignes = lignes.slice(n);
                 break;
             }
         }
-        return [garde, lignes.join('\n').trim()].filter(Boolean).join('\n\n');
+        const reste = lignes.join('\n').trim();
+        return reste ? garde + joint + reste : garde;
+    },
+
+    /**
+     * Début gardé pour la suite suivante, et le joint qui le recollera.
+     *
+     * @param {string} texte - Document arrêté par son plafond.
+     * @param {string} avant - Début gardé à la suite précédente ('' pour la première).
+     * @returns {{garde: string, joint: string}} Début gardé, et '\n\n' ou '\n' s'il est coupé à la ligne.
+     */
+    couperPourSuite(texte, avant) {
+        const garde = this.couperAuParagraphe(texte);
+        if (garde !== texte && garde.length > avant.length) {
+            return { garde: garde, joint: '\n\n' };
+        }
+        /* Bloc plus long que le plafond (figure, tableau) : la coupe au paragraphe n'avance plus, on coupe à la ligne. */
+        const ligne = texte.lastIndexOf('\n');
+        return { garde: ligne > 0 ? texte.slice(0, ligne) : texte, joint: '\n' };
     },
 
     /**

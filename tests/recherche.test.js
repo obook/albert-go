@@ -518,3 +518,32 @@ test('repondreAvecOutils : repli au deuxième tour, sans message d\'outil, extra
     assert.ok(repli.messages.every((m) => m.role !== 'tool' && !m.tool_calls), 'message d\'outil dans le repli');
     assert.match(repli.messages[repli.messages.length - 1].content, /Mots : 5/);
 });
+
+test('repondreAvecOutils : rend les messages sans outils, résultats en texte, pour une suite d\'Imprimerie', async () => {
+    I18n.langue = 'fr';
+    globalThis.Albert = require('../public/js/albert.js');
+    Albert.EN_LIGNE = false;
+    globalThis.reglages = { recherche: false, fournisseurs: [], compteur: true };
+    globalThis.globeActif = false;
+    globalThis.etat = () => {};
+    globalThis.toast = () => {};
+    globalThis.OUTILS_LOCAUX = {
+        compteur: {
+            outil: () => ({ type: 'function', function: { name: 'compteur', parameters: { type: 'object' } } }),
+            executer: async () => 'Mots : 5',
+        },
+    };
+    const { repondreAvecOutils } = require('../public/js/tools/recherche/outils-modele.js');
+    let appels = 0;
+    globalThis.fetch = async () => {
+        appels++;
+        const message = appels === 1
+            ? { role: 'assistant', content: '', tool_calls: [{ id: 'a1', type: 'function', function: { name: 'compteur', arguments: '{}' } }] }
+            : { role: 'assistant', content: 'cinq mots' };
+        return { ok: true, status: 200, json: async () => ({ choices: [{ message, finish_reason: 'stop' }] }) };
+    };
+    const reponse = await repondreAvecOutils({ model: 'm', messages: [{ role: 'user', content: 'Combien de mots ?' }] },
+        new AbortController().signal);
+    assert.ok(reponse.messagesSansOutils.every((m) => m.role !== 'tool' && !m.tool_calls), 'message d\'outil');
+    assert.match(reponse.messagesSansOutils.at(-1).content, /Mots : 5/);
+});

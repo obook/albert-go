@@ -253,15 +253,19 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
         throw coupure;
     }
     const appels = [...(reponse.appels || [{ usage: reponse.usage, duree: reponse.duree }])];
+    /* Résultats des outils (calculs, extraits) en texte : la suite écrit avec les mêmes informations. */
+    const messages = reponse.messagesSansOutils || requete.messages;
     let complet = false;
     let avis = '';
+    let avant = '';
     try {
         for (let numero = 2; numero <= Albert.SUITES_MAX + 1 && !complet; numero++) {
-            const garde = Albert.couperAuParagraphe(document);
+            const { garde, joint } = Albert.couperPourSuite(document, avant);
+            avant = garde;
             suiteEnCours = numero;
             let suite;
             try {
-                suite = await Albert.repondre({ ...requete, messages: Albert.messagesSuite(requete.messages, garde) }, signal);
+                suite = await Albert.repondre({ ...requete, messages: Albert.messagesSuite(messages, garde) }, signal);
                 /* Arrêter pendant que la réponse arrive : il l'emporte sur la suite reçue. */
                 signal.throwIfAborted();
             } catch (err) {
@@ -275,7 +279,7 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
             if (Albert.suiteInutile(garde, suite.texte)) {
                 break;
             }
-            document = Albert.collerSuite(garde, suite.texte);
+            document = Albert.collerSuite(garde, suite.texte, joint);
             complet = !suite.coupee;
         }
     } finally {
