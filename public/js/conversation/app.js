@@ -94,6 +94,10 @@ function messageEchec(err) {
     if (err.name === 'TimeoutError') {
         return { texte: t('erreur.timeout'), lien: null };
     }
+    /* En Imprimerie, Albert réécrit tout le document : une demande plus courte n'y change rien. */
+    if (err.name === 'CoupureRelais' && outilActuel === 'projet') {
+        return { texte: t('erreur.relais-coupure-imprimerie'), lien: null };
+    }
     /* Tous les échecs passent ici : c'est là qu'on repère la panne du relais. */
     if (Albert.EN_LIGNE && err.message === Albert.texte('erreur.relais-hs')) {
         signalerPanneRelais();
