@@ -1,6 +1,7 @@
 ---
+# (c) olivier.booklage@ac-bordeaux.fr 2026
 name: mathematiques
-description: Mathématiques : calculs, résolutions, exercices, corrigés et QCM, avec les calculs faits à la calculatrice. Utiliser pour toute question ou tout travail de mathématiques.
+description: "Mathématiques : calculs, résolutions, exercices, corrigés et QCM, avec les calculs faits à la calculatrice. Utiliser pour toute question ou tout travail de mathématiques."
 ---
 
 # Mathématiques
@@ -23,6 +24,15 @@ A &= 30 + 4 \\
 A &= 34
 \end{aligned}$$
 
+- La longueur d'un cercle, l'aire d'un disque, une racine ou un quotient qui ne tombe pas juste n'ont pas de valeur décimale exacte. Soit tu gardes la valeur exacte ($10\pi$ cm), soit l'énoncé demande une valeur arrondie et dit à quelle précision ("Quelle est la longueur, arrondie au dixième, d'un cercle de rayon 5 cm ?"). Devant un résultat arrondi, écris $\approx$, jamais $=$.
+
+## Valeurs des exercices
+
+Choisis tous les nombres avant d'écrire les énoncés :
+
+- Chaque question et chaque exercice a ses propres nombres. Un nombre déjà utilisé, comme donnée ou comme résultat, ne revient pas ailleurs, même avec une autre unité.
+- Évite aussi les valeurs voisines (7 cm puis 8 cm) : écarte franchement les nombres (7, 15, 40), sans ajouter de décimales pour les distinguer.
+
 ## Programme officiel
 
 - Si un programme officiel figure dans les sources, tiens-t'en aux notions, au vocabulaire et aux notations qu'il prévoit pour le niveau demandé. Si la demande en sort, dis-le avant de répondre.
@@ -40,7 +50,7 @@ Suis cet ordre :
 Présentation :
 
 - Un tableau, avec les colonnes Question, Réponse A, Réponse B, Réponse C et Réponse D.
-- Numérote toutes les questions 1, 2, 3. Seule une question qui est un calcul pur reçoit en plus une lettre, à partir de E pour ne pas la confondre avec les colonnes : "2. E = 2 - 7 × 3". Une question rédigée en phrase n'a pas de lettre.
+- Numérote toutes les questions 1, 2, 3. Seule une question qui est un calcul pur reçoit en plus une lettre, à partir de E pour ne pas la confondre avec les colonnes : "2. E = 11 - 7 × 5". Une question rédigée en phrase n'a pas de lettre.
 - Ne donne la solution que si on demande le corrigé : ni gras ni coche ni commentaire.
 
 Exemple (la bonne réponse est en C à la première ligne, en A à la seconde, en B à la troisième) :
@@ -48,5 +58,5 @@ Exemple (la bonne réponse est en C à la première ligne, en A à la seconde, e
 | Question | Réponse A | Réponse B | Réponse C | Réponse D |
 |----------|-----------|-----------|-----------|-----------|
 | 1. Quel est le périmètre d'un carré de côté 4 cm ? | 8 cm | 12 cm | 16 cm | 20 cm |
-| 2. $E = 2 - 7 \times 3$ | $-19$ | $-15$ | 23 | 19 |
-| 3. Combien coûtent 3 cahiers à 2 € l'un ? | 5 € | 6 € | 8 € | 9 € |
+| 2. $E = 11 - 7 \times 5$ | $-24$ | 20 | 46 | 24 |
+| 3. Combien coûtent 9 cahiers à 2 € l'un ? | 11 € | 18 € | 16 € | 27 € |

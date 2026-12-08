@@ -41,6 +41,21 @@ essais ne montrent pas qu'il réduit les erreurs.
 Large demande un calcul à la fois et l'application n'accorde que deux tours
 d'outils. Medium reste le meilleur choix sur ces sujets.
 
+## Arrondis et nombres repris (Medium)
+
+QCM de 6 questions, 6 essais par sujet, avant et après les règles sur les
+arrondis et les valeurs. Les deux dernières lignes comptent des paires de
+nombres sur les 6 QCM, constantes des formules comprises.
+
+| Défaut | Avant | Après |
+|---|---|---|
+| Longueur de cercle arrondie sans le dire | 4 sur 4 | 0 sur 6 |
+| Même nombre dans deux questions (périmètre / priorités) | 9 / 104 | 5 / 53 |
+| Nombres à 1 près (périmètre / priorités) | 61 / 158 | 11 / 110 |
+
+Sur les priorités opératoires, une vingtaine de nombres par QCM, la règle
+réduit les reprises sans les supprimer.
+
 ## Limites
 
 - La calculatrice ne vérifie que le calcul envoyé. Dans un essai, Medium a
