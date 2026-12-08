@@ -1,6 +1,6 @@
 ---
 name: mathematiques
-description: Rédige des calculs, leurs corrigés et des QCM de mathématiques dont la bonne réponse figure toujours parmi les propositions. Utiliser quand l'utilisateur demande un QCM, un quiz, des exercices de calcul, un corrigé ou la vérification d'un résultat.
+description: Mathématiques : calculs, résolutions, exercices, corrigés et QCM, avec les calculs faits à la calculatrice. Utiliser pour toute question ou tout travail de mathématiques.
 ---
 
 # Mathématiques
