@@ -279,11 +279,6 @@ function afficherDocuments() {
         nom.className = 'nom-source';
         /* Sans extension ni numéro de téléchargement ; le nom entier dans l'infobulle. */
         nom.textContent = doc.titre || nomLisible(doc.nom);
-        /* Son vrai nom dessous, celui qu'Albert reçoit, renommée ou non. */
-        const vrai = document.createElement('small');
-        vrai.className = 'vrai-nom';
-        vrai.textContent = doc.nom;
-        nom.append(vrai);
         nom.dataset.nom = doc.nom;
         nom.title = t('documents.guide', { nom: doc.nom });
         /* Retiré le 21/11/2026 : le nom pulsait pendant la fiche de lecture ; l'anneau remplace la case.
@@ -772,7 +767,10 @@ function marquerGuide(nom, enCours) {
 function ouvrirGuide(nom) {
     const doc = bibliotheque.find(d => d.nom === nom);
     guideAffiche = nom;
-    $('titre-guide').textContent = nom;
+    /* Son titre, puis son vrai nom, celui qu'Albert reçoit, s'il diffère. */
+    $('titre-guide').textContent = doc.titre || nomLisible(nom);
+    $('nom-guide').textContent = nom;
+    $('nom-guide').hidden = nom === $('titre-guide').textContent;
     $('guide').showModal();
     if (doc.guide) {
         afficherGuide(doc.guide, '');

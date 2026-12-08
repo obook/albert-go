@@ -48,8 +48,6 @@
     cursor: pointer;
 }
 .liste-documents .nom-source:hover, .liste-documents .nom-source:focus-visible { color: var(--accent); text-decoration: underline; }
-/* Source renommée : son vrai nom dessous, en petit. */
-.liste-documents .vrai-nom { display: block; color: var(--texte-doux); font-size: var(--taille-petite); }
 /* Champ du titre, à la place du nom le temps de renommer : pas la taille d'une case. */
 .liste-documents .titre-source { flex: 1 1 auto; width: auto; min-width: 0; height: auto; margin: 0; padding: 0.25rem 0.5rem; font-size: var(--taille-bouton); }
 /* Versions : une par ligne, coupée si son nom est long ; la version affichée en gras, sans clic. */

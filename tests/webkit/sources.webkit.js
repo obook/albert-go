@@ -112,7 +112,7 @@ test("iPad (WebKit) : 'Modifier la source' remplace son texte et son nom sans la
     assert.deepStrictEqual(erreurs, []);
 });
 
-test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer à Albert ; son vrai nom reste dessous", async (t) => {
+test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer à Albert ; sa fiche garde son vrai nom sous le titre", async (t) => {
     const serveur = await servir();
     const origine = 'http://127.0.0.1:' + serveur.address().port;
     const navigateur = await webkit.launch();
@@ -140,8 +140,10 @@ test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer
     const crayon = '#liste-documents .nom-source + .bouton-action';
     const liste = () => page.evaluate(() => ({
         titre: bibliotheque[0].titre, nom: bibliotheque[0].nom, court: nomCourt('programme-4e.pdf'),
-        affiche: $('liste-documents').querySelector('.nom-source').firstChild.textContent,
-        vrai: ($('liste-documents').querySelector('.vrai-nom') || {}).textContent
+        affiche: $('liste-documents').querySelector('.nom-source').textContent,
+        /* Fiche ouverte puis refermée : son titre et le vrai nom dessous. */
+        fiche: (ouvrirGuide('programme-4e.pdf'), $('guide').close(), $('titre-guide').textContent),
+        vrai: $('nom-guide').hidden ? undefined : $('nom-guide').textContent
     }));
 
     await ouvrir(page, origine + '/');
@@ -153,8 +155,9 @@ test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer
     await page.waitForFunction(() => !guidesEnCours.size);
     await page.evaluate(() => $('guide').close());
     const avant = appels;
-    /* Pas encore renommée : le vrai nom est déjà sous le nom lisible. */
-    assert.strictEqual((await liste()).vrai, 'programme-4e.pdf');
+    /* Pas encore renommée : la fiche montre le nom lisible, le vrai nom dessous. */
+    assert.deepStrictEqual(await liste(), { titre: undefined, nom: 'programme-4e.pdf', court: 'programme-4e',
+        affiche: 'programme-4e', fiche: 'programme-4e', vrai: 'programme-4e.pdf' });
 
     await page.click(crayon);
     assert.strictEqual(await page.evaluate(() => document.activeElement.className + ' ' + document.activeElement.value),
@@ -162,7 +165,7 @@ test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer
     await page.fill('.titre-source', 'Programme de 4e');
     await page.press('.titre-source', 'Enter');
     const renomme = { titre: 'Programme de 4e', nom: 'programme-4e.pdf', court: 'Programme de 4e',
-        affiche: 'Programme de 4e', vrai: 'programme-4e.pdf' };
+        affiche: 'Programme de 4e', fiche: 'Programme de 4e', vrai: 'programme-4e.pdf' };
     assert.deepStrictEqual(await liste(), renomme);
     /* Le nom ne change pas : la case reste cochée. */
     assert.deepStrictEqual(await page.evaluate(() => sourcesProjet), ['programme-4e.pdf']);
@@ -178,12 +181,12 @@ test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer
     await page.click('#ouvrir-bibliotheque');
     assert.deepStrictEqual(await liste(), renomme);
 
-    /* Vide : la source reprend son nom, le vrai nom toujours dessous. */
+    /* Vide : la source reprend son nom lisible. */
     await page.click(crayon);
     await page.fill('.titre-source', '');
     await page.press('.titre-source', 'Enter');
     assert.deepStrictEqual(await liste(), { titre: undefined, nom: 'programme-4e.pdf',
-        court: 'programme-4e', affiche: 'programme-4e', vrai: 'programme-4e.pdf' });
+        court: 'programme-4e', affiche: 'programme-4e', fiche: 'programme-4e', vrai: 'programme-4e.pdf' });
     assert.strictEqual(appels, avant);
     assert.deepStrictEqual(erreurs, []);
 });
