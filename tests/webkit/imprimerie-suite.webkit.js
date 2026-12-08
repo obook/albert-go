@@ -44,6 +44,9 @@ async function lancer(t, file) {
         if (!url.endsWith('/chat/completions')) {
             return route.abort();
         }
+        if (route.request().postDataJSON().response_format) {
+            return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ resume: 'R.', themes: [], questions: [] }) } }] } });
+        }
         requetes.push(route.request().postDataJSON());
         const reponse = file.shift();
         if (reponse.delai) {
@@ -176,4 +179,46 @@ test('Discussion en ligne : aucun plafond sur la requête', async (t) => {
     await demander(page, 'Bonjour ?');
     assert.strictEqual(requetes.length, 1);
     assert.strictEqual(requetes[0].max_tokens, undefined);
+});
+
+/**
+ * Colle un texte dans la bibliothèque, comme "Ajouter des compétences".
+ *
+ * @param {Object} page - Onglet ouvert.
+ * @param {string} nom - Nom de la source.
+ * @param {string} texte - Texte collé.
+ */
+async function coller(page, nom, texte) {
+    if (!await page.evaluate(() => $('bibliotheque').open)) {
+        await page.click('#bibliotheque-saisie');
+    }
+    await page.click('#coller-texte');
+    await page.fill('#nom-colle', nom);
+    await page.fill('#texte-colle', texte);
+    await page.click('#dialogue-coller button[value=oui]');
+    await page.waitForFunction(() => !guidesEnCours.size);
+}
+
+const SKILL = '---\nname: mathematiques\ndescription: "Calculs"\n---\n\n# Mathématiques\n\n- Arrondis : dis la précision.';
+
+test('Skill collé dans la bibliothèque : il part avec la consigne, hors des balises de fichier', async (t) => {
+    const { page, requetes } = await lancer(t, [{ contenu: '# T\n\nun', fin: 'stop' }, { contenu: 'Réponse.', fin: 'stop' }]);
+    await page.evaluate(() => choisirOutil('projet'));
+    await coller(page, 'maths', SKILL);
+    await coller(page, 'cours', 'Le cercle a un rayon.');
+    await page.evaluate(() => $('bibliotheque').close());
+    await demander(page, 'Un devoir.');
+    const systeme = requetes[0].messages[0].content;
+    assert.ok(systeme.includes(SKILL), 'skill absent de la consigne');
+    assert.strictEqual(systeme.match(/^<document-[0-9a-f]+>$/gm).length, 1, 'un seul fichier : le cours');
+    assert.ok(systeme.indexOf(SKILL) < systeme.indexOf('<document-'), 'skill après les fichiers');
+    /* Discussion : le skill ne compte pas parmi les passages, la numérotation des citations reste celle du cours. */
+    await page.evaluate(() => choisirOutil('discuter'));
+    await page.click('#ouvrir-bibliotheque');
+    await page.click('#liste-documents input >> nth=0');
+    await page.click('#liste-documents input >> nth=1');
+    await page.evaluate(() => $('bibliotheque').close());
+    await demander(page, 'Le rayon ?');
+    assert.strictEqual(requetes[1].messages[0].content.match(/^<document-[0-9a-f]+>$/gm).length, 1);
+    assert.deepStrictEqual(await page.evaluate(() => conversation.at(-1).recherches.find(r => r.passages).passages), ['cours']);
 });

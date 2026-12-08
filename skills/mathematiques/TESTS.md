@@ -63,8 +63,11 @@ réduit les reprises sans les supprimer.
 - Dans l'application, un QCM contenait une question mal posée sans bonne
   réponse. La règle sur les énoncés date de ce cas, qui n'a pas été reproduit.
 - Une question sur le périmètre s'est réduite à `E = 4 × 3,5`, sans énoncé.
-- Restent à tester : l'ajout du skill par la bibliothèque, un Bulletin
-  officiel coché, Internet activé et les niveaux au-dessus de la 6e.
+- Skill ajouté par la bibliothèque (09/12/2026, QCM de 6e, Medium) : envoyé
+  comme un fichier, ses règles étaient lues comme du contenu. Questions sur le
+  cercle sans arrondi demandé : 2 sur 6 en Imprimerie. Depuis qu'il part avec
+  la consigne : 1 sur 11 en Imprimerie, 0 sur 9 en Discussion.
+- Restent à tester : Internet activé et les niveaux au-dessus de la 6e.
 
 Relisez un QCM avant de le distribuer. Les scripts de mesure ne sont pas dans
 le dépôt.

@@ -71,7 +71,8 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
   règle. Seul le texte lu est gardé, pas le fichier d'origine. Les sources cochées
   pour une conversation ou un document partent à la suite de la consigne système : un
   fichier piégé y aurait l'autorité de la consigne, on n'y dépose que des
-  fichiers de confiance. À son dépôt, le texte d'une source part aussi chez
+  fichiers de confiance. Une source qui commence par l'en-tête d'un skill (`name`,
+  `description`) part dans la consigne elle-même, comme des règles. À son dépôt, le texte d'une source part aussi chez
   Albert pour rédiger sa fiche de lecture (résumé, thèmes, questions), gardée avec elle
   et affiché en texte brut.
 - L'effacement est explicite, le navigateur restaurant `sessionStorage` quand on

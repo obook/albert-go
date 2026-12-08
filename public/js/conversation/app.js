@@ -165,12 +165,20 @@ async function demanderReponse(outil, question, image, modele) {
     const fil = Albert.OUTILS[outil].fil;
     const tailles = { competences: 0 };
     let texteConsigne = await consigne(outil, 'consigne', tailles);
+    /* Bibliothèque en pause (pause.js) : aucune source, ni passage, ni mot rare, ni recherche dans les sources. */
+    const { skills, sources: envoyees } = Albert.separerSkills(sourcesEnvoyees(outil));
+    /* Skills cochés : des règles, qui partent avec la consigne et comptent avec les règles d'écriture. */
+    if (Albert.OUTILS[outil].sources) {
+        for (const skill of skills) {
+            const ajout = '\n\n' + Albert.blocSkill(skill);
+            texteConsigne += ajout;
+            tailles.competences += ajout.length;
+        }
+    }
     const longueurConsigne = (texteConsigne || '').length;
     let rechercheMs = 0;
     /* Discussion et Imprimerie : les sources cochées partent à chaque question, à la suite de la consigne.
        Discussion les numérote par passage pour les citer ; Imprimerie les garde entières, un numéro finirait imprimé. */
-    /* Bibliothèque en pause (pause.js) : aucune source, ni passage, ni mot rare, ni recherche dans les sources. */
-    const envoyees = sourcesEnvoyees(outil);
     const avecSources = Albert.OUTILS[outil].sources && envoyees.length > 0;
     if (avecSources && Albert.OUTILS[outil].documents) {
         texteConsigne += '\n\n' + Albert.joindreDocuments(envoyees);
@@ -335,7 +343,9 @@ function recevoirReponse(reponse, outil, anciennes = null) {
        Discussion garde aussi leur liste : elle retrouve les passages cités. */
     const envoyees = sourcesEnvoyees(outil);
     const noms = envoyees.map(d => d.nom);
-    const sources = Albert.OUTILS[outil].documents ? { bibliotheque: noms.join(', ') } : { bibliotheque: noms.join(', '), passages: noms };
+    /* Les skills ne sont pas découpés en passages : la numérotation des citations n'en tient pas compte. */
+    const passages = Albert.separerSkills(envoyees).sources.map(d => d.nom);
+    const sources = Albert.OUTILS[outil].documents ? { bibliotheque: noms.join(', ') } : { bibliotheque: noms.join(', '), passages: passages };
     let recherches = Albert.OUTILS[outil].sources && envoyees.length
         ? [...(reponse.recherches || []), sources]
         : reponse.recherches;

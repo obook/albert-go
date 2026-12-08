@@ -159,3 +159,13 @@ test('sansGras : dans Imprimerie, un document ne garde aucun gras, sauf dans le 
     ].join('\n'));
     assert.strictEqual(Albert.sansGras('Sans gras'), 'Sans gras');
 });
+
+test('separerSkills : une source qui commence par l\'en-tête d\'un skill part comme règles', () => {
+    const skill = { nom: 'maths', texte: '---\n# (c) auteur\nname: mathematiques\ndescription: "Calculs"\n---\n\n# Mathématiques' };
+    const bo = { nom: 'bo', texte: 'Programme du cycle 4' };
+    const sansNom = { nom: 'note', texte: '---\ntitre: note\n---\nTexte' };
+    const plusLoin = { nom: 'cours', texte: 'Intro\n---\nname: x\ndescription: y\n---' };
+    assert.deepStrictEqual(Albert.separerSkills([skill, bo, sansNom, plusLoin]), { skills: [skill], sources: [bo, sansNom, plusLoin] });
+    assert.ok(Albert.blocSkill(skill).includes(skill.texte));
+    assert.ok(!Albert.blocSkill(skill).includes('<document-'));
+});
