@@ -253,7 +253,7 @@ I18n.TEXTES.fr = {
     'duree': '{secondes} s',
     'attente.lente': 'Albert est chargé, la réponse arrive.',
     'attente.longue': 'Toujours en attente. Vous pouvez cliquer sur Arrêter et réessayer.',
-    'attente.suite': 'Suite {numero} du document...',
+    'attente.suite': 'Suite du document, partie {numero}...',
 
     /* Réglages. */
     'reglages.titre': 'Réglages',

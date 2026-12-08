@@ -258,6 +258,8 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
     let complet = false;
     let avis = '';
     let avant = '';
+    /* La jauge lit l'usage de la réponse : celui de la dernière suite, qui a lu tout le document. */
+    let usage = reponse.usage;
     try {
         for (let numero = 2; numero <= Albert.SUITES_MAX + 1 && !complet; numero++) {
             const { garde, joint } = Albert.couperPourSuite(document, avant);
@@ -276,6 +278,7 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
                 break;
             }
             appels.push({ usage: suite.usage, duree: suite.duree });
+            usage = suite.usage || usage;
             if (Albert.suiteInutile(garde, suite.texte)) {
                 break;
             }
@@ -298,6 +301,7 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
         texte: texte,
         coupee: !complet,
         avis: complet ? '' : avis || t(Albert.cleConseil('etat.coupee-imprimerie', modeleId)),
+        usage: usage,
         appels: appels
     };
 }

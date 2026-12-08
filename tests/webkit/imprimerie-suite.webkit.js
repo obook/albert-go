@@ -55,7 +55,7 @@ async function lancer(t, file) {
             }
             return await route.fulfill({ json: {
                 choices: [{ message: { role: 'assistant', content: reponse.contenu }, finish_reason: reponse.fin }],
-                usage: { prompt_tokens: 10, completion_tokens: 5 }
+                usage: reponse.usage || { prompt_tokens: 10, completion_tokens: 5 }
             } });
         } catch {
             /* Requête annulée par la page (Arrêter) pendant le délai. */
@@ -92,7 +92,7 @@ const ligneEtat = (page) => page.evaluate(() => $('etat').textContent);
 test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursuivi puis recollé', async (t) => {
     const { page, requetes } = await lancer(t, [
         { contenu: '# T\n\n## Exercice 1 (4 points)\n\nun\n\ndeu', fin: 'length' },
-        { contenu: '## Exercice 2 (4 points)\n\ndeux', fin: 'stop' }
+        { contenu: '## Exercice 2 (4 points)\n\ndeux', fin: 'stop', usage: { prompt_tokens: 30, completion_tokens: 7 } }
     ]);
     await page.evaluate(() => choisirOutil('projet'));
     await demander(page, 'Un devoir.');
@@ -104,6 +104,8 @@ test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursu
     assert.strictEqual(requetes[1].messages.at(-1).content, await page.evaluate(() => t('demande.suite-document')));
     assert.deepStrictEqual(await reponses(page), ['# T\n\n## Exercice 1 (4 points)\n\nun\n\n## Exercice 2 (4 points)\n\ndeux']);
     assert.strictEqual(await page.evaluate(() => conversation.at(-1).recherches.find(r => r.mesure).mesure.appels), 2);
+    /* La jauge lit l'usage de la réponse : celui de la dernière suite, qui a lu tout le document. */
+    assert.strictEqual(await page.evaluate(() => conversation.at(-1).usage.prompt_tokens), 30);
     assert.strictEqual(await ligneEtat(page), '');
 });
 
