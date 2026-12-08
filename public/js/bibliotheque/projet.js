@@ -279,13 +279,11 @@ function afficherDocuments() {
         nom.className = 'nom-source';
         /* Sans extension ni numéro de téléchargement ; le nom entier dans l'infobulle. */
         nom.textContent = doc.titre || nomLisible(doc.nom);
-        /* Renommée : son vrai nom dessous, celui qu'Albert reçoit. */
-        if (doc.titre) {
-            const vrai = document.createElement('small');
-            vrai.className = 'vrai-nom';
-            vrai.textContent = doc.nom;
-            nom.append(vrai);
-        }
+        /* Son vrai nom dessous, celui qu'Albert reçoit, renommée ou non. */
+        const vrai = document.createElement('small');
+        vrai.className = 'vrai-nom';
+        vrai.textContent = doc.nom;
+        nom.append(vrai);
         nom.dataset.nom = doc.nom;
         nom.title = t('documents.guide', { nom: doc.nom });
         /* Retiré le 21/11/2026 : le nom pulsait pendant la fiche de lecture ; l'anneau remplace la case.

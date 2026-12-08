@@ -112,7 +112,7 @@ test("iPad (WebKit) : 'Modifier la source' remplace son texte et son nom sans la
     assert.deepStrictEqual(erreurs, []);
 });
 
-test("iPad (WebKit) : le crayon donne un titre à une source, son vrai nom dessous, sans rien renvoyer à Albert", async (t) => {
+test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer à Albert ; son vrai nom reste dessous", async (t) => {
     const serveur = await servir();
     const origine = 'http://127.0.0.1:' + serveur.address().port;
     const navigateur = await webkit.launch();
@@ -153,6 +153,8 @@ test("iPad (WebKit) : le crayon donne un titre à une source, son vrai nom desso
     await page.waitForFunction(() => !guidesEnCours.size);
     await page.evaluate(() => $('guide').close());
     const avant = appels;
+    /* Pas encore renommée : le vrai nom est déjà sous le nom lisible. */
+    assert.strictEqual((await liste()).vrai, 'programme-4e.pdf');
 
     await page.click(crayon);
     assert.strictEqual(await page.evaluate(() => document.activeElement.className + ' ' + document.activeElement.value),
@@ -176,12 +178,12 @@ test("iPad (WebKit) : le crayon donne un titre à une source, son vrai nom desso
     await page.click('#ouvrir-bibliotheque');
     assert.deepStrictEqual(await liste(), renomme);
 
-    /* Vide : la source reprend son nom, sans sous-titre. */
+    /* Vide : la source reprend son nom, le vrai nom toujours dessous. */
     await page.click(crayon);
     await page.fill('.titre-source', '');
     await page.press('.titre-source', 'Enter');
     assert.deepStrictEqual(await liste(), { titre: undefined, nom: 'programme-4e.pdf',
-        court: 'programme-4e', affiche: 'programme-4e', vrai: undefined });
+        court: 'programme-4e', affiche: 'programme-4e', vrai: 'programme-4e.pdf' });
     assert.strictEqual(appels, avant);
     assert.deepStrictEqual(erreurs, []);
 });
