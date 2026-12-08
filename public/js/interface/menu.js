@@ -166,20 +166,17 @@ $('menu').addEventListener('click', (e) => {
     }
 }, true);
 
-/* Grand écran : un clic au centre replie la bibliothèque, comme son bouton. Une sélection de texte ne compte pas. */
+/* Retiré le 08/12/2026 : la bibliothèque reste ouverte comme le menu, elle ne se replie que par son bouton ou sa flèche.
+   Grand écran : un clic au centre repliait la bibliothèque, comme son bouton. Une sélection de texte ne comptait pas.
 $('principal').addEventListener('click', () => {
     if (!GRAND_ECRAN.matches || getSelection().toString()) {
         return;
     }
-    /* Retiré le 21/11/2026 : le menu reste ouvert, il ne se replie que par son bouton.
-    if ($('menu').open) {
-        $('ouvrir-menu').click();
-    }
-    */
     if ($('bibliotheque').open) {
         $('ouvrir-bibliotheque').click();
     }
 });
+*/
 
 /**
  * Ouvre la boîte "Partager" avec l'adresse de la page et son QR code.
