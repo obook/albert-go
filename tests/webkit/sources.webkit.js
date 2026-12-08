@@ -234,5 +234,12 @@ test("iPad (WebKit) : un texte collé devient une source cochée et une réponse
     /* La note n'est pas cochée : la réponse est déjà dans la conversation. */
     assert.deepStrictEqual(await page.evaluate(() => ({ noms: bibliotheque.map(d => d.nom), coches: sourcesProjet, texte: bibliotheque[1].texte })),
         { noms: [colle, note + ' - Volcan effusif ?.md'], coches: [colle], texte: 'Un volcan effusif émet de la lave fluide.' });
+
+    /* "Nouvelle discussion" vide le fil, pas les cases. Clic par script : le bouton est dans le menu fermé. */
+    await page.evaluate(() => $('nouvelle').click());
+    assert.deepStrictEqual(await page.evaluate(() => ({
+        fil: conversation.length, coches: sourcesProjet, envoyes: documentsProjet.map(d => d.nom),
+        cases: [...$('liste-documents').querySelectorAll('input[type=checkbox]')].map(c => c.checked)
+    })), { fil: 0, coches: [colle], envoyes: [colle], cases: [true, false] });
     assert.deepStrictEqual(erreurs, []);
 });

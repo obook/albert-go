@@ -567,13 +567,16 @@ function viderSaisie() {
 /**
  * Bouton "Nouvelle discussion" : retour à Discussion, depuis Courrier aussi,
  * avec un fil et une saisie vides. choisirOutil rouvrirait la dernière
- * discussion : nouvelleConversation la referme.
+ * discussion : nouvelleConversation la referme. Les sources cochées le restent.
  */
 function repartirDeZero() {
+    const cochees = sourcesProjet;
     if (outilActuel !== 'discuter') {
         choisirOutil('discuter');
     }
     nouvelleConversation();
+    choisirSources(cochees);
+    afficherDocuments();
     viderSaisie();
 }
 
