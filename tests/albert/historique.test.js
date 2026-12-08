@@ -267,3 +267,9 @@ test('messagesSuite et cleConseil', () => {
     assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-large'), 'etat.coupee-imprimerie-large');
     assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-medium'), 'etat.coupee-imprimerie');
 });
+
+test('collerSuite : retire les lignes gardées qu\'Albert recopie en tête de suite', () => {
+    assert.strictEqual(Albert.collerSuite('# A\n\nun\nSoit 2 h 30 min.', 'Soit 2 h 30 min.\n\n## B'), '# A\n\nun\nSoit 2 h 30 min.\n\n## B');
+    assert.strictEqual(Albert.collerSuite('# A\n\nun\ndeux', 'un\ndeux\n\ntrois'), '# A\n\nun\ndeux\n\ntrois');
+    assert.strictEqual(Albert.collerSuite('# A\n\nun', 'deux'), '# A\n\nun\n\ndeux');
+});

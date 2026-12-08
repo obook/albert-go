@@ -255,14 +255,23 @@ Object.assign(Albert, {
     },
 
     /**
-     * Document recollé : le début gardé, puis la suite.
+     * Document recollé : le début gardé, puis la suite. Albert recopie parfois en tête de suite
+     * les dernières lignes gardées (vu le 08/12/2026) : elles ne sont gardées qu'une fois.
      *
      * @param {string} garde - Début, de couperAuParagraphe.
      * @param {string} suite - Texte rendu par l'appel de suite.
      * @returns {string} Document recollé.
      */
     collerSuite(garde, suite) {
-        return garde + '\n\n' + suite.trim();
+        const fin = garde.split('\n');
+        let lignes = suite.trim().split('\n');
+        for (let n = Math.min(fin.length, lignes.length, 20); n > 0; n--) {
+            if (fin.slice(-n).join('\n').trim() === lignes.slice(0, n).join('\n').trim()) {
+                lignes = lignes.slice(n);
+                break;
+            }
+        }
+        return [garde, lignes.join('\n').trim()].filter(Boolean).join('\n\n');
     },
 
     /**
