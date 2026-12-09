@@ -285,3 +285,11 @@ test('couperPourSuite : coupe à la ligne quand un bloc plus long que le plafond
 test('collerSuite : un chevauchement sans lettre ni chiffre n\'est pas retiré', () => {
     assert.strictEqual(Albert.collerSuite('a\n\n$$\nb = c\n$$', '$$\nc = d\n$$'), 'a\n\n$$\nb = c\n$$\n\n$$\nc = d\n$$');
 });
+
+test('longueurEnLigne : part de ce que la version en ligne peut réécrire, alerte à 80 %', () => {
+    /* Medium : 4 appels de 700 jetons, soit 2 800 jetons ou 8 400 caractères à 3 par jeton. */
+    assert.deepStrictEqual(Albert.longueurEnLigne('x'.repeat(4200), 'openweight-medium'), { pourcent: 50, alerte: false });
+    assert.deepStrictEqual(Albert.longueurEnLigne('x'.repeat(7140), 'openweight-medium'), { pourcent: 85, alerte: true });
+    assert.deepStrictEqual(Albert.longueurEnLigne('x'.repeat(24000), 'openweight-large'), { pourcent: 80, alerte: true });
+    assert.strictEqual(Albert.longueurEnLigne('x'.repeat(4200), 'openweight-small'), null);
+});

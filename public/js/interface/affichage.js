@@ -139,9 +139,28 @@ function textePartage(actif) {
 }
 
 /**
+ * Imprimerie en ligne : sous le document, sa longueur rapportée à ce qu'Albert peut réécrire
+ * avant la coupure du relais. En alerte à partir de 80 %, avant que les demandes échouent.
+ */
+function afficherLongueurDocument() {
+    const ligne = $('longueur-document');
+    const modele = modeleActuel();
+    const doc = Albert.EN_LIGNE && Albert.OUTILS[outilActuel].documents ? conversation.findLast(m => m.role === 'assistant') : null;
+    const longueur = doc && Albert.longueurEnLigne(doc.content, modele.id);
+    ligne.hidden = !longueur;
+    if (!longueur) {
+        return;
+    }
+    const cle = longueur.alerte ? Albert.cleConseil('documents.longueur-alerte', modele.id) : 'documents.longueur';
+    ligne.textContent = t(cle, { pourcent: longueur.pourcent });
+    ligne.classList.toggle('alerte', longueur.alerte);
+}
+
+/**
  * Met à jour les réglages affichés, le résumé du menu et la jauge.
  */
 function afficherReglages() {
+    afficherLongueurDocument();
     const modele = modeleActuel();
     /* Consommation de la dernière réponse, gardée avec la conversation. */
     const derniere = conversation.findLast(m => m.usage);

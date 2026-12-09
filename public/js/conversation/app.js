@@ -583,6 +583,7 @@ function retirerEchange() {
  * Place les boutons Modifier, Régénérer et les flèches de versions sur le dernier échange de Discussion.
  */
 function boutonsEchange() {
+    afficherLongueurDocument();
     for (const ancien of $('fil').querySelectorAll('.bouton-echange, .versions-echange')) {
         ancien.remove();
     }

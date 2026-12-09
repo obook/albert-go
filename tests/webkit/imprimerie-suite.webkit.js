@@ -225,3 +225,22 @@ test('Skill collé dans la bibliothèque : il part avec la consigne, hors des ba
     assert.strictEqual(requetes[1].messages[0].content.match(/^<document-[0-9a-f]+>$/gm).length, 1);
     assert.deepStrictEqual(await page.evaluate(() => conversation.at(-1).recherches.find(r => r.passages).passages), ['cours']);
 });
+
+test('Imprimerie en ligne : une ligne sous le document dit sa longueur, en alerte à partir de 80 %', async (t) => {
+    const { page } = await lancer(t, [
+        { contenu: '# T\n\n' + 'a'.repeat(2995), fin: 'stop' },
+        { contenu: '# T\n\n' + 'a'.repeat(7495), fin: 'stop' }
+    ]);
+    const ligne = () => page.evaluate(() => ({ visible: !$('longueur-document').hidden, texte: $('longueur-document').textContent, alerte: $('longueur-document').classList.contains('alerte') }));
+    await page.evaluate(() => choisirOutil('projet'));
+    assert.strictEqual((await ligne()).visible, false);
+    await demander(page, 'Un document.');
+    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur', { pourcent: 36 })), alerte: false });
+    await demander(page, 'Allonge-le.');
+    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur-alerte', { pourcent: 89 })), alerte: true });
+    /* Large réécrit plus : la même longueur ne fait plus que 25 %. */
+    await page.evaluate(() => { reglages.modele = 'openweight-large'; afficherReglages(); });
+    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur', { pourcent: 25 })), alerte: false });
+    await page.evaluate(() => choisirOutil('discuter'));
+    assert.strictEqual((await ligne()).visible, false);
+});

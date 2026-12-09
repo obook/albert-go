@@ -234,6 +234,23 @@ Object.assign(Albert, {
     SUITES_MAX: 3,
 
     /**
+     * Longueur d'un document d'Imprimerie rapportée à ce que la version en ligne peut réécrire :
+     * le premier appel et ses suites, chacun plafonné. Jetons estimés à CARACTERES_PAR_JETON.
+     *
+     * @param {string} texte - Version du document.
+     * @param {string} modeleId - Modèle choisi.
+     * @returns {?{pourcent: number, alerte: boolean}} null pour un modèle sans plafond ; alerte à partir de 80 %.
+     */
+    longueurEnLigne(texte, modeleId) {
+        const plafond = this.PLAFONDS_EN_LIGNE[modeleId];
+        if (!plafond) {
+            return null;
+        }
+        const pourcent = Math.round(texte.length / this.CARACTERES_PAR_JETON / (plafond * (this.SUITES_MAX + 1)) * 100);
+        return { pourcent: pourcent, alerte: pourcent >= 80 };
+    },
+
+    /**
      * Début d'un document coupé, arrêté à la dernière ligne vide : le paragraphe inachevé saute,
      * et la suite le réécrit depuis son début.
      *
