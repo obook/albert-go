@@ -174,3 +174,60 @@ test("iPad (WebKit) : au-delà du contexte, seuls les passages proches de la que
     assert.match(await page.textContent('#fil .passage'), /parle du volcan/);
     assert.deepStrictEqual(erreurs, []);
 });
+
+test("iPad (WebKit) : un skill coché ne passe pas par la recherche de passages de Discussion", async (t) => {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
+    /* Textes envoyés pour les vecteurs : seuls ceux de la source, jamais ceux du skill. */
+    const vectorises = [];
+    const consignes = [];
+    await contexte.route((url) => url.origin !== origine, (route) => {
+        const url = route.request().url();
+        const corps = route.request().postDataJSON();
+        if (url.endsWith('/embeddings')) {
+            vectorises.push(...corps.input);
+            const data = corps.input.map((texte, index) => ({ index, embedding: /volcan/i.test(texte) ? [1, 0] : [0, 1] }));
+            return route.fulfill({ json: { data } });
+        }
+        if (!url.endsWith('/chat/completions')) {
+            return route.abort();
+        }
+        if (!corps.response_format) {
+            consignes.push(corps.messages[0].content);
+        }
+        const contenu = corps.response_format ? JSON.stringify({ resume: 'Géologie.', themes: [], questions: [] }) : 'Réponse [P2].';
+        return route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: contenu }, finish_reason: 'stop' }] } });
+    });
+    await contexte.addInitScript(SAFARI_ANCIEN);
+    await contexte.addInitScript(() => {
+        localStorage.setItem('albert-go.cle', 'sk-test');
+        sessionStorage.setItem('albert-go.cle', 'sk-test');
+    });
+    const page = await contexte.newPage();
+    await ouvrir(page, origine + '/');
+    await page.evaluate(() => { Albert.plafondDocuments = () => 120; });
+    await page.click('#ouvrir-bibliotheque');
+    /* Skill collé en premier : il précède la source dans la liste des cochés. */
+    for (const texte of ['---\nname: geologie\ndescription: "Règles"\n---\n\nRègle unique du skill.',
+        ['des glaciers', 'du volcan', 'des rivières'].map(s => 'Ce paragraphe parle ' + s + ' avec assez de mots pour faire un passage à lui seul.').join('\n\n')]) {
+        await page.click('#coller-texte');
+        await page.fill('#texte-colle', texte);
+        await page.click('#dialogue-coller button[value=oui]');
+        await page.waitForFunction(() => !guidesEnCours.size);
+    }
+    await page.evaluate(() => $('bibliotheque').close());
+    await page.fill('#saisie', 'Et le volcan ?');
+    await page.press('#saisie', 'Enter');
+    await page.waitForFunction(() => !annulation);
+
+    assert.ok(vectorises.length > 0, 'aucune recherche de passages');
+    assert.ok(vectorises.every(texte => !texte.includes('Règle unique du skill')), 'skill envoyé aux vecteurs');
+    assert.match(consignes[0], /Règle unique du skill/);
+    assert.match(consignes[0], /\[P2\]\nCe paragraphe parle du volcan/);
+});

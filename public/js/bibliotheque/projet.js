@@ -492,7 +492,8 @@ async function passagesPertinents(question, passages, signal) {
     etat(t('etat.recherche-sources'));
     try {
         const vecteurs = [];
-        for (const doc of documentsProjet) {
+        /* Mêmes documents que les passages (app.js) : un skill part avec la consigne, pas en passages. */
+        for (const doc of Albert.separerSkills(documentsProjet).sources) {
             vecteurs.push(...await vecteursSource(doc, signal));
         }
         const [demande] = await Albert.vecteurs([question], signal);
