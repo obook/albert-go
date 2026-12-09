@@ -51,12 +51,14 @@ Présentation :
 
 - Un tableau, avec les colonnes Question, Réponse A, Réponse B, Réponse C et Réponse D.
 - Numérote toutes les questions 1, 2, 3. Seule une question qui est un calcul pur reçoit en plus une lettre, à partir de E pour ne pas la confondre avec les colonnes : "2. E = 11 - 7 × 5". Une question rédigée en phrase n'a pas de lettre.
+- Un calcul pur ne contient que des nombres dont le résultat est exact. Avec $\pi$, une racine ou un quotient qui ne tombe pas juste, la question est une phrase qui dit la précision de l'arrondi.
 - Ne donne la solution que si on demande le corrigé : ni gras ni coche ni commentaire.
 
-Exemple (la bonne réponse est en C à la première ligne, en A à la seconde, en B à la troisième) :
+Exemple (la bonne réponse est en C à la première ligne, en A à la seconde, en B à la troisième, en D à la quatrième) :
 
 | Question | Réponse A | Réponse B | Réponse C | Réponse D |
 |----------|-----------|-----------|-----------|-----------|
 | 1. Quel est le périmètre d'un carré de côté 4 cm ? | 8 cm | 12 cm | 16 cm | 20 cm |
 | 2. $E = 11 - 7 \times 5$ | $-24$ | 20 | 46 | 24 |
 | 3. Combien coûtent 9 cahiers à 2 € l'un ? | 11 € | 18 € | 16 € | 27 € |
+| 4. Quelle est la longueur, arrondie à l'unité, d'un cercle de diamètre 9 cm ? | $\approx 18$ cm | $\approx 57$ cm | $\approx 64$ cm | $\approx 28$ cm |

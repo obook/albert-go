@@ -68,7 +68,14 @@ réduit les reprises sans les supprimer.
   maintenant avec la consigne. Questions sur le cercle sans arrondi demandé :
   2 sur 6 avant, 1 sur 11 après en Imprimerie, 0 sur 9 en Discussion. Trop peu
   d'essais pour conclure à un gain.
-- Restent à tester : Internet activé et les niveaux au-dessus de la 6e.
+- Évaluation longue de 6e sur les périmètres et le cercle (09/12/2026, Medium,
+  BO du cycle 3 et skill cochés, en alternance avec un témoin). La section QCM
+  donnait un calcul nu en exemple, et Albert l'appliquait à $\pi$. Depuis la
+  règle "un calcul pur a un résultat exact" et la ligne d'exemple sur le cercle :
+  calculs nus avec $\pi$, 17 % des questions de QCM contre 31 % ; périmètres sans
+  précision, 18 % contre 56 % ; 3 évaluations sans défaut sur 10 contre 0 sur 9.
+- Restent à tester : un autre thème à valeur non exacte (aire du disque, racine
+  carrée), Internet activé et les niveaux au-dessus de la 6e.
 
 Relisez un QCM avant de le distribuer. Les scripts de mesure ne sont pas dans
 le dépôt.
