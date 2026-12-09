@@ -664,6 +664,7 @@ I18n.TEXTES.de = {
     'mesure.discussion': 'Chat',
     'mesure.consigne': 'Anweisung',
     'mesure.recus': 'Erhalten: {jetons} Tokens',
+    'mesure.sortie': '({pourcent} % der Ausgabekapazität)',
     'mesure.recherche': 'Suche in den Quellen',
     'mesure.albert': 'Antwort von Albert',
     'mesure.outils': 'Werkzeuge',

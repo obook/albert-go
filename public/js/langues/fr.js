@@ -664,6 +664,7 @@ I18n.TEXTES.fr = {
     'mesure.discussion': 'Discussion',
     'mesure.consigne': 'Consigne',
     'mesure.recus': 'Reçu : {jetons} jetons',
+    'mesure.sortie': '({pourcent} % des capacités de sortie)',
     'mesure.recherche': 'Recherche dans les sources',
     'mesure.albert': 'Réponse d\'Albert',
     'mesure.outils': 'Outils',

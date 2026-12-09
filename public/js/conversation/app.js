@@ -234,7 +234,9 @@ async function demanderReponse(outil, question, image, modele) {
         appels: reponse.appels || [{ usage: reponse.usage, duree: reponse.duree }],
         rechercheMs: rechercheMs,
         totalMs: Date.now() - debut,
-        contexte: modele.contexte || modeleActuel().contexte
+        contexte: modele.contexte || modeleActuel().contexte,
+        /* Imprimerie en ligne : ce qu'Albert peut écrire en une demande, premier appel et suites. */
+        plafondSortie: plafond ? plafond * (Albert.SUITES_MAX + 1) : null
     });
     return reponse;
 }

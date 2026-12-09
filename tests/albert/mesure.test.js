@@ -74,3 +74,10 @@ test('mesurer : sans usage, reçus inconnus et envoi estimé', () => {
     assert.strictEqual(mesure.envoi.total, 1000);
     assert.strictEqual(mesure.capacite, 100);
 });
+
+test('mesurer : part des capacités de sortie, seulement avec un plafond de sortie', () => {
+    const appels = [{ usage: { prompt_tokens: 10, completion_tokens: 700 }, duree: 1000 }, { usage: { prompt_tokens: 30, completion_tokens: 600 }, duree: 1000 }];
+    const base = { caracteres: { sources: 0, competences: 0, consigne: 10, discussion: 10 }, appels, rechercheMs: 0, totalMs: 2000, contexte: 131072 };
+    assert.strictEqual(Albert.mesurer({ ...base, plafondSortie: 2800 }).sortie, 46);
+    assert.strictEqual(Albert.mesurer(base).sortie, null);
+});

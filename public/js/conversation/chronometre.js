@@ -124,7 +124,9 @@ function traceMesure(mesure) {
     parts.append(...envoi.parts.map(lignePart));
     note.append(parts);
     if (mesure.recus !== null) {
-        note.append(paragrapheMesure(t('mesure.recus', { jetons: nombreLisible(mesure.recus) })));
+        const recus = t('mesure.recus', { jetons: nombreLisible(mesure.recus) });
+        /* Absent des mesures enregistrées avant le champ sortie. */
+        note.append(paragrapheMesure(mesure.sortie == null ? recus : recus + ' ' + t('mesure.sortie', { pourcent: mesure.sortie })));
     }
     for (const duree of mesure.durees) {
         note.append(paragrapheMesure(t('mesure.duree', {

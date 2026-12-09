@@ -664,6 +664,7 @@ I18n.TEXTES.es = {
     'mesure.discussion': 'Conversación',
     'mesure.consigne': 'Instrucciones',
     'mesure.recus': 'Recibido: {jetons} tokens',
+    'mesure.sortie': '({pourcent} % de la capacidad de salida)',
     'mesure.recherche': 'Búsqueda en las fuentes',
     'mesure.albert': 'Respuesta de Albert',
     'mesure.outils': 'Herramientas',

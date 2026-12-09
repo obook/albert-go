@@ -94,7 +94,7 @@ const ligneEtat = (page) => page.evaluate(() => $('etat').textContent);
 
 test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursuivi puis recollé', async (t) => {
     const { page, requetes } = await lancer(t, [
-        { contenu: '# T\n\n## Exercice 1 (4 points)\n\nun\n\ndeu', fin: 'length' },
+        { contenu: '# T\n\n## Exercice 1 (4 points)\n\nun\n\ndeu', fin: 'length', usage: { prompt_tokens: 10, completion_tokens: 700 } },
         { contenu: '## Exercice 2 (4 points)\n\ndeux', fin: 'stop', usage: { prompt_tokens: 30, completion_tokens: 7 } }
     ]);
     await page.evaluate(() => choisirOutil('projet'));
@@ -109,6 +109,8 @@ test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursu
     assert.strictEqual(await page.evaluate(() => conversation.at(-1).recherches.find(r => r.mesure).mesure.appels), 2);
     /* La jauge lit l'usage de la réponse : celui de la dernière suite, qui a lu tout le document. */
     assert.strictEqual(await page.evaluate(() => conversation.at(-1).usage.prompt_tokens), 30);
+    /* Chronomètre : 707 jetons reçus sur 2 800 réécrivables avec Medium. */
+    assert.ok(await page.evaluate(() => $('fil').lastElementChild.querySelector('.note.mesure').textContent.includes(t('mesure.sortie', { pourcent: 25 }))));
     assert.strictEqual(await ligneEtat(page), '');
 });
 
