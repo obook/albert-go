@@ -217,7 +217,8 @@ test('Skill collé dans la bibliothèque : il part avec la consigne, hors des ba
     const systeme = requetes[0].messages[0].content;
     assert.ok(systeme.includes(SKILL), 'skill absent de la consigne');
     assert.strictEqual(systeme.match(/^<document-[0-9a-f]+>$/gm).length, 1, 'un seul fichier : le cours');
-    assert.ok(systeme.indexOf(SKILL) < systeme.indexOf('<document-'), 'skill après les fichiers');
+    /* Après les sources, au plus près de la demande : une grosse source ne noie pas ses règles. */
+    assert.ok(systeme.indexOf(SKILL) > systeme.lastIndexOf('</document-'), 'skill avant les fichiers');
     /* Discussion : le skill ne compte pas parmi les passages, la numérotation des citations reste celle du cours. */
     await page.evaluate(() => choisirOutil('discuter'));
     await page.click('#ouvrir-bibliotheque');

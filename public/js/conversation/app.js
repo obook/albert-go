@@ -167,14 +167,6 @@ async function demanderReponse(outil, question, image, modele) {
     let texteConsigne = await consigne(outil, 'consigne', tailles);
     /* Bibliothèque en pause (pause.js) : aucune source, ni passage, ni mot rare, ni recherche dans les sources. */
     const { skills, sources: envoyees } = Albert.separerSkills(sourcesEnvoyees(outil));
-    /* Skills cochés : des règles, qui partent avec la consigne et comptent avec les règles d'écriture. */
-    if (Albert.OUTILS[outil].sources) {
-        for (const skill of skills) {
-            const ajout = '\n\n' + Albert.blocSkill(skill);
-            texteConsigne += ajout;
-            tailles.competences += ajout.length;
-        }
-    }
     const longueurConsigne = (texteConsigne || '').length;
     let rechercheMs = 0;
     /* Discussion et Imprimerie : les sources cochées partent à chaque question, à la suite de la consigne.
@@ -195,6 +187,17 @@ async function demanderReponse(outil, question, image, modele) {
             texteConsigne += '\n\n' + mots;
         }
     }
+    const longueurSources = (texteConsigne || '').length - longueurConsigne;
+    const competencesConsigne = tailles.competences;
+    /* Skills cochés : des règles, qui comptent avec les règles d'écriture. Après les sources, au plus près
+       de la demande : derrière une grosse source (un BO), elles perdaient leur poids (mesure du 09/12/2026). */
+    if (Albert.OUTILS[outil].sources) {
+        for (const skill of skills) {
+            const ajout = '\n\n' + Albert.blocSkill(skill);
+            texteConsigne += ajout;
+            tailles.competences += ajout.length;
+        }
+    }
     /* Projet : un seul document, seule sa version en cours accompagne la demande. */
     let messages = Albert.OUTILS[outil].documents ? Albert.messagesProjet(conversation)
         : Albert.messagesAEnvoyer(conversation, fil ? reglages.echanges : 0);
@@ -204,9 +207,9 @@ async function demanderReponse(outil, question, image, modele) {
     }
     /* Ce qui part, par origine : l'attente l'annonce, la mesure de la réponse le garde. */
     const caracteres = {
-        sources: (texteConsigne || '').length - longueurConsigne,
+        sources: longueurSources,
         competences: tailles.competences,
-        consigne: longueurConsigne - tailles.competences,
+        consigne: longueurConsigne - competencesConsigne,
         discussion: messages.reduce((somme, m) => somme + longueurTexte(m.content), 0)
     };
     annoncerLecture(caracteres);
