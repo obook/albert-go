@@ -296,12 +296,16 @@ function afficherDocuments() {
         const supprimer = boutonAction(ICONE_RETIRER, t('documents.supprimer', { nom: doc.nom }));
         supprimer.addEventListener('click', () => demanderSuppressionSource(doc.nom));
         ligne.append(anneauSource(), coche, nom);
-        /* Un skill part avec la consigne, comme des règles (Albert.separerSkills) : la liste le montre. */
+        /* Un skill part avec la consigne, comme des règles (Albert.separerSkills) : la mention le dit, sous le nom
+           (à côté, elle l'écrasait au point de couper les mots). */
         if (Albert.estSkill(doc)) {
+            const bloc = document.createElement('span');
+            bloc.className = 'nom-et-marque';
             const marque = document.createElement('span');
             marque.className = 'marque-skill';
             marque.textContent = t('documents.competence');
-            ligne.append(marque);
+            nom.replaceWith(bloc);
+            bloc.append(nom, marque);
         }
         ligne.append(renommer, supprimer);
         return ligne;
