@@ -209,14 +209,9 @@ test('Skill collé dans la bibliothèque : il part avec la consigne, hors des ba
     await page.evaluate(() => choisirOutil('projet'));
     await coller(page, 'maths', SKILL);
     await coller(page, 'cours', 'Le cercle a un rayon.');
-    /* La bibliothèque montre quelle source part comme règles. */
-    assert.deepStrictEqual(await page.evaluate(() => [...$('liste-documents').children].map(li => [li.querySelector('.nom-source').dataset.nom, li.querySelector('.marque-skill')?.textContent || ''])),
-        [['cours', ''], ['maths', await page.evaluate(() => t('documents.competence'))]]);
-    /* La mention passe sous le nom : à côté, elle l'écrasait au point de couper les mots. */
-    assert.ok(await page.evaluate(() => {
-        const ligne = [...$('liste-documents').children].find(li => li.querySelector('.marque-skill'));
-        return ligne.querySelector('.marque-skill').getBoundingClientRect().top >= ligne.querySelector('.nom-source').getBoundingClientRect().bottom - 1;
-    }), 'mention à côté du nom');
+    /* Seule l'infobulle du nom dit quelle source part comme règles. */
+    assert.deepStrictEqual(await page.evaluate(() => [...$('liste-documents').children].map(li => [li.querySelector('.nom-source').dataset.nom, li.querySelector('.nom-source').title])),
+        [['cours', await page.evaluate(() => t('documents.guide', { nom: 'cours' }))], ['maths', await page.evaluate(() => t('documents.guide-competence', { nom: 'maths' }))]]);
     await page.evaluate(() => $('bibliotheque').close());
     await demander(page, 'Un devoir.');
     const systeme = requetes[0].messages[0].content;

@@ -48,8 +48,6 @@
     cursor: pointer;
 }
 .liste-documents .nom-source:hover, .liste-documents .nom-source:focus-visible { color: var(--accent); text-decoration: underline; }
-.liste-documents .nom-et-marque { display: flex; flex: 1 1 auto; flex-direction: column; min-width: 0; }
-.liste-documents .marque-skill { font-size: var(--taille-petite); color: var(--texte-doux); }
 /* Champ du titre, à la place du nom le temps de renommer : pas la taille d'une case. */
 .liste-documents .titre-source { flex: 1 1 auto; width: auto; min-width: 0; height: auto; margin: 0; padding: 0.25rem 0.5rem; font-size: var(--taille-bouton); }
 /* Versions : une par ligne, coupée si son nom est long ; la version affichée en gras, sans clic. */

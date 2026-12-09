@@ -139,7 +139,7 @@ I18n.TEXTES.en = {
     'documents.utiliser': 'Use {nom} here',
     'documents.telecharger': 'Download the text: {nom}',
     'documents.guide': 'Reading notes on {nom}',
-    'documents.competence': 'Skill',
+    'documents.guide-competence': 'Skill. Reading notes on {nom}',
     'documents.longueur': 'Document length: {pourcent} % of output capacity',
     'documents.longueur-alerte': 'Document length: {pourcent} % of output capacity. Beyond that, requests will fail: choose the Large model, which is faster, or continue in a new document.',
     'documents.longueur-alerte-large': 'Document length: {pourcent} % of output capacity. Beyond that, requests will fail: continue in a new document.',

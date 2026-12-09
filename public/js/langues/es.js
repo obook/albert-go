@@ -139,7 +139,7 @@ I18n.TEXTES.es = {
     'documents.utiliser': 'Usar {nom} aquí',
     'documents.telecharger': 'Descargar el texto: {nom}',
     'documents.guide': 'Ficha de lectura de {nom}',
-    'documents.competence': 'Competencia',
+    'documents.guide-competence': 'Competencia. Ficha de lectura de {nom}',
     'documents.longueur': 'Longitud del documento: {pourcent} % de la capacidad de salida',
     'documents.longueur-alerte': 'Longitud del documento: {pourcent} % de la capacidad de salida. Más allá, las peticiones fallarán: elija el modelo Large, más rápido, o continúe en un documento nuevo.',
     'documents.longueur-alerte-large': 'Longitud del documento: {pourcent} % de la capacidad de salida. Más allá, las peticiones fallarán: continúe en un documento nuevo.',

@@ -139,7 +139,7 @@ I18n.TEXTES.de = {
     'documents.utiliser': '{nom} hier verwenden',
     'documents.telecharger': 'Text herunterladen: {nom}',
     'documents.guide': 'Lesenotiz zu {nom}',
-    'documents.competence': 'Kompetenz',
+    'documents.guide-competence': 'Kompetenz. Lesenotiz zu {nom}',
     'documents.longueur': 'Länge des Dokuments: {pourcent} % der Ausgabekapazität',
     'documents.longueur-alerte': 'Länge des Dokuments: {pourcent} % der Ausgabekapazität. Darüber hinaus schlagen Anfragen fehl: Wählen Sie das schnellere Modell Large oder fahren Sie in einem neuen Dokument fort.',
     'documents.longueur-alerte-large': 'Länge des Dokuments: {pourcent} % der Ausgabekapazität. Darüber hinaus schlagen Anfragen fehl: Fahren Sie in einem neuen Dokument fort.',
