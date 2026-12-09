@@ -105,6 +105,17 @@ const Calcul = {
      *     texte pour une fraction, une unité, une matrice.
      */
     evaluer(expression) {
+        return this.evaluerDetail(expression).resultat;
+    },
+
+    /**
+     * Comme evaluer, et dit si l'arrondi à CHIFFRES chiffres significatifs a changé la valeur :
+     * la longueur d'un cercle, une racine ou un tiers sont approchés, 1/8 ne l'est pas.
+     *
+     * @param {string} expression - Par exemple "2 * pi * 6.2".
+     * @returns {{resultat: (number|string), approche: boolean}} Résultat d'evaluer, et true s'il est approché.
+     */
+    evaluerDetail(expression) {
         let resultat;
         try {
             resultat = this.moteur()(String(expression));
@@ -115,13 +126,15 @@ const Calcul = {
             if (!Number.isFinite(resultat)) {
                 throw new Error(t('calcul.invalide'));
             }
-            return Number(resultat.toPrecision(this.CHIFFRES));
+            const arrondi = Number(resultat.toPrecision(this.CHIFFRES));
+            /* Un écart plus grand que les erreurs de la virgule flottante (0,1 + 0,2) : la valeur est tronquée. */
+            return { resultat: arrondi, approche: Math.abs(resultat - arrondi) > 1e-12 * Math.abs(resultat) };
         }
         /* Rien à montrer (expression vide) ou une fonction définie par l'expression. */
         if (resultat === undefined || typeof resultat === 'function') {
             throw new Error(t('calcul.invalide'));
         }
-        return math.format(resultat, { precision: this.CHIFFRES });
+        return { resultat: math.format(resultat, { precision: this.CHIFFRES }), approche: false };
     },
 
     /**

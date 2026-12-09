@@ -88,9 +88,9 @@ const OUTILS_LOCAUX = {
                 return t('calcul.statistiques', f);
             }
             await Calcul.charger();
-            let resultat;
+            let detail;
             try {
-                resultat = Calcul.evaluer(a.expression);
+                detail = Calcul.evaluerDetail(a.expression);
             } catch (err) {
                 /* Les modèles moyens écrivent souvent la commande Xcas dans expression (mesuré le 13/10/2026). */
                 if (Formel.COMMANDE.test(a.expression)) {
@@ -98,9 +98,11 @@ const OUTILS_LOCAUX = {
                 }
                 throw err;
             }
+            const resultat = detail.resultat;
+            /* Valeur approchée : sans la mention, Albert recopiait ses dix chiffres dans les énoncés et les corrigés. */
             return a.expression + ' = ' + (typeof resultat === 'number'
                 ? resultat.toLocaleString(langue, { maximumSignificantDigits: Calcul.CHIFFRES, useGrouping: false })
-                : resultat);
+                : resultat) + (detail.approche ? ' ' + t('calcul.approche') : '');
         }
     },
     tirage: {

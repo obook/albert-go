@@ -249,3 +249,14 @@ test('calcul avec plusieurs nombres : PGCD et PPCM', async () => {
     /* Au-delà de 2^53 : le PPCM reste exact. */
     assert.strictEqual(Facteurs.ppcm([999999999989, 999999999959]), '999999999948000000000451');
 });
+
+test('calcul : un résultat que la calculatrice a dû arrondir porte la mention "valeur approchée"', async () => {
+    const calcul = OUTILS_LOCAUX.calcul.executer;
+    assert.strictEqual(await calcul({ expression: '2*pi*6.2' }, 'fr'), '2*pi*6.2 = 38,9557489 ' + t('calcul.approche'));
+    assert.strictEqual(await calcul({ expression: '1/3' }, 'fr'), '1/3 = 0,3333333333 ' + t('calcul.approche'));
+    /* Décimaux exacts, y compris quand le calcul en virgule flottante laisse une trace (0,30000000000000004). */
+    assert.strictEqual(await calcul({ expression: '1/8' }, 'fr'), '1/8 = 0,125');
+    assert.strictEqual(await calcul({ expression: '0.1+0.2' }, 'fr'), '0.1+0.2 = 0,3');
+    assert.strictEqual(await calcul({ expression: '2*3.14*6' }, 'fr'), '2*3.14*6 = 37,68');
+    assert.notStrictEqual(t('calcul.approche'), 'calcul.approche');
+});
