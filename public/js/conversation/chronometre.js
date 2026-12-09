@@ -127,6 +127,16 @@ function traceMesure(mesure) {
         const recus = t('mesure.recus', { jetons: nombreLisible(mesure.recus) });
         /* Absent des mesures enregistrées avant le champ sortie. */
         note.append(paragrapheMesure(mesure.sortie == null ? recus : recus + ' ' + t('mesure.sortie', { pourcent: mesure.sortie })));
+        if (mesure.sortie != null) {
+            /* Part des capacités de sortie, rouge à partir de 80 % comme la ligne sous le document. */
+            const barre = document.createElement('meter');
+            barre.className = mesure.sortie >= 80 ? 'sortie alerte' : 'sortie';
+            barre.min = 0;
+            barre.max = 100;
+            barre.value = mesure.sortie;
+            barre.setAttribute('aria-hidden', 'true');
+            note.append(barre);
+        }
     }
     for (const duree of mesure.durees) {
         note.append(paragrapheMesure(t('mesure.duree', {

@@ -152,6 +152,8 @@ main {
 .mesure meter::-webkit-meter-bar { border: 0; border-radius: 999px; background: var(--bord); }
 .mesure meter::-webkit-meter-optimum-value { border-radius: 999px; background: var(--accent); }
 .mesure meter::-moz-meter-bar { border-radius: 999px; background: var(--accent); }
+.mesure meter.alerte::-webkit-meter-optimum-value { background: var(--erreur); }
+.mesure meter.alerte::-moz-meter-bar { background: var(--erreur); }
 /* Attente : les jetons qu'Albert lit, avant le compteur de secondes. */
 .attente .lecture { font-size: 0.875rem; color: var(--texte-doux); }
 

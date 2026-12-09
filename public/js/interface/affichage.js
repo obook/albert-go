@@ -152,7 +152,9 @@ function afficherLongueurDocument() {
         return;
     }
     const cle = longueur.alerte ? Albert.cleConseil('documents.longueur-alerte', modele.id) : 'documents.longueur';
-    ligne.textContent = t(cle, { pourcent: longueur.pourcent });
+    ligne.querySelector('.texte-longueur').textContent = t(cle, { pourcent: longueur.pourcent });
+    /* La barre double le pourcentage écrit : cachée aux lecteurs d'écran. */
+    ligne.querySelector('meter').value = longueur.pourcent;
     ligne.classList.toggle('alerte', longueur.alerte);
 }
 

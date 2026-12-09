@@ -111,6 +111,7 @@ test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursu
     assert.strictEqual(await page.evaluate(() => conversation.at(-1).usage.prompt_tokens), 30);
     /* Chronomètre : 707 jetons reçus sur 2 800 réécrivables avec Medium. */
     assert.ok(await page.evaluate(() => $('fil').lastElementChild.querySelector('.note.mesure').textContent.includes(t('mesure.sortie', { pourcent: 25 }))));
+    assert.strictEqual(await page.evaluate(() => $('fil').lastElementChild.querySelector('.note.mesure meter.sortie').value), 25);
     assert.strictEqual(await ligneEtat(page), '');
 });
 
@@ -233,19 +234,19 @@ test('Imprimerie en ligne : une ligne sous le document dit sa longueur, en alert
         { contenu: '# T\n\n' + 'a'.repeat(2995), fin: 'stop' },
         { contenu: '# T\n\n' + 'a'.repeat(7495), fin: 'stop' }
     ]);
-    const ligne = () => page.evaluate(() => ({ visible: !$('longueur-document').hidden, texte: $('longueur-document').textContent, alerte: $('longueur-document').classList.contains('alerte') }));
+    const ligne = () => page.evaluate(() => ({ visible: !$('longueur-document').hidden, texte: $('longueur-document').textContent, alerte: $('longueur-document').classList.contains('alerte'), barre: $('longueur-document').querySelector('meter')?.value }));
     /* La longueur prend la place du rappel "Une IA peut se tromper", sur la dernière ligne. */
     const rappelVisible = () => page.evaluate(() => getComputedStyle($('aide-saisie')).display !== 'none');
     await page.evaluate(() => choisirOutil('projet'));
     assert.strictEqual((await ligne()).visible, false);
     await demander(page, 'Un document.');
-    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur', { pourcent: 36 })), alerte: false });
+    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur', { pourcent: 36 })), alerte: false, barre: 36 });
     assert.strictEqual(await rappelVisible(), false);
     await demander(page, 'Allonge-le.');
-    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur-alerte', { pourcent: 89 })), alerte: true });
+    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur-alerte', { pourcent: 89 })), alerte: true, barre: 89 });
     /* Large réécrit plus : la même longueur ne fait plus que 25 %. */
     await page.evaluate(() => { reglages.modele = 'openweight-large'; afficherReglages(); });
-    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur', { pourcent: 25 })), alerte: false });
+    assert.deepStrictEqual(await ligne(), { visible: true, texte: await page.evaluate(() => t('documents.longueur', { pourcent: 25 })), alerte: false, barre: 25 });
     await page.evaluate(() => choisirOutil('discuter'));
     assert.strictEqual((await ligne()).visible, false);
     assert.strictEqual(await rappelVisible(), true);

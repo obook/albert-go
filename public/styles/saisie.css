@@ -202,6 +202,13 @@
 /* Longueur du document : remplace le rappel sur l'IA ; en alerte, le conseil passe à la ligne. */
 .longueur-document:not([hidden]) + .avertissement { display: none; }
 .longueur-document.alerte { white-space: normal; color: var(--erreur); }
+/* Barre sous le texte, sur toute la ligne : gris, rouge en alerte. */
+.longueur-document meter { display: block; width: 100%; height: 0.25rem; margin-top: 0.25rem; border: 0; border-radius: 999px; background: var(--bord); }
+.longueur-document meter::-webkit-meter-bar { border: 0; border-radius: 999px; background: var(--bord); }
+.longueur-document meter::-webkit-meter-optimum-value { border-radius: 999px; background: var(--texte-doux); }
+.longueur-document meter::-moz-meter-bar { border-radius: 999px; background: var(--texte-doux); }
+.longueur-document.alerte meter::-webkit-meter-optimum-value { background: var(--erreur); }
+.longueur-document.alerte meter::-moz-meter-bar { background: var(--erreur); }
 
 /* Toast : court message sous l'en-tête. */
 .toast {
