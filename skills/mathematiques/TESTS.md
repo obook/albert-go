@@ -74,8 +74,13 @@ réduit les reprises sans les supprimer.
   règle "un calcul pur a un résultat exact" et la ligne d'exemple sur le cercle :
   calculs nus avec $\pi$, 17 % des questions de QCM contre 31 % ; périmètres sans
   précision, 18 % contre 56 % ; 3 évaluations sans défaut sur 10 contre 0 sur 9.
-- Restent à tester : un autre thème à valeur non exacte (aire du disque, racine
-  carrée), Internet activé et les niveaux au-dessus de la 6e.
+- Aire du disque en 5e (skill seul, 5 essais) : la calculatrice marque ses
+  valeurs approchées, aucun chiffre brut ; mais 13 questions de QCM sur 30
+  restent des calculs nus avec $\pi$ ("$E = \pi \times 7^2$"), dont 5 disent la
+  précision. Une règle reformulée avec un exemple sur l'aire n'a rien changé
+  (13 sur 30, aucune avec la précision) : non retenue.
+- Restent à tester : la racine carrée, Internet activé et les niveaux au-dessus
+  de la 6e.
 
 Relisez un QCM avant de le distribuer. Les scripts de mesure ne sont pas dans
 le dépôt.
