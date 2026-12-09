@@ -139,6 +139,7 @@ I18n.TEXTES.es = {
     'documents.utiliser': 'Usar {nom} aquí',
     'documents.telecharger': 'Descargar el texto: {nom}',
     'documents.guide': 'Ficha de lectura de {nom}',
+    'documents.competence': 'Competencia',
     'guide.themes': 'Temas clave',
     'guide.questions': 'Preguntas que hacerle',
     'guide.lecture': 'Albert está leyendo el documento...',

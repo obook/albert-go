@@ -206,6 +206,9 @@ test('Skill collé dans la bibliothèque : il part avec la consigne, hors des ba
     await page.evaluate(() => choisirOutil('projet'));
     await coller(page, 'maths', SKILL);
     await coller(page, 'cours', 'Le cercle a un rayon.');
+    /* La bibliothèque montre quelle source part comme règles. */
+    assert.deepStrictEqual(await page.evaluate(() => [...$('liste-documents').children].map(li => [li.querySelector('.nom-source').dataset.nom, li.querySelector('.marque-skill')?.textContent || ''])),
+        [['cours', ''], ['maths', await page.evaluate(() => t('documents.competence'))]]);
     await page.evaluate(() => $('bibliotheque').close());
     await demander(page, 'Un devoir.');
     const systeme = requetes[0].messages[0].content;

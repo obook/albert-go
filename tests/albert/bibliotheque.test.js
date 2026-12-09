@@ -169,3 +169,13 @@ test('separerSkills : une source qui commence par l\'en-tête d\'un skill part c
     assert.ok(Albert.blocSkill(skill).includes(skill.texte));
     assert.ok(!Albert.blocSkill(skill).includes('<document-'));
 });
+
+test('estSkill : en-têtes un peu différents acceptés, jamais dans un PDF ou un document de traitement de texte', () => {
+    const entete = (lignes) => lignes.join('\n') + '\n\n# Règles';
+    assert.strictEqual(Albert.estSkill({ nom: 'maths', texte: entete(['---', 'name : maths', 'description : règles', '---']) }), true);
+    assert.strictEqual(Albert.estSkill({ nom: 'SKILL.md', texte: entete(['--- ', 'Name: maths', 'Description: règles', '---']) }), true);
+    assert.strictEqual(Albert.estSkill({ nom: 'regles.txt', texte: entete(['---', 'name: maths', 'description: règles', '---']) }), true);
+    assert.strictEqual(Albert.estSkill({ nom: 'cours.pdf', texte: entete(['---', 'name: maths', 'description: règles', '---']) }), false);
+    assert.strictEqual(Albert.estSkill({ nom: 'cours.docx', texte: entete(['---', 'name: maths', 'description: règles', '---']) }), false);
+    assert.strictEqual(Albert.estSkill({ nom: 'maths', texte: entete(['---', 'name: maths', '---']) }), false);
+});

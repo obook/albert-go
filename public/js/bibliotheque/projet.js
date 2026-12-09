@@ -295,7 +295,15 @@ function afficherDocuments() {
         renommer.addEventListener('click', () => editerTitre(nom, doc));
         const supprimer = boutonAction(ICONE_RETIRER, t('documents.supprimer', { nom: doc.nom }));
         supprimer.addEventListener('click', () => demanderSuppressionSource(doc.nom));
-        ligne.append(anneauSource(), coche, nom, renommer, supprimer);
+        ligne.append(anneauSource(), coche, nom);
+        /* Un skill part avec la consigne, comme des règles (Albert.separerSkills) : la liste le montre. */
+        if (Albert.estSkill(doc)) {
+            const marque = document.createElement('span');
+            marque.className = 'marque-skill';
+            marque.textContent = t('documents.competence');
+            ligne.append(marque);
+        }
+        ligne.append(renommer, supprimer);
         return ligne;
     }));
 }

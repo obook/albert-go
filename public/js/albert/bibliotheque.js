@@ -33,19 +33,24 @@ Object.assign(Albert, {
      * @returns {{skills: Object[], sources: Object[]}} Skills, puis les autres sources, dans leur ordre.
      */
     separerSkills(documents) {
-        const skills = documents.filter(d => this.estSkill(d.texte));
+        const skills = documents.filter(d => this.estSkill(d));
         return { skills: skills, sources: documents.filter(d => !skills.includes(d)) };
     },
 
     /**
-     * Texte d'un skill : il commence par un en-tête entre deux lignes ---, avec name: et description:.
+     * Source qui est un skill : un texte collé, un .md ou un .txt, qui commence par un en-tête
+     * entre deux lignes ---, avec name: et description:. Le texte extrait d'un PDF ou d'un document
+     * de traitement de texte n'en est jamais un.
      *
-     * @param {string} texte - Texte d'une source.
+     * @param {{nom: string, texte: string}} doc - Source de la bibliothèque.
      * @returns {boolean} true pour un skill.
      */
-    estSkill(texte) {
-        const entete = /^---\r?\n([\s\S]*?)\r?\n---/.exec(texte.trimStart());
-        return !!entete && /^name:/m.test(entete[1]) && /^description:/m.test(entete[1]);
+    estSkill(doc) {
+        if (/\.[a-z0-9]{2,5}$/i.test(doc.nom) && !/\.(md|txt)$/i.test(doc.nom)) {
+            return false;
+        }
+        const entete = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(doc.texte.trimStart());
+        return !!entete && /^name\s*:/mi.test(entete[1]) && /^description\s*:/mi.test(entete[1]);
     },
 
     /**
