@@ -85,8 +85,15 @@ def cle_api():
         return session["cle_api"] if session else None
 
 
+def jeton():
+    """Jeton de la session, sans le code : pour la page de l'invité."""
+    with _verrou:
+        session = _courante()
+        return session["token"] if session else None
+
+
 def infos_enseignant():
-    """Jeton et code de la session ; le code est réservé à la page de l'enseignant."""
+    """Jeton et code de la session : réservés à la page de l'enseignant."""
     with _verrou:
         session = _courante()
         return {"token": session["token"], "code": session["code"]} if session else None
