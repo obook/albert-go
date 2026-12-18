@@ -18,7 +18,7 @@
 
 \newcommand{\titre}{Albert Go}
 \newcommand{\sousTitre}{Notice d'utilisation}
-\newcommand{\version}{v4.7.0}
+\newcommand{\version}{v4.8.0}
 \newcommand{\auteur}{O. Booklage}
 \newcommand{\projet}{Albert Go}
 
@@ -233,7 +233,7 @@ Une IA peut se tromper ou inventer : vérifiez ses réponses avant de les utilis
 \section{Imprimerie}
 \label{sec:imprimerie}
 
-Dans Imprimerie, Albert rédige peu à peu un document à partir de vos sources : note de synthèse, courrier, évaluation avec barème.
+Dans Imprimerie, Albert rédige peu à peu un document à partir de vos sources : note de synthèse, courrier, évaluation. Pour une évaluation, demandez le barème si vous en voulez un.
 \begin{enumerate}
   \item Déposez vos sources dans la bibliothèque : rapport, compte rendu, cours, ancien sujet.
   \item Cochez celles que le document doit utiliser. Une source déposée mais pas cochée ne part pas avec la demande.
@@ -243,7 +243,9 @@ Dans Imprimerie, Albert rédige peu à peu un document à partir de vos sources 
 
 Les dix dernières versions restent sous \emph{Versions} : un clic en reprend une. Le document s'enregistre en .docx ou en .odt. Dans la section \emph{Imprimerie} du menu, vous créez, renommez, rouvrez et supprimez les documents, dix au plus.
 
-La bibliothèque est commune à Imprimerie et à Discussion. Dans une discussion, les sources cochées partent avec chaque question et la réponse s'appuie sur elles ; \emph{Nouvelle discussion} les laisse cochées. Cliquez sur le nom d'une source pour lire sa fiche de lecture, rédigée par Albert au dépôt ; \emph{Modifier la source}, dans la fiche, change son texte et son nom. Le crayon d'une ligne donne à la source un titre plus lisible, sans rien renvoyer à Albert ; la fiche garde son vrai nom sous ce titre. Le bouton \emph{Des compétences} ajoute comme source un texte que vous saisissez ou collez. Albert Go ne garde que le texte des fichiers : n'y déposez pas de données personnelles.
+Dans la version en ligne, Albert écrit un long document en plusieurs parties, qu'Albert Go assemble. Sous le document, une barre indique sa longueur par rapport à ce que le modèle peut écrire. Quand elle passe en rouge, choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.
+
+La bibliothèque est commune à Imprimerie et à Discussion. Dans une discussion, les sources cochées partent avec chaque question et la réponse s'appuie sur elles ; \emph{Nouvelle discussion} les laisse cochées. Cliquez sur le nom d'une source pour lire sa fiche de lecture, rédigée par Albert au dépôt ; \emph{Modifier la source}, dans la fiche, change son texte et son nom. Le crayon d'une ligne donne à la source un titre plus lisible, sans rien renvoyer à Albert ; la fiche garde son vrai nom sous ce titre. Le bouton \emph{Des compétences} ajoute comme source un texte que vous saisissez ou collez. Si ce texte, ou un fichier .md ou .txt, commence par un en-tête de compétence (\code{name} et \code{description} entre deux lignes \code{---}), Albert suit son contenu comme des règles quand la source est cochée. Albert Go ne garde que le texte des fichiers : n'y déposez pas de données personnelles.
 
 \section{Internet et outils}
 \label{sec:outils}
@@ -331,7 +333,7 @@ Une fenêtre \emph{Albert Go ne démarre pas} donne la cause. Si les dix ports �
   \item \emph{Aucune clé API sur le serveur} : la clé manque dans le \code{.env} (\autoref{sec:lancement}).
   \item \emph{Clé du serveur refusée par Albert} : la clé du \code{.env} est mal recopiée ou n'est plus valable.
   \item \emph{La clé de ce serveur ne sert qu'au poste qui le lance} : un autre poste a ouvert l'adresse de la version autonome, qui ne sert que son ordinateur hors kiosque. Pour plusieurs postes, ouvrez une session kiosque.
-  \item \emph{Clé refusée par Albert}, dans la version en ligne : la clé n'est plus valable. \emph{Effacer la clé et quitter}, dans le menu, permet d'en saisir une autre.
+  \item \emph{Clé refusée par Albert}, dans la version en ligne : la clé n'est plus valable. \emph{Effacer la clé et quitter}, dans les \emph{Réglages}, permet d'en saisir une autre.
   \item \emph{Relais de l'incubateur de l'Éducation nationale indisponible} : le relais de la version en ligne ne répond pas ; réessayez plus tard.
   \item \emph{Quota atteint} : réessayez dans une minute.
 \end{itemize}
