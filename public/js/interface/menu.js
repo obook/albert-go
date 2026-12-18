@@ -200,6 +200,9 @@ function ouvrirPartage() {
         texte = t('partage.texte-en-ligne');
     } else if (Kiosque && Kiosque.code) {
         texte = t('kiosque.partage', { code: Kiosque.code });
+    } else if (Kiosque && Kiosque.token) {
+        /* Poste invité : il n'a pas le code. */
+        texte = t('kiosque.partage-invite');
     } else if (portable) {
         /* Le lien ne mène pas à cette application : le dire. */
         texte = t('partage.en-ligne');

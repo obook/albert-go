@@ -68,7 +68,8 @@ def test_eleve_rejoint_avec_le_code(kiosque_client):
     assert reponse.status_code == 302 and reponse.headers["Location"] == "/"
     eleve = _serveur_js(kiosque_client)["kiosque"]
     assert eleve["role"] == "eleve"
-    assert "token" not in eleve and "code" not in eleve
+    # L'invité partage le lien de la session ; le code reste donné par le poste maître.
+    assert eleve["token"] == infos["token"] and "code" not in eleve
 
 
 def test_mauvais_code(kiosque_client):

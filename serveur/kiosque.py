@@ -86,7 +86,7 @@ def cle_api():
 
 
 def infos_enseignant():
-    """Jeton et code de la session : réservés à la page de l'enseignant."""
+    """Jeton et code de la session ; le code est réservé à la page de l'enseignant."""
     with _verrou:
         session = _courante()
         return {"token": session["token"], "code": session["code"]} if session else None

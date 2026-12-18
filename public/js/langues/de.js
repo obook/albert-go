@@ -40,6 +40,7 @@ I18n.TEXTES.de = {
     'kiosque.erreur.terminee': 'Sitzung beendet.',
     'kiosque.bandeau': 'Kiosk-Sitzung: Code {code}.',
     'kiosque.partage': 'Die Gäste scannen den QR-Code und geben dann den Code {code} ein. Sie übernehmen die Einstellungen dieses Rechners.',
+    'kiosque.partage-invite': 'Scannen Sie diesen QR-Code und geben Sie dann den 4-stelligen Code ein, der auf dem Hauptgerät angezeigt wird.',
     'kiosque.deconnexion': 'Sitzung verlassen',
     'kiosque.fin': 'Sitzung endet um {heure}',
     'kiosque.terminee': 'Die Sitzung ist beendet.',
