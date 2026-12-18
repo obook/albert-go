@@ -1,0 +1,65 @@
+name: macos
+
+# Albert Go pour Mac Apple Silicon (Electron, Python embarqué). Appelé par release.yml sur un tag ;
+# lancé aussi à la main et sur une PR qui touche la version autonome ou le serveur.
+# Signature ad hoc, sans compte Apple : macOS demande une autorisation au premier lancement.
+
+on:
+  workflow_call:
+  workflow_dispatch:
+  pull_request:
+    paths: ["standalone/**", "serveur/**", ".github/workflows/macos.yml"]
+
+permissions:
+  contents: read
+
+jobs:
+  paquet-mac:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Construire
+        working-directory: standalone
+        env:
+          # Sans elle, electron-builder ne signe pas sur une PR. Signature ad hoc : aucun secret en jeu.
+          CSC_FOR_PULL_REQUEST: "true"
+        run: |
+          # Hors tag, la version de package.json.
+          [ "${GITHUB_REF_TYPE}" = tag ] && TAG="${GITHUB_REF_NAME}" || TAG="v$(node -p "require('./package.json').version")"
+          curl -fsSL "https://github.com/astral-sh/python-build-standalone/releases/download/20241016/cpython-3.12.7+20241016-aarch64-apple-darwin-install_only.tar.gz" | tar -xz
+          mv python python-mac
+          python-mac/bin/python3 -m pip install -q -r ../serveur/requirements.txt
+          npm ci
+          npm pkg set version="${TAG#v}"
+          npm run build -- --mac dir --arm64
+          mkdir archive && mv "dist/mac-arm64/Albert Go.app" ../docs/documentation.pdf archive/
+          # ditto garde les liens et les droits du paquet .app.
+          ditto -c -k archive "Albert-Go-${TAG}-macos-arm64.zip"
+      - name: Essayer l'archive
+        working-directory: standalone
+        run: |
+          mkdir essai && ditto -x -k Albert-Go-*-macos-arm64.zip essai
+          APPLI="essai/Albert Go.app"
+          ENV="$HOME/Library/Application Support/albert-go/.env"
+          codesign --verify --deep --strict "$APPLI"
+          # Lance l'application, attend l'adresse donnée, puis la ferme. PATH du Finder :
+          # l'openssl de Homebrew du runner (1.1.1) fait un certificat que Python refuse.
+          essayer() {
+            PATH=/usr/bin:/bin:/usr/sbin:/sbin "$APPLI/Contents/MacOS/Albert Go" & pid=$!
+            curl -fsSk --retry 40 --retry-delay 1 --retry-all-errors -o reponse "$1"
+            kill "$pid"; wait "$pid" || true
+            grep -q "$2" reponse
+          }
+          essayer http://localhost:8913/serveur.js '"portable": true'
+          test -f "$ENV"
+          printf 'ALBERT_KIOSQUE=oui\nALBERT_HTTPS=oui\n' > "$ENV"
+          essayer https://localhost:8913/kiosque kiosque-eleve
+          # Rien ne s'est écrit dans le paquet : sa signature tient toujours.
+          codesign --verify --deep --strict "$APPLI"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: macos
+          path: standalone/Albert-Go-*-macos-arm64.zip

@@ -1,5 +1,6 @@
 # Copiés ou téléchargés pour fabriquer les paquets (.gitlab-ci.yml).
 app/
 python-linux/
+python-mac/
 python-win/
 dist/

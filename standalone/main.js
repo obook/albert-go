@@ -11,14 +11,18 @@ const path = require('path');
 const fs = require('fs');
 
 const isWin = process.platform === 'win32';
+const isMac = process.platform === 'darwin';
 // Sous Linux, Chromium ne lit les voix de speech-dispatcher (Piper...) qu'avec cette option.
 if (process.platform === 'linux') app.commandLine.appendSwitch('enable-speech-dispatcher');
 // Python, dictionnaires et serveur avec sa page (copiés par prebuild.js) ; hors paquet, le dépôt.
 const RES_DIR = app.isPackaged ? process.resourcesPath : __dirname;
 const APP_DIR = app.isPackaged ? path.join(RES_DIR, 'albert-go') : path.join(__dirname, '..');
-// .env à côté de l'AppImage ou du .exe ; hors paquet, celui du dépôt.
+// .env à côté de l'AppImage ou du .exe ; hors paquet, celui du dépôt. macOS : dans
+// ~/Library/Application Support/albert-go, une application téléchargée pouvant tourner en lecture seule.
 const CONFIG_DIR = process.env.APPIMAGE ? path.dirname(process.env.APPIMAGE)
-    : app.isPackaged ? path.dirname(process.execPath) : APP_DIR;
+    : !app.isPackaged ? APP_DIR
+        : isMac ? app.getPath('userData') : path.dirname(process.execPath);
+const ENV = path.join(CONFIG_DIR, '.env');
 
 let serveur = null;
 let fenetre = null;
@@ -26,7 +30,7 @@ let adresse = null;
 
 function python() {
     const embarque = isWin ? path.join(RES_DIR, 'python-win', 'python.exe')
-        : path.join(RES_DIR, 'python-linux', 'bin', 'python3');
+        : path.join(RES_DIR, isMac ? 'python-mac' : 'python-linux', 'bin', 'python3');
     if (fs.existsSync(embarque)) return embarque;
     // Hors paquet : le .venv de local.sh, sinon le Python du système.
     const venv = path.join(APP_DIR, '.venv', 'bin', 'python');
@@ -70,8 +74,35 @@ function memeOrigine(url) {
     }
 }
 
+// macOS n'associe aucune application à .env : -t l'ouvre dans l'éditeur de texte.
+function ouvrirEnv() {
+    if (isMac) spawn('open', ['-t', ENV]);
+    else shell.openPath(ENV);
+}
+
+// macOS : Cmd+C, Cmd+V et Cmd+Q passent par le menu. Le .env y est aussi, son dossier étant caché.
+function menuMac() {
+    return Menu.buildFromTemplate([
+        { role: 'appMenu', submenu: [
+            { label: 'Ouvrir le fichier .env', click: ouvrirEnv },
+            { type: 'separator' },
+            { label: 'Masquer Albert Go', role: 'hide' },
+            { label: 'Quitter Albert Go', role: 'quit' },
+        ] },
+        { label: 'Édition', submenu: [
+            { label: 'Annuler', role: 'undo' },
+            { label: 'Rétablir', role: 'redo' },
+            { type: 'separator' },
+            { label: 'Couper', role: 'cut' },
+            { label: 'Copier', role: 'copy' },
+            { label: 'Coller', role: 'paste' },
+            { label: 'Tout sélectionner', role: 'selectAll' },
+        ] },
+    ]);
+}
+
 function ouvrirFenetre() {
-    Menu.setApplicationMenu(null);
+    Menu.setApplicationMenu(isMac ? menuMac() : null);
     fenetre = new BrowserWindow({
         width: 1280,
         height: 800,
@@ -86,13 +117,14 @@ function ouvrirFenetre() {
     fenetre.webContents.on('before-input-event', (event, input) => {
         if (input.type !== 'keyDown') return;
         const wc = fenetre.webContents;
-        if (input.key === 'F5' || (input.control && input.key.toLowerCase() === 'r')) {
+        const commande = isMac ? input.meta : input.control;
+        if (input.key === 'F5' || (commande && input.key.toLowerCase() === 'r')) {
             wc.reload();
-        } else if (input.control && (input.key === '+' || input.key === '=')) {
+        } else if (commande && (input.key === '+' || input.key === '=')) {
             wc.setZoomFactor(Math.min(wc.getZoomFactor() + 0.1, 3));
-        } else if (input.control && input.key === '-') {
+        } else if (commande && input.key === '-') {
             wc.setZoomFactor(Math.max(wc.getZoomFactor() - 0.1, 0.3));
-        } else if (input.control && input.key === '0') {
+        } else if (commande && input.key === '0') {
             wc.setZoomFactor(1);
         } else {
             return;
@@ -176,12 +208,12 @@ if (!app.requestSingleInstanceLock()) {
     app.whenReady().then(async () => {
         try {
             // Premier lancement : le modèle commenté, où coller la clé API.
-            const env = path.join(CONFIG_DIR, '.env');
-            if (!fs.existsSync(env)) fs.copyFileSync(path.join(APP_DIR, '.env-exemple'), env);
+            fs.mkdirSync(CONFIG_DIR, { recursive: true });
+            if (!fs.existsSync(ENV)) fs.copyFileSync(path.join(APP_DIR, '.env-exemple'), ENV);
             adresse = await demarrerServeur();
             installerDictionnaires();
             // Bouton de la boîte "Aucune clé API" de la page ; chemin fixe, rien n'est pris de la page.
-            ipcMain.on('ouvrir-env', () => shell.openPath(env));
+            ipcMain.on('ouvrir-env', ouvrirEnv);
             ouvrirFenetre();
         } catch (err) {
             arreterServeur();
