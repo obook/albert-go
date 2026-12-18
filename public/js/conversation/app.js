@@ -16,6 +16,9 @@
 /** Annulation de la requête en cours, ou null s'il n'y en a pas. */
 let annulation = null;
 
+/** Numéro de l'appel de suite en cours d'un document d'Imprimerie (2 pour la première suite), 0 hors suite. */
+let suiteEnCours = 0;
+
 /* Dernière question en cours de modification : l'envoi la remplace au lieu de la suivre. */
 let modification = false;
 
@@ -94,6 +97,10 @@ function messageEchec(err) {
     if (err.name === 'TimeoutError') {
         return { texte: t('erreur.timeout'), lien: null };
     }
+    /* En Imprimerie, Albert réécrit tout le document : une demande plus courte n'y change rien. */
+    if (err.name === 'CoupureRelais' && outilActuel === 'projet') {
+        return { texte: t(Albert.cleConseil('erreur.relais-coupure-imprimerie', modeleActuel().id)), lien: null };
+    }
     /* Tous les échecs passent ici : c'est là qu'on repère la panne du relais. */
     if (Albert.EN_LIGNE && err.message === Albert.texte('erreur.relais-hs')) {
         signalerPanneRelais();
@@ -158,12 +165,12 @@ async function demanderReponse(outil, question, image, modele) {
     const fil = Albert.OUTILS[outil].fil;
     const tailles = { competences: 0 };
     let texteConsigne = await consigne(outil, 'consigne', tailles);
+    /* Bibliothèque en pause (pause.js) : aucune source, ni passage, ni mot rare, ni recherche dans les sources. */
+    const { skills, sources: envoyees } = Albert.separerSkills(sourcesEnvoyees(outil));
     const longueurConsigne = (texteConsigne || '').length;
     let rechercheMs = 0;
     /* Discussion et Imprimerie : les sources cochées partent à chaque question, à la suite de la consigne.
        Discussion les numérote par passage pour les citer ; Imprimerie les garde entières, un numéro finirait imprimé. */
-    /* Bibliothèque en pause (pause.js) : aucune source, ni passage, ni mot rare, ni recherche dans les sources. */
-    const envoyees = sourcesEnvoyees(outil);
     const avecSources = Albert.OUTILS[outil].sources && envoyees.length > 0;
     if (avecSources && Albert.OUTILS[outil].documents) {
         texteConsigne += '\n\n' + Albert.joindreDocuments(envoyees);
@@ -180,6 +187,17 @@ async function demanderReponse(outil, question, image, modele) {
             texteConsigne += '\n\n' + mots;
         }
     }
+    const longueurSources = (texteConsigne || '').length - longueurConsigne;
+    const competencesConsigne = tailles.competences;
+    /* Skills cochés : des règles, qui comptent avec les règles d'écriture. Après les sources, au plus près
+       de la demande : derrière une grosse source (un BO), elles perdaient leur poids (mesure du 09/12/2026). */
+    if (Albert.OUTILS[outil].sources) {
+        for (const skill of skills) {
+            const ajout = '\n\n' + Albert.blocSkill(skill);
+            texteConsigne += ajout;
+            tailles.competences += ajout.length;
+        }
+    }
     /* Projet : un seul document, seule sa version en cours accompagne la demande. */
     let messages = Albert.OUTILS[outil].documents ? Albert.messagesProjet(conversation)
         : Albert.messagesAEnvoyer(conversation, fil ? reglages.echanges : 0);
@@ -189,9 +207,9 @@ async function demanderReponse(outil, question, image, modele) {
     }
     /* Ce qui part, par origine : l'attente l'annonce, la mesure de la réponse le garde. */
     const caracteres = {
-        sources: (texteConsigne || '').length - longueurConsigne,
+        sources: longueurSources,
         competences: tailles.competences,
-        consigne: longueurConsigne - tailles.competences,
+        consigne: longueurConsigne - competencesConsigne,
         discussion: messages.reduce((somme, m) => somme + longueurTexte(m.content), 0)
     };
     annoncerLecture(caracteres);
@@ -200,20 +218,105 @@ async function demanderReponse(outil, question, image, modele) {
     }
     /* Seuls les modules à fil proposent les outils calcul et recherche : les autres rendent un texte. */
     const envoi = fil ? repondreAvecOutils : Albert.repondre.bind(Albert);
-    const reponse = await envoi({
+    /* Imprimerie en ligne : chaque appel finit avant la coupure du relais à 60 s, la suite part ensuite. */
+    const plafond = Albert.EN_LIGNE && Albert.OUTILS[outil].documents ? Albert.PLAFONDS_EN_LIGNE[modele.id] : undefined;
+    const neuf = !conversation.some(m => m.role === 'assistant');
+    const requete = {
         model: modele.id,
         temperature: reglages.temperature,
         ...Albert.topK(reglages.topK),
-        messages: messages
-    }, annulation.signal);
+        messages: messages,
+        ...(plafond ? { max_tokens: plafond } : {})
+    };
+    let reponse = await envoi(requete, annulation.signal);
+    if (plafond && reponse.coupee) {
+        reponse = await poursuivreDocument(reponse, requete, annulation.signal, neuf, modele.id);
+    }
     reponse.mesure = Albert.mesurer({
         caracteres: caracteres,
         appels: reponse.appels || [{ usage: reponse.usage, duree: reponse.duree }],
         rechercheMs: rechercheMs,
         totalMs: Date.now() - debut,
-        contexte: modele.contexte || modeleActuel().contexte
+        contexte: modele.contexte || modeleActuel().contexte,
+        /* Imprimerie en ligne : ce qu'Albert peut écrire en une demande, premier appel et suites. */
+        plafondSortie: plafond ? plafond * (Albert.SUITES_MAX + 1) : null
     });
     return reponse;
+}
+
+/**
+ * Poursuit un document d'Imprimerie arrêté par son plafond : appels de suite sans outils,
+ * chacun sous la coupure du relais, puis document recollé. Une modification inachevée
+ * n'est pas rendue : la version complète reste la version en cours.
+ *
+ * @param {Object} reponse - Réponse du premier appel, arrêtée par son plafond.
+ * @param {Object} requete - Corps du premier appel (consigne système et messages compris).
+ * @param {AbortSignal} signal - Signal du bouton Arrêter.
+ * @param {boolean} neuf - true si le document n'avait encore aucune version.
+ * @param {string} modeleId - Modèle de la demande, pour le conseil du modèle Large.
+ * @returns {Promise<Object>} Réponse au document recollé, avec tous les appels et un avis si elle reste incomplète.
+ * @throws {Error} Coupure si le premier appel est vide, erreur d'une suite ou document trop long pour une modification.
+ */
+async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
+    let document = reponse.brut ?? reponse.texte;
+    if (!document.trim()) {
+        /* Large dont le raisonnement a pris tout le plafond : rien à poursuivre. */
+        const coupure = new Error(t('erreur.relais-coupure-imprimerie'));
+        coupure.name = 'CoupureRelais';
+        throw coupure;
+    }
+    const appels = [...(reponse.appels || [{ usage: reponse.usage, duree: reponse.duree }])];
+    /* Résultats des outils (calculs, extraits) en texte : la suite écrit avec les mêmes informations. */
+    const messages = reponse.messagesSansOutils || requete.messages;
+    let complet = false;
+    let avis = '';
+    let avant = '';
+    /* La jauge lit l'usage de la réponse : celui de la dernière suite, qui a lu tout le document. */
+    let usage = reponse.usage;
+    try {
+        for (let numero = 2; numero <= Albert.SUITES_MAX + 1 && !complet; numero++) {
+            const { garde, joint } = Albert.couperPourSuite(document, avant);
+            avant = garde;
+            suiteEnCours = numero;
+            let suite;
+            try {
+                suite = await Albert.repondre({ ...requete, messages: Albert.messagesSuite(messages, garde) }, signal);
+                /* Arrêter pendant que la réponse arrive : il l'emporte sur la suite reçue. */
+                signal.throwIfAborted();
+            } catch (err) {
+                if (err.name === 'AbortError' || !neuf) {
+                    throw err;
+                }
+                avis = messageEchec(err).texte;
+                break;
+            }
+            appels.push({ usage: suite.usage, duree: suite.duree });
+            usage = suite.usage || usage;
+            if (Albert.suiteInutile(garde, suite.texte)) {
+                break;
+            }
+            document = Albert.collerSuite(garde, suite.texte, joint);
+            complet = !suite.coupee;
+        }
+    } finally {
+        suiteEnCours = 0;
+    }
+    if (!complet && !neuf) {
+        throw new Error(t(Albert.cleConseil('erreur.document-trop-long', modeleId)));
+    }
+    if (!complet) {
+        document = Albert.couperAuParagraphe(document);
+    }
+    /* Avec des outils, citations et tableaux de calcul passent sur le document recollé entier. */
+    const texte = 'brut' in reponse ? avecTableaux(Recherche.citations(document), reponse.recherches || []) : document;
+    return {
+        ...reponse,
+        texte: texte,
+        coupee: !complet,
+        avis: complet ? '' : avis || t(Albert.cleConseil('etat.coupee-imprimerie', modeleId)),
+        usage: usage,
+        appels: appels
+    };
 }
 
 /**
@@ -245,7 +348,9 @@ function recevoirReponse(reponse, outil, anciennes = null) {
        Discussion garde aussi leur liste : elle retrouve les passages cités. */
     const envoyees = sourcesEnvoyees(outil);
     const noms = envoyees.map(d => d.nom);
-    const sources = Albert.OUTILS[outil].documents ? { bibliotheque: noms.join(', ') } : { bibliotheque: noms.join(', '), passages: noms };
+    /* Les skills ne sont pas découpés en passages : la numérotation des citations n'en tient pas compte. */
+    const passages = Albert.separerSkills(envoyees).sources.map(d => d.nom);
+    const sources = Albert.OUTILS[outil].documents ? { bibliotheque: noms.join(', ') } : { bibliotheque: noms.join(', '), passages: passages };
     let recherches = Albert.OUTILS[outil].sources && envoyees.length
         ? [...(reponse.recherches || []), sources]
         : reponse.recherches;
@@ -269,8 +374,8 @@ function recevoirReponse(reponse, outil, anciennes = null) {
     boutonsEchange();
     sauverConversation();
     afficherReglages();
-    /* Réponse arrêtée par la longueur : la fin manque, on le dit. */
-    etat(reponse.coupee ? t('etat.coupee') : '', reponse.coupee);
+    /* Réponse arrêtée par la longueur : la fin manque, on le dit ; un document d'Imprimerie dit quoi faire (avis). */
+    etat(reponse.avis || (reponse.coupee ? t('etat.coupee') : ''), reponse.coupee);
 }
 
 /**
@@ -483,6 +588,7 @@ function retirerEchange() {
  * Place les boutons Modifier, Régénérer et les flèches de versions sur le dernier échange de Discussion.
  */
 function boutonsEchange() {
+    afficherLongueurDocument();
     for (const ancien of $('fil').querySelectorAll('.bouton-echange, .versions-echange')) {
         ancien.remove();
     }
@@ -567,13 +673,16 @@ function viderSaisie() {
 /**
  * Bouton "Nouvelle discussion" : retour à Discussion, depuis Courrier aussi,
  * avec un fil et une saisie vides. choisirOutil rouvrirait la dernière
- * discussion : nouvelleConversation la referme.
+ * discussion : nouvelleConversation la referme. Les sources cochées le restent.
  */
 function repartirDeZero() {
+    const cochees = sourcesProjet;
     if (outilActuel !== 'discuter') {
         choisirOutil('discuter');
     }
     nouvelleConversation();
+    choisirSources(cochees);
+    afficherDocuments();
     viderSaisie();
 }
 

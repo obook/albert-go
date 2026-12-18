@@ -63,6 +63,13 @@ def test_session_expiree(monkeypatch):
     assert kiosque.role_du_cookie(valeur) is None
 
 
+def test_jeton():
+    token, _ = kiosque.creer_session("sk", "1h")
+    assert kiosque.jeton() == token
+    kiosque.terminer_session()
+    assert kiosque.jeton() is None
+
+
 def test_infos_enseignant():
     token, code = kiosque.creer_session("sk", "1h")
     assert kiosque.infos_enseignant() == {"token": token, "code": code}

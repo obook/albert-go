@@ -39,6 +39,17 @@ test("Grand écran (WebKit) : le menu s'ouvre au lancement et reste ouvert aprè
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé au lancement');
     await page.click('#principal', { position: { x: 400, y: 300 } });
     assert.ok(await page.evaluate(() => $('menu').open), 'menu replié par un clic au centre');
+    /* La bibliothèque en colonne non plus. */
+    await page.click('#ouvrir-bibliotheque');
+    await page.click('#principal', { position: { x: 400, y: 300 } });
+    assert.ok(await page.evaluate(() => $('bibliotheque').open && !$('bibliotheque').matches(':modal')),
+        'bibliothèque repliée par un clic au centre');
+    /* Ni un clic dans le vide sous son contenu, que le dialog reçoit si le contenu n'en prend pas toute la hauteur. */
+    await page.evaluate(() => Promise.all(document.getAnimations().map(a => a.finished)));
+    const colonne = await page.locator('#bibliotheque').boundingBox();
+    await page.mouse.click(colonne.x + colonne.width / 2, colonne.y + colonne.height - 40);
+    assert.ok(await page.evaluate(() => $('bibliotheque').open), 'bibliothèque repliée par un clic dans son vide');
+    await page.click('#ouvrir-bibliotheque');
     /* Seul son bouton le replie : ni une nouvelle discussion, ni un module, ni Imprimerie, ni Réglages. */
     for (const choix of ['#nouvelle', '#nouveau-projet', '[data-outil="discuter"]', '#ouvrir-reglages']) {
         /* Clic par script : le groupe des modules reste masqué tant qu'il n'y en a qu'un. */
@@ -97,7 +108,8 @@ test("iPad (WebKit) : 'Effacer la clé et quitter' est dans Réglages, Applicati
     await page.click('#reglages details:has(#changer-cle) > summary');
     await page.click('#changer-cle');
     await page.click('#confirmer-cle button[value=oui]');
-    assert.ok(!await page.evaluate(() => $('reglages').open), 'réglages restés ouverts');
+    /* L'événement close de la confirmation arrive après le clic. */
+    await page.waitForFunction(() => !$('reglages').open);
     assert.strictEqual(await page.evaluate(() => Albert.cle), null);
     assert.strictEqual(await page.evaluate(() => localStorage.getItem('albert-go.cle')), null);
     assert.deepStrictEqual(erreurs, []);

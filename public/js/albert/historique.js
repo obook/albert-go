@@ -224,6 +224,129 @@ Object.assign(Albert, {
     },
 
     /**
+     * Plafond de jetons d'un appel en Imprimerie en ligne, par modèle : débit pessimiste x 40 s,
+     * pour finir avant la coupure du relais à 60 s. Sans plafond, le modèle n'est pas mesuré.
+     * Limite : débits mesurés le 08/12/2026 (Medium 17 jetons/s un jour chargé, Large estimé), à recaler si Albert change.
+     */
+    PLAFONDS_EN_LIGNE: { 'openweight-medium': 700, 'openweight-large': 2500 },
+
+    /** Appels de suite au plus, après une réponse arrêtée par son plafond. */
+    SUITES_MAX: 3,
+
+    /**
+     * Longueur d'un document d'Imprimerie rapportée à ce que la version en ligne peut réécrire :
+     * le premier appel et ses suites, chacun plafonné. Jetons estimés à CARACTERES_PAR_JETON.
+     *
+     * @param {string} texte - Version du document.
+     * @param {string} modeleId - Modèle choisi.
+     * @returns {?{pourcent: number, alerte: boolean}} null pour un modèle sans plafond ; alerte à partir de 80 %.
+     */
+    longueurEnLigne(texte, modeleId) {
+        const plafond = this.PLAFONDS_EN_LIGNE[modeleId];
+        if (!plafond) {
+            return null;
+        }
+        const pourcent = Math.round(texte.length / this.CARACTERES_PAR_JETON / (plafond * (this.SUITES_MAX + 1)) * 100);
+        return { pourcent: pourcent, alerte: pourcent >= 80 };
+    },
+
+    /**
+     * Début d'un document coupé, arrêté à la dernière ligne vide : le paragraphe inachevé saute,
+     * et la suite le réécrit depuis son début.
+     *
+     * @param {string} texte - Document arrêté par son plafond.
+     * @returns {string} Texte jusqu'au dernier paragraphe complet, ou le texte entier sans ligne vide utilisable.
+     */
+    couperAuParagraphe(texte) {
+        let fin = texte.lastIndexOf('\n\n');
+        while (fin > 0) {
+            const garde = texte.slice(0, fin);
+            const blocs = [...garde.matchAll(/^```/gm)];
+            if (blocs.length % 2 === 0) {
+                return garde;
+            }
+            /* Ligne vide dans un bloc de code ouvert (mermaid, svg) : on recule avant son ouverture. */
+            fin = texte.lastIndexOf('\n\n', blocs.at(-1).index - 1);
+        }
+        return texte;
+    },
+
+    /**
+     * Document recollé : le début gardé, puis la suite. Albert recopie parfois en tête de suite
+     * les dernières lignes gardées (vu le 08/12/2026) : elles ne sont gardées qu'une fois.
+     *
+     * @param {string} garde - Début, de couperPourSuite.
+     * @param {string} suite - Texte rendu par l'appel de suite.
+     * @param {string} [joint] - Séparateur, de couperPourSuite : ligne vide, ou retour à la ligne dans un bloc.
+     * @returns {string} Document recollé.
+     */
+    collerSuite(garde, suite, joint = '\n\n') {
+        const fin = garde.split('\n');
+        let lignes = suite.trim().split('\n');
+        for (let n = Math.min(fin.length, lignes.length, 20); n > 0; n--) {
+            const commun = lignes.slice(0, n).join('\n').trim();
+            /* Sans lettre ni chiffre ($$, pointillés), deux lignes identiques ne sont pas une recopie. */
+            if (commun === fin.slice(-n).join('\n').trim() && /[\p{L}\p{N}]/u.test(commun)) {
+                lignes = lignes.slice(n);
+                break;
+            }
+        }
+        const reste = lignes.join('\n').trim();
+        return reste ? garde + joint + reste : garde;
+    },
+
+    /**
+     * Début gardé pour la suite suivante, et le joint qui le recollera.
+     *
+     * @param {string} texte - Document arrêté par son plafond.
+     * @param {string} avant - Début gardé à la suite précédente ('' pour la première).
+     * @returns {{garde: string, joint: string}} Début gardé, et '\n\n' ou '\n' s'il est coupé à la ligne.
+     */
+    couperPourSuite(texte, avant) {
+        const garde = this.couperAuParagraphe(texte);
+        if (garde !== texte && garde.length > avant.length) {
+            return { garde: garde, joint: '\n\n' };
+        }
+        /* Bloc plus long que le plafond (figure, tableau) : la coupe au paragraphe n'avance plus, on coupe à la ligne. */
+        const ligne = texte.lastIndexOf('\n');
+        return { garde: ligne > 0 ? texte.slice(0, ligne) : texte, joint: '\n' };
+    },
+
+    /**
+     * Suite à rejeter : vide, ou qui recommence le document au lieu de le continuer.
+     *
+     * @param {string} garde - Début gardé.
+     * @param {string} suite - Texte rendu par l'appel de suite.
+     * @returns {boolean} true si la chaîne doit s'arrêter.
+     */
+    suiteInutile(garde, suite) {
+        const premiere = (texte) => (texte.split('\n').find(ligne => ligne.trim()) || '').trim();
+        return !suite.trim() || premiere(suite) === premiere(garde);
+    },
+
+    /**
+     * Messages d'un appel de suite : ceux de la demande, le début gardé, puis la consigne de suite.
+     *
+     * @param {Object[]} messages - Messages de la demande (consigne système comprise).
+     * @param {string} garde - Début gardé.
+     * @returns {Object[]} Messages à envoyer.
+     */
+    messagesSuite(messages, garde) {
+        return [...messages, { role: 'assistant', content: garde }, { role: 'user', content: t('demande.suite-document') }];
+    },
+
+    /**
+     * Clé d'un message qui conseille le modèle Large : sa variante sans ce conseil si Large est déjà choisi.
+     *
+     * @param {string} cle - Clé du message avec le conseil.
+     * @param {string} modeleId - Modèle de la demande.
+     * @returns {string} Clé à afficher.
+     */
+    cleConseil(cle, modeleId) {
+        return modeleId === 'openweight-large' ? cle + '-large' : cle;
+    },
+
+    /**
      * Affiche une version du dernier échange : sa question et sa réponse le remplacent.
      *
      * @param {Object[]} conversation - Messages de la conversation.

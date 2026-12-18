@@ -18,7 +18,7 @@
 
 \newcommand{\titre}{Albert Go}
 \newcommand{\sousTitre}{Notice d'utilisation}
-\newcommand{\version}{v4.6.0}
+\newcommand{\version}{v4.8.0}
 \newcommand{\auteur}{O. Booklage}
 \newcommand{\projet}{Albert Go}
 
@@ -88,7 +88,7 @@ Albert API n'autorise pas une page web à l'interroger directement : un relais l
 \begin{itemize}
   \item \emph{Version en ligne}, sur GitHub Pages : chacun saisit sa clé API dans la page, qui la garde dans le navigateur. Un relais n8n de l'incubateur de l'Éducation nationale transmet les questions à Albert (\autoref{sec:en-ligne}).
   \item \emph{Serveur centralisé} : le serveur Python d'Albert Go tourne sur un poste du réseau et transmet directement les questions à Albert, avec la clé API de son fichier \code{.env}. Les appareils du réseau l'ouvrent dans leur navigateur, à l'adresse que donne son administrateur. Pour l'installer, suivez \texttt{docs/DEPLOIEMENT.md} (\autoref{sec:plus-loin}).
-  \item \emph{Version autonome} : le même serveur, embarqué avec Python dans une application pour Linux ou Windows. Elle s'ouvre dans sa propre fenêtre, sans installation, depuis l'ordinateur ou une clé USB (\autoref{sec:installation}).
+  \item \emph{Version autonome} : le même serveur, embarqué avec Python dans une application pour Linux, Windows ou macOS. Elle s'ouvre dans sa propre fenêtre, sans installation, depuis l'ordinateur ou, sous Linux et Windows, une clé USB (\autoref{sec:installation}).
 \end{itemize}
 
 Sur un serveur, la page affichée ne voit jamais la clé API.
@@ -98,7 +98,7 @@ Sur un serveur, la page affichée ne voit jamais la clé API.
 \begin{itemize}
   \item \emph{Version en ligne} : votre clé Albert API et un ordinateur, une tablette ou un téléphone avec un navigateur récent.
   \item \emph{Serveur centralisé} : un appareil avec un navigateur, sur le même réseau que le serveur. Le serveur a sa propre clé.
-  \item \emph{Version autonome} : votre clé Albert API et un ordinateur 64~bits sous Linux ou sous Windows.
+  \item \emph{Version autonome} : votre clé Albert API et un ordinateur 64~bits sous Linux ou sous Windows, ou un Mac à puce Apple (M1 ou plus récent).
 \end{itemize}
 
 Pour créer une clé Albert API, connectez-vous avec vos identifiants d'agent de l'État sur \url{https://ia.numerique.gouv.fr/outils-ia/albert-api/} (bouton \emph{Utilisez Albert API}). En kiosque, les postes invités n'ont pas besoin de clé : seule celle du poste maître sert.
@@ -110,7 +110,7 @@ Ouvrez \url{https://obook.github.io/albert-go/} dans votre navigateur. Sur l'acc
 
 Collez votre clé, puis cliquez sur \emph{OK} : Albert Go la vérifie auprès d'Albert. Si Albert l'accepte, la discussion s'ouvre ; sinon, Albert Go ne l'enregistre pas et affiche la raison du refus.
 
-Au départ, Albert Go efface la clé quand vous fermez l'onglet. Activez \emph{La conserver dans ce navigateur} pour la garder d'une visite à l'autre. \emph{Effacer la clé et quitter}, dans le menu, l'efface et ramène à l'accueil : utilisez-le sur un ordinateur partagé.
+Au départ, \emph{La conserver dans ce navigateur} est activé : Albert Go chiffre la clé et la garde d'une visite à l'autre. Si vous le désactivez, la clé s'efface quand vous fermez l'onglet. \emph{Effacer la clé et quitter}, dans la carte \emph{Application} des \emph{Réglages}, l'efface et ramène à l'accueil : utilisez-le sur un ordinateur partagé.
 
 \section{Version autonome : installation}
 \label{sec:installation}
@@ -134,6 +134,12 @@ Téléchargez l'archive \code{Albert-Go-...-win64.zip}, décompressez-la (clic d
 
 L'exécutable n'est pas signé : si Windows affiche \emph{Windows a protégé votre ordinateur}, cliquez sur \emph{Informations complémentaires}, puis sur \emph{Exécuter quand même}.
 
+\subsection{Sous macOS}
+
+Téléchargez l'archive \code{Albert-Go-...-macos-arm64.zip}, décompressez-la, puis glissez \texttt{Albert Go} dans le dossier \emph{Applications}. Les Mac à processeur Intel ne peuvent pas la lancer : utilisez la version en ligne.
+
+L'application n'est pas validée par Apple : macOS la bloque au premier lancement. Fermez le message, ouvrez \emph{Réglages Système}, \emph{Confidentialité et sécurité}, puis cliquez sur \emph{Ouvrir quand même}. Sur un Mac géré par un service informatique, ce bouton peut être absent.
+
 \subsection{Sur une clé USB}
 
 Copiez sur la clé USB le dossier décompressé, pour Linux ou pour Windows. Une même clé USB peut porter les deux : chaque version lit le fichier \code{.env} posé à côté d'elle.
@@ -151,7 +157,9 @@ ALBERT_API_KEY=votre_cle_api
 
 La clé sert dès que le fichier est enregistré, sans relancer Albert Go. Tant qu'elle manque, une fenêtre \emph{Aucune clé API} le rappelle au lancement, avec un bouton pour ouvrir le fichier. Chaque question reçoit aussi une erreur qui donne le chemin du \code{.env}.
 
-Sous Linux, le gestionnaire de fichiers cache les noms qui commencent par un point : Ctrl+H les affiche. Chaque archive contient aussi le modèle \code{.env-exemple}, que vous pouvez copier en \code{.env} pour tout régler avant le premier lancement.
+Sous Linux, le gestionnaire de fichiers cache les noms qui commencent par un point : Ctrl+H les affiche. Les archives Linux et Windows contiennent aussi le modèle \code{.env-exemple}, que vous pouvez copier en \code{.env} pour tout régler avant le premier lancement.
+
+Sous macOS, le fichier \code{.env} n'est pas à côté de l'application : le menu \emph{Albert Go}, \emph{Ouvrir le fichier .env}, l'ouvre. Cmd remplace Ctrl dans les raccourcis de cette notice.
 
 Fermer la fenêtre arrête Albert Go. Lancé une seconde fois, il ramène au premier plan la fenêtre déjà ouverte.
 
@@ -233,7 +241,7 @@ Une IA peut se tromper ou inventer : vérifiez ses réponses avant de les utilis
 \section{Imprimerie}
 \label{sec:imprimerie}
 
-Dans Imprimerie, Albert rédige peu à peu un document à partir de vos sources : note de synthèse, courrier, évaluation avec barème.
+Dans Imprimerie, Albert rédige peu à peu un document à partir de vos sources : note de synthèse, courrier, évaluation. Pour une évaluation, demandez le barème si vous en voulez un.
 \begin{enumerate}
   \item Déposez vos sources dans la bibliothèque : rapport, compte rendu, cours, ancien sujet.
   \item Cochez celles que le document doit utiliser. Une source déposée mais pas cochée ne part pas avec la demande.
@@ -243,7 +251,9 @@ Dans Imprimerie, Albert rédige peu à peu un document à partir de vos sources 
 
 Les dix dernières versions restent sous \emph{Versions} : un clic en reprend une. Le document s'enregistre en .docx ou en .odt. Dans la section \emph{Imprimerie} du menu, vous créez, renommez, rouvrez et supprimez les documents, dix au plus.
 
-La bibliothèque est commune à Imprimerie et à Discussion. Dans une discussion, les sources cochées partent avec chaque question et la réponse s'appuie sur elles. Cliquez sur le nom d'une source pour lire sa fiche de lecture, rédigée par Albert au dépôt. \emph{Coller du texte} en fait aussi une source. Albert Go ne garde que le texte des fichiers : n'y déposez pas de données personnelles. Il envoie chaque fichier à Albert entre deux balises que le fichier ne peut pas deviner, pour qu'une consigne cachée dans un document reste du contenu. Albert peut quand même s'y laisser prendre : ne déposez que des documents de confiance.
+Dans la version en ligne, Albert écrit un long document en plusieurs parties, qu'Albert Go assemble. Sous le document, une barre indique sa longueur par rapport à ce que le modèle peut écrire. Quand elle passe en rouge, choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.
+
+La bibliothèque est commune à Imprimerie et à Discussion. Dans une discussion, les sources cochées partent avec chaque question et la réponse s'appuie sur elles ; \emph{Nouvelle discussion} les laisse cochées. Cliquez sur le nom d'une source pour lire sa fiche de lecture, rédigée par Albert au dépôt ; \emph{Modifier la source}, dans la fiche, change son texte et son nom. Le crayon d'une ligne donne à la source un titre plus lisible, sans rien renvoyer à Albert ; la fiche garde son vrai nom sous ce titre. Le bouton \emph{Des compétences} ajoute comme source un texte que vous saisissez ou collez. Si ce texte, ou un fichier .md ou .txt, commence par un en-tête de compétence (\code{name} et \code{description} entre deux lignes \code{---}), Albert suit son contenu comme des règles quand la source est cochée. Albert Go ne garde que le texte des fichiers : n'y déposez pas de données personnelles. Il envoie chaque fichier à Albert entre deux balises que le fichier ne peut pas deviner, pour qu'une consigne cachée dans un document reste du contenu. Une compétence part sans ces balises, puisque Albert doit la suivre. Albert peut quand même se laisser prendre par une consigne cachée : ne déposez que des documents de confiance.
 
 \section{Internet et outils}
 \label{sec:outils}
@@ -252,13 +262,13 @@ La bibliothèque est commune à Imprimerie et à Discussion. Dans une discussion
 
 Quand Internet est autorisé dans \emph{Réglages}, un globe apparaît dans la barre de saisie. Globe activé, Albert peut chercher sur Internet, montrer des images de Wikimedia Commons et interroger des services de l'État : annuaires de l'administration, des entreprises et de l'éducation, calendrier scolaire, adresses, communes, Parcoursup, entre autres. Les mots cherchés et les pages consultées s'affichent sous la réponse.
 
-Dans les \emph{Réglages}, vous pouvez ajouter jusqu'à trois moteurs de recherche, dont Wikipédia, Vikidia et HAL. Ces services peuvent collecter les données de la conversation.
+Dans les \emph{Réglages}, vous pouvez ajouter jusqu'à trois moteurs de recherche, dont Wikipédia, Vikidia, le Wiktionnaire et HAL. Ces services peuvent collecter les données de la conversation.
 
 \subsection{Outils}
 
 Albert a quatre outils, activés au départ. Il décide seul de s'en servir et tout le calcul se fait sur l'appareil.
 \begin{itemize}
-  \item \emph{Calculatrice scientifique} : calcul exact, statistiques d'une série et calcul formel (équations, factorisation, primitives, tableau de variations).
+  \item \emph{Calculatrice} : calcul exact, statistiques d'une série et calcul formel (équations, factorisation, primitives, tableau de variations).
   \item \emph{Générateur aléatoire} : ordre de passage, tirage au sort, groupes.
   \item \emph{Calendrier} : date et heure, écart entre deux dates, jours ouvrés et fériés en France.
   \item \emph{Compteur} : mots et caractères d'un texte, lettres d'un mot.
@@ -269,7 +279,7 @@ Albert a quatre outils, activés au départ. Il décide seul de s'en servir et t
 
 Dans \emph{Réglages}, vous choisissez le modèle, la température et le contexte, c'est-à-dire le nombre d'échanges précédents qu'Albert reçoit avec chaque question. Le bouton \emph{Réglages conseillés} rétablit les valeurs recommandées : modèle Medium, toute la conversation, température 0,2.
 
-La carte \emph{Compétences} donne à Albert des règles d'écriture. \emph{Écriture soignée}, activée au départ, règle l'orthographe, la ponctuation et l'écriture des nombres. \emph{Style direct} retire les formules toutes faites et le jargon. \emph{Sans redite}, activée au départ, vaut pour Imprimerie : un fait n'est établi qu'une fois dans le document.
+Albert suit à chaque réponse les règles activées dans la carte \emph{Règles d'écriture}. \emph{Écriture soignée}, activée au départ, règle l'orthographe, la ponctuation et l'écriture des nombres. \emph{Style direct} retire les formules toutes faites et le jargon. \emph{Sans redite}, activée au départ, vaut pour Imprimerie : un fait n'est établi qu'une fois dans le document.
 
 Vous y activez ou désactivez chaque outil et Internet, choisissez les moteurs de recherche et décidez si Albert Go garde les conversations à la fermeture (\autoref{sec:donnees}).
 
@@ -289,7 +299,7 @@ Sur le poste maître :
 
 \subsection{Rejoindre la session}
 
-Sur chaque poste invité, scannez le QR code ou saisissez l'adresse dans le navigateur, puis le code à quatre chiffres. Les postes invités doivent être sur le même réseau que l'ordinateur qui fait tourner Albert Go. Ils suivent les réglages du poste maître, y compris ceux qu'il change pendant la session, et peuvent changer les leurs. Leurs conversations restent dans leur navigateur.
+Sur chaque poste invité, scannez le QR code ou saisissez l'adresse dans le navigateur, puis le code à quatre chiffres. \emph{Partager}, dans le menu d'un poste invité, affiche le même QR code, sans le code : celui-ci se lit sur le poste maître. Les postes invités doivent être sur le même réseau que l'ordinateur qui fait tourner Albert Go. Ils suivent les réglages du poste maître, y compris ceux qu'il change pendant la session, et peuvent changer les leurs. Leurs conversations restent dans leur navigateur.
 
 Avec la version autonome, le poste maître sert aussi les postes invités : gardez la fenêtre d'Albert Go ouverte pendant la session. \emph{Quitter la session}, dans le menu du poste maître, la ferme pour tous les postes invités.
 
@@ -331,7 +341,7 @@ Une fenêtre \emph{Albert Go ne démarre pas} donne la cause. Si les dix ports �
   \item \emph{Aucune clé API sur le serveur} : la clé manque dans le \code{.env} (\autoref{sec:lancement}).
   \item \emph{Clé du serveur refusée par Albert} : la clé du \code{.env} est mal recopiée ou n'est plus valable.
   \item \emph{La clé de ce serveur ne sert qu'au poste qui le lance} : un autre poste a ouvert l'adresse de la version autonome, qui ne sert que son ordinateur hors kiosque. Pour plusieurs postes, ouvrez une session kiosque.
-  \item \emph{Clé refusée par Albert}, dans la version en ligne : la clé n'est plus valable. \emph{Effacer la clé et quitter}, dans le menu, permet d'en saisir une autre.
+  \item \emph{Clé refusée par Albert}, dans la version en ligne : la clé n'est plus valable. \emph{Effacer la clé et quitter}, dans les \emph{Réglages}, permet d'en saisir une autre.
   \item \emph{Relais de l'incubateur de l'Éducation nationale indisponible} : le relais de la version en ligne ne répond pas ; réessayez plus tard.
   \item \emph{Quota atteint} : réessayez dans une minute.
 \end{itemize}

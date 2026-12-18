@@ -66,9 +66,10 @@ Object.assign(Albert, {
      * @param {number} donnees.rechercheMs - Recherche dans les sources avant l'envoi, 0 sans elle.
      * @param {number} donnees.totalMs - Durée totale, de l'envoi à la réponse.
      * @param {?number} donnees.contexte - Capacité du modèle en jetons, ou null.
-     * @returns {Object} Mesure : envoi, recus, capacite, appels, durees.
+     * @param {?number} [donnees.plafondSortie] - Jetons qu'Albert peut écrire en une demande (Imprimerie en ligne), ou null.
+     * @returns {Object} Mesure : envoi, recus, capacite, sortie, appels, durees.
      */
-    mesurer({ caracteres, appels, rechercheMs, totalMs, contexte }) {
+    mesurer({ caracteres, appels, rechercheMs, totalMs, contexte, plafondSortie = null }) {
         const dernier = appels.at(-1) || {};
         const lus = dernier.usage && typeof dernier.usage.prompt_tokens === 'number' ? dernier.usage.prompt_tokens : null;
         const envoi = this.partsEnvoi(caracteres, lus);
@@ -89,6 +90,7 @@ Object.assign(Albert, {
             envoi: envoi,
             recus: appels.some((appel) => appel.usage) ? recus : null,
             capacite: contexte ? this.pourcent(envoi.total, contexte) : null,
+            sortie: plafondSortie && appels.some((appel) => appel.usage) ? this.pourcent(recus, plafondSortie) : null,
             appels: appels.length,
             totalMs: totalMs,
             durees: durees

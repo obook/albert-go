@@ -1,6 +1,6 @@
 name: release
 
-# Sur un tag vX.Y.Z : Albert Go pour clé USB (Electron, Python embarqué), puis la release.
+# Sur un tag vX.Y.Z : Albert Go pour clé USB et pour Mac (Electron, Python embarqué), puis la release.
 
 on:
   push:
@@ -80,8 +80,11 @@ jobs:
           name: windows
           path: standalone/Albert-Go-*-win64.zip
 
+  paquet-mac:
+    uses: ./.github/workflows/macos.yml
+
   release:
-    needs: [paquet-linux, paquet-windows]
+    needs: [paquet-linux, paquet-windows, paquet-mac]
     runs-on: ubuntu-latest
     env:
       TAG: ${{ github.ref_name }}
@@ -98,8 +101,9 @@ jobs:
 
           - Linux : décompresser l'archive, puis lancer l'AppImage.
           - Windows : décompresser l'archive, puis lancer Albert-Go.exe.
+          - macOS (puce Apple) : décompresser l'archive, glisser Albert Go dans Applications, puis le lancer. Au premier lancement, macOS le bloque : cliquer sur "Ouvrir quand même" dans Réglages Système, Confidentialité et sécurité.
 
-          La configuration est le fichier .env à côté de l'application, créé au premier lancement s'il manque : y coller la clé API ou y activer le kiosque (ALBERT_KIOSQUE=oui). Chaque archive contient aussi la notice (documentation.pdf) et le modèle .env-exemple.
+          La configuration est le fichier .env à côté de l'application, créé au premier lancement s'il manque : y coller la clé API ou y activer le kiosque (ALBERT_KIOSQUE=oui). Sur Mac, il s'ouvre par le menu Albert Go, "Ouvrir le fichier .env". Chaque archive contient aussi la notice (documentation.pdf) et, sous Linux et Windows, le modèle .env-exemple.
           NOTES
           (cd paquets && sha256sum * > SHA256SUMS)
           gh release create "${TAG}" paquets/* \

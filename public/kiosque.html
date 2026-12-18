@@ -31,7 +31,8 @@
             <form method="post" action="/kiosque">
                 <input type="hidden" name="action" value="login">
                 <label for="cle-api" data-t="kiosque.cle"></label>
-                <input type="password" id="cle-api" name="cle_api" autocomplete="off" spellcheck="false" required>
+                <!-- maxlength : le serveur coupe la clé à 500 caractères ; un long texte collé par erreur ne dépasse plus la taille du formulaire (4 Ko). -->
+                <input type="password" id="cle-api" name="cle_api" maxlength="500" autocomplete="off" spellcheck="false" required>
                 <label for="duree" data-t="kiosque.duree"></label>
                 <select id="duree" name="duree">
                     <option value="1h" data-t="kiosque.duree-1h"></option>

@@ -26,7 +26,9 @@ let bibliothequeEnPause = lire('bibliotheque-pause', 'non') === 'oui';
  * @returns {string} Nom court.
  */
 function nomCourt(nom) {
-    const court = nomLisible(nom);
+    /* Titre donné dans la bibliothèque, sinon le nom du fichier. */
+    const doc = bibliotheque.find(d => d.nom === nom);
+    const court = (doc && doc.titre) || nomLisible(nom);
     return court.length > 30 ? court.slice(0, 30).trimEnd() + '...' : court;
 }
 

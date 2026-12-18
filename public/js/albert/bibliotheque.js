@@ -26,6 +26,44 @@ Object.assign(Albert, {
     DOCUMENTS_MAX: 200000,
 
     /**
+     * Sépare les skills des autres sources cochées. Un skill donne des règles : il part avec la consigne.
+     * Les autres sources restent des fichiers, dont une consigne écrite dedans n'est pas suivie.
+     *
+     * @param {{nom: string, texte: string}[]} documents - Sources cochées.
+     * @returns {{skills: Object[], sources: Object[]}} Skills, puis les autres sources, dans leur ordre.
+     */
+    separerSkills(documents) {
+        const skills = documents.filter(d => this.estSkill(d));
+        return { skills: skills, sources: documents.filter(d => !skills.includes(d)) };
+    },
+
+    /**
+     * Source qui est un skill : un texte collé, un .md ou un .txt, qui commence par un en-tête
+     * entre deux lignes ---, avec name: et description:. Le texte extrait d'un PDF ou d'un document
+     * de traitement de texte n'en est jamais un.
+     *
+     * @param {{nom: string, texte: string}} doc - Source de la bibliothèque.
+     * @returns {boolean} true pour un skill.
+     */
+    estSkill(doc) {
+        if (/\.[a-z0-9]{2,5}$/i.test(doc.nom) && !/\.(md|txt)$/i.test(doc.nom)) {
+            return false;
+        }
+        const entete = /^---[ \t]*\r?\n([\s\S]*?)\r?\n---[ \t]*(?:\r?\n|$)/.exec(doc.texte.trimStart());
+        return !!entete && /^name\s*:/mi.test(entete[1]) && /^description\s*:/mi.test(entete[1]);
+    },
+
+    /**
+     * Skill ajouté à la consigne, présenté comme des règles à suivre.
+     *
+     * @param {{nom: string, texte: string}} doc - Skill coché.
+     * @returns {string} Bloc à mettre après la consigne.
+     */
+    blocSkill(doc) {
+        return t('demande.skill', { nom: doc.nom, texte: doc.texte });
+    },
+
+    /**
      * Texte des sources cochées, mis à la suite de la consigne.
      *
      * @param {{nom: string, texte: string}[]} documents - Documents du projet.

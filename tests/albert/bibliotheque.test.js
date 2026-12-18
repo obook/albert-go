@@ -82,10 +82,10 @@ test('sansSource : un fichier supprimé de la bibliothèque quitte tous les docu
 });
 
 test('renommerSource : un fichier renommé garde ses cases dans tous les documents', () => {
-    const liste = [{ id: 'p1', sources: ['a.pdf', 'Contraintes'] }, { id: 'p2', sources: ['a.pdf'] }, { id: 'd1' }];
-    assert.deepStrictEqual(Albert.renommerSource(liste, 'Contraintes', 'Barème').map(c => c.sources),
+    const liste = [{ id: 'p1', sources: ['a.pdf', 'Compétences'] }, { id: 'p2', sources: ['a.pdf'] }, { id: 'd1' }];
+    assert.deepStrictEqual(Albert.renommerSource(liste, 'Compétences', 'Barème').map(c => c.sources),
         [['a.pdf', 'Barème'], ['a.pdf'], undefined]);
-    assert.deepStrictEqual(liste[0].sources, ['a.pdf', 'Contraintes']);
+    assert.deepStrictEqual(liste[0].sources, ['a.pdf', 'Compétences']);
 });
 
 test('nomTexte : le texte d\'un fichier se télécharge en .txt, sauf s\'il est déjà du texte', () => {
@@ -158,4 +158,24 @@ test('sansGras : dans Imprimerie, un document ne garde aucun gras, sauf dans le 
         'Un astérisque seul * et une *italique* restent.'
     ].join('\n'));
     assert.strictEqual(Albert.sansGras('Sans gras'), 'Sans gras');
+});
+
+test('separerSkills : une source qui commence par l\'en-tête d\'un skill part comme règles', () => {
+    const skill = { nom: 'maths', texte: '---\n# (c) auteur\nname: mathematiques\ndescription: "Calculs"\n---\n\n# Mathématiques' };
+    const bo = { nom: 'bo', texte: 'Programme du cycle 4' };
+    const sansNom = { nom: 'note', texte: '---\ntitre: note\n---\nTexte' };
+    const plusLoin = { nom: 'cours', texte: 'Intro\n---\nname: x\ndescription: y\n---' };
+    assert.deepStrictEqual(Albert.separerSkills([skill, bo, sansNom, plusLoin]), { skills: [skill], sources: [bo, sansNom, plusLoin] });
+    assert.ok(Albert.blocSkill(skill).includes(skill.texte));
+    assert.ok(!Albert.blocSkill(skill).includes('<document-'));
+});
+
+test('estSkill : en-têtes un peu différents acceptés, jamais dans un PDF ou un document de traitement de texte', () => {
+    const entete = (lignes) => lignes.join('\n') + '\n\n# Règles';
+    assert.strictEqual(Albert.estSkill({ nom: 'maths', texte: entete(['---', 'name : maths', 'description : règles', '---']) }), true);
+    assert.strictEqual(Albert.estSkill({ nom: 'SKILL.md', texte: entete(['--- ', 'Name: maths', 'Description: règles', '---']) }), true);
+    assert.strictEqual(Albert.estSkill({ nom: 'regles.txt', texte: entete(['---', 'name: maths', 'description: règles', '---']) }), true);
+    assert.strictEqual(Albert.estSkill({ nom: 'cours.pdf', texte: entete(['---', 'name: maths', 'description: règles', '---']) }), false);
+    assert.strictEqual(Albert.estSkill({ nom: 'cours.docx', texte: entete(['---', 'name: maths', 'description: règles', '---']) }), false);
+    assert.strictEqual(Albert.estSkill({ nom: 'maths', texte: entete(['---', 'name: maths', '---']) }), false);
 });

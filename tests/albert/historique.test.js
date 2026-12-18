@@ -239,3 +239,57 @@ test('versionsEchange et choisirVersionEchange : les versions du dernier échang
     /* Seuls role et content partent chez Albert. */
     assert.deepStrictEqual(Albert.messagesAEnvoyer(premiere, Albert.ECHANGES_TOUS).at(-1), { role: 'assistant', content: 'R2' });
 });
+
+test('couperAuParagraphe : coupe à la dernière ligne vide', () => {
+    assert.strictEqual(Albert.couperAuParagraphe('# A\n\nun\n\ndeux inach'), '# A\n\nun');
+    assert.strictEqual(Albert.couperAuParagraphe('sans ligne vide'), 'sans ligne vide');
+    /* Tableau en cours : pas de ligne vide dedans, il saute en entier. */
+    assert.strictEqual(Albert.couperAuParagraphe('avant\n\n| a | b |\n|---|---|\n| 1 |'), 'avant');
+    /* Ligne vide dans un bloc de code ouvert : on recule avant le bloc. */
+    assert.strictEqual(Albert.couperAuParagraphe('avant\n\n```mermaid\nA-->B\n\nB-->C'), 'avant');
+    assert.strictEqual(Albert.couperAuParagraphe('a\n\n```svg\n<svg/>\n```\n\nb inach'), 'a\n\n```svg\n<svg/>\n```');
+});
+
+test('collerSuite et suiteInutile : jointure et suites à rejeter', () => {
+    assert.strictEqual(Albert.collerSuite('# A\n\nun', '\ndeux\n'), '# A\n\nun\n\ndeux');
+    assert.strictEqual(Albert.suiteInutile('# A\n\nun', '  \n'), true);
+    assert.strictEqual(Albert.suiteInutile('# A\n\nun', '# A\n\nun\n\ndeux'), true);
+    assert.strictEqual(Albert.suiteInutile('# A\n\nun', 'deux'), false);
+});
+
+test('messagesSuite et cleConseil', () => {
+    const messages = [{ role: 'system', content: 's' }, { role: 'user', content: 'u' }];
+    const suite = Albert.messagesSuite(messages, 'g');
+    assert.deepStrictEqual(suite.slice(0, 3).map(m => [m.role, m.content]), [['system', 's'], ['user', 'u'], ['assistant', 'g']]);
+    assert.strictEqual(suite[3].role, 'user');
+    assert.strictEqual(suite[3].content, t('demande.suite-document'));
+    assert.notStrictEqual(suite[3].content, 'demande.suite-document');
+    assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-large'), 'etat.coupee-imprimerie-large');
+    assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-medium'), 'etat.coupee-imprimerie');
+});
+
+test('collerSuite : retire les lignes gardées qu\'Albert recopie en tête de suite', () => {
+    assert.strictEqual(Albert.collerSuite('# A\n\nun\nSoit 2 h 30 min.', 'Soit 2 h 30 min.\n\n## B'), '# A\n\nun\nSoit 2 h 30 min.\n\n## B');
+    assert.strictEqual(Albert.collerSuite('# A\n\nun\ndeux', 'un\ndeux\n\ntrois'), '# A\n\nun\ndeux\n\ntrois');
+    assert.strictEqual(Albert.collerSuite('# A\n\nun', 'deux'), '# A\n\nun\n\ndeux');
+});
+
+test('couperPourSuite : coupe à la ligne quand un bloc plus long que le plafond empêche d\'avancer', () => {
+    assert.deepStrictEqual(Albert.couperPourSuite('# A\n\nun\n\ndeu', ''), { garde: '# A\n\nun', joint: '\n\n' });
+    /* Figure SVG plus longue que le plafond : la coupe au paragraphe redonnerait "avant" à chaque suite. */
+    assert.deepStrictEqual(Albert.couperPourSuite('avant\n\n```svg\n<svg>\n<line/>\n<li', 'avant'),
+        { garde: 'avant\n\n```svg\n<svg>\n<line/>', joint: '\n' });
+    assert.strictEqual(Albert.collerSuite('a\n```svg\n<svg>', '<line/>\n</svg>\n```', '\n'), 'a\n```svg\n<svg>\n<line/>\n</svg>\n```');
+});
+
+test('collerSuite : un chevauchement sans lettre ni chiffre n\'est pas retiré', () => {
+    assert.strictEqual(Albert.collerSuite('a\n\n$$\nb = c\n$$', '$$\nc = d\n$$'), 'a\n\n$$\nb = c\n$$\n\n$$\nc = d\n$$');
+});
+
+test('longueurEnLigne : part de ce que la version en ligne peut réécrire, alerte à 80 %', () => {
+    /* Medium : 4 appels de 700 jetons, soit 2 800 jetons ou 8 400 caractères à 3 par jeton. */
+    assert.deepStrictEqual(Albert.longueurEnLigne('x'.repeat(4200), 'openweight-medium'), { pourcent: 50, alerte: false });
+    assert.deepStrictEqual(Albert.longueurEnLigne('x'.repeat(7140), 'openweight-medium'), { pourcent: 85, alerte: true });
+    assert.deepStrictEqual(Albert.longueurEnLigne('x'.repeat(24000), 'openweight-large'), { pourcent: 80, alerte: true });
+    assert.strictEqual(Albert.longueurEnLigne('x'.repeat(4200), 'openweight-small'), null);
+});

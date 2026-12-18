@@ -72,7 +72,9 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
   pour une conversation ou un document partent à la suite de la consigne système,
   chacune entre deux balises au nom tiré au hasard (`Albert.blocFichier`) : une
   consigne cachée dans le fichier ne peut pas fermer la balise. Le modèle peut
-  quand même la suivre, on n'y dépose que des fichiers de confiance. À son dépôt, le texte d'une source part aussi chez
+  quand même la suivre, on n'y dépose que des fichiers de confiance. Une source qui commence par l'en-tête d'un skill (`name`,
+  `description`) part sans balises, dans la consigne elle-même, comme des règles : seulement
+  un texte collé, un .md ou un .txt. L'infobulle de son nom dit "Compétence". À son dépôt, le texte d'une source part aussi chez
   Albert pour rédiger sa fiche de lecture (résumé, thèmes, questions), gardée avec elle
   et affiché en texte brut.
 - L'effacement est explicite, le navigateur restaurant `sessionStorage` quand on
