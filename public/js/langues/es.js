@@ -40,6 +40,7 @@ I18n.TEXTES.es = {
     'kiosque.erreur.terminee': 'Sesión terminada.',
     'kiosque.bandeau': 'Sesión de quiosco: código {code}.',
     'kiosque.partage': 'Los invitados escanean el código QR y luego introducen el código {code}. Siguen los ajustes de este equipo.',
+    'kiosque.partage-invite': 'Escanee este código QR y luego introduzca el código de 4 cifras que aparece en el equipo principal.',
     'kiosque.deconnexion': 'Salir de la sesión',
     'kiosque.fin': 'La sesión termina a las {heure}',
     'kiosque.terminee': 'La sesión ha terminado.',

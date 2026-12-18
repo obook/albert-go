@@ -243,7 +243,9 @@ class Gestionnaire(http.server.BaseHTTPRequestHandler):
         if role == "enseignant":
             session = dict(kiosque.infos_enseignant() or {}, role=role)
         elif role == "eleve":
-            session = {"role": role, "reglages": kiosque.reglages()}
+            # Jeton déjà connu de l'invité (lien scanné) : il partage le même lien. Le code, lui, reste au poste maître.
+            jeton = (kiosque.infos_enseignant() or {}).get("token")
+            session = {"role": role, "token": jeton, "reglages": kiosque.reglages()}
         donnees = {
             "adresses": [f"{protocole}://{ip}:{port}" for ip in self.server.adresses],
             "kiosque": session,
