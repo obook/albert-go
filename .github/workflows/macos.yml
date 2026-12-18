@@ -23,6 +23,9 @@ jobs:
           node-version: 22
       - name: Construire
         working-directory: standalone
+        env:
+          # Sans elle, electron-builder ne signe pas sur une PR. Signature ad hoc : aucun secret en jeu.
+          CSC_FOR_PULL_REQUEST: "true"
         run: |
           # Hors tag, la version de package.json.
           [ "${GITHUB_REF_TYPE}" = tag ] && TAG="${GITHUB_REF_NAME}" || TAG="v$(node -p "require('./package.json').version")"
