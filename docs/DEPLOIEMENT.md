@@ -83,10 +83,11 @@ Les [releases](https://github.com/obook/albert-go/releases) fournissent Albert G
 
 - Linux : décompresser l'archive, puis lancer l'AppImage (`--kiosque` pour le kiosque).
 - Windows : décompresser l'archive, puis lancer `Albert-Go.exe`.
+- macOS (puce Apple) : décompresser l'archive, puis lancer `Albert Go` ; l'application n'est pas notariée, l'autoriser dans Réglages Système, Confidentialité et sécurité.
 
-La configuration est le `.env` à côté de l'application, créé au premier lancement s'il manque (réglages ci-dessus, sauf `ALBERT_MISE_A_JOUR`). Chaque archive contient aussi le modèle `.env-exemple`, à copier en `.env` pour régler avant le premier lancement. La clé sert dès qu'elle est enregistrée ; kiosque, port et HTTPS demandent de relancer l'application. La notice d'utilisation, `docs/documentation.pdf`, est dans chaque archive et en lien sur chaque release.
+La configuration est le `.env` à côté de l'application, créé au premier lancement s'il manque (réglages ci-dessus, sauf `ALBERT_MISE_A_JOUR`). Sur Mac, il est dans `~/Library/Application Support/albert-go/` et s'ouvre par le menu Albert Go. Les archives Linux et Windows contiennent aussi le modèle `.env-exemple`, à copier en `.env` pour régler avant le premier lancement. La clé sert dès qu'elle est enregistrée ; kiosque, port et HTTPS demandent de relancer l'application. La notice d'utilisation, `docs/documentation.pdf`, est dans chaque archive et en lien sur chaque release.
 
-La CI fabrique les paquets sur un tag `vX.Y.Z` (jobs `paquet-linux` et `paquet-windows`). Avant le tag, changer `\version` dans `docs/documentation.tex` et recompiler le PDF (commande en tête du fichier) : la CI refuse une notice qui annonce une autre version. En local : `standalone/construire-linux.sh` fabrique l'AppImage et, sous Windows, `standalone\construire-windows.bat` le dossier et l'archive, tous deux dans `standalone/dist/`. Dans `standalone/`, `npm start` lance l'application depuis le dépôt.
+La CI fabrique les paquets sur un tag `vX.Y.Z` (jobs `paquet-linux`, `paquet-windows` et `paquet-mac`, ce dernier dans `macos.yml`). Avant le tag, changer `\version` dans `docs/documentation.tex` et recompiler le PDF (commande en tête du fichier) : la CI refuse une notice qui annonce une autre version. En local : `standalone/construire-linux.sh` fabrique l'AppImage et, sous Windows, `standalone\construire-windows.bat` le dossier et l'archive, tous deux dans `standalone/dist/`. Dans `standalone/`, `npm start` lance l'application depuis le dépôt.
 
 ## Dépannage
 

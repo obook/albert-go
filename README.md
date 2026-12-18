@@ -6,6 +6,7 @@
 [![Web](badges/web.svg)](https://obook.github.io/albert-go/)
 ![Linux](badges/linux.svg)
 ![Windows](badges/windows.svg)
+![macOS](badges/macos.svg)
 
 Chatbot minimal pour [Albert](https://ia.numerique.gouv.fr/outils-ia/albert-api/), l'IA de l'État portée par la DINUM.
 

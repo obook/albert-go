@@ -35,6 +35,15 @@
         "python-linux"
       ]
     },
+    "mac": {
+      "category": "public.app-category.education",
+      "icon": "../public/images/icone-512.png",
+      "identity": "-",
+      "hardenedRuntime": false,
+      "extraResources": [
+        "python-mac"
+      ]
+    },
     "win": {
       "executableName": "Albert-Go",
       "icon": "../public/images/icone-512.png",
