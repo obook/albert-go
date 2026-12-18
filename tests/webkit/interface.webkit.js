@@ -108,7 +108,8 @@ test("iPad (WebKit) : 'Effacer la clé et quitter' est dans Réglages, Applicati
     await page.click('#reglages details:has(#changer-cle) > summary');
     await page.click('#changer-cle');
     await page.click('#confirmer-cle button[value=oui]');
-    assert.ok(!await page.evaluate(() => $('reglages').open), 'réglages restés ouverts');
+    /* L'événement close de la confirmation arrive après le clic. */
+    await page.waitForFunction(() => !$('reglages').open);
     assert.strictEqual(await page.evaluate(() => Albert.cle), null);
     assert.strictEqual(await page.evaluate(() => localStorage.getItem('albert-go.cle')), null);
     assert.deepStrictEqual(erreurs, []);
