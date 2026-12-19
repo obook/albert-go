@@ -236,7 +236,7 @@ test('version en ligne : relais n8n et clé de l\'utilisateur', async () => {
     }
 });
 
-/* Imprimerie, Large, BO de maths (21/11/2026) : "Relais injoignable" alors que le relais marchait. */
+/* Composition, Large, BO de maths (21/11/2026) : "Relais injoignable" alors que le relais marchait. */
 test('repondre en ligne : un échec réseau après 55 s est la coupure du relais, pas une panne', async () => {
     const avant = { fetch: globalThis.fetch, now: Date.now };
     let maintenant = 0;

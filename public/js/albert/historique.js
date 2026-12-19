@@ -3,7 +3,7 @@
  * Conversations enregistrées, messages envoyés au modèle et versions d'un document.
  *
  * Une conversation de Discussion garde ses échanges, dont les versions de son dernier
- * échange (question modifiée, réponse régénérée) ; un document d'Imprimerie garde ses
+ * échange (question modifiée, réponse régénérée) ; un document de Composition garde ses
  * versions. Ce fichier construit les entrées de l'historique, choisit les messages qui
  * partent avec une question et gère ces versions. Les plafonds (CONVERSATIONS_MAX,
  * VERSIONS_MAX...) restent dans albert.js avec les autres réglages.
@@ -225,7 +225,7 @@ Object.assign(Albert, {
     },
 
     /**
-     * Plafond de jetons d'un appel en Imprimerie en ligne, par modèle : débit pessimiste x 40 s,
+     * Plafond de jetons d'un appel en Composition en ligne, par modèle : débit pessimiste x 40 s,
      * pour finir avant la coupure du relais à 60 s. Sans plafond, le modèle n'est pas mesuré.
      * Limite : débits mesurés le 08/12/2026 (Medium 17 jetons/s un jour chargé, Large estimé), à recaler si Albert change.
      */
@@ -235,7 +235,7 @@ Object.assign(Albert, {
     SUITES_MAX: 3,
 
     /**
-     * Longueur d'un document d'Imprimerie rapportée à ce que la version en ligne peut réécrire :
+     * Longueur d'un document de Composition rapportée à ce que la version en ligne peut réécrire :
      * le premier appel et ses suites, chacun plafonné. Jetons estimés à CARACTERES_PAR_JETON.
      *
      * @param {string} texte - Version du document.

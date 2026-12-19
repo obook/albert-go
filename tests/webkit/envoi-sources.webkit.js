@@ -90,7 +90,7 @@ test("iPad (WebKit) : le bouton de la bibliothèque la désactive sans décocher
     await page.evaluate(() => $('bibliotheque').close());
     await page.click('#bibliotheque-saisie');
 
-    /* Imprimerie a le même bouton, dans le même état ; les autres modules ne l'ont pas. */
+    /* Composition a le même bouton, dans le même état ; les autres modules ne l'ont pas. */
     assert.deepStrictEqual(await page.evaluate(() => [sourcesEnvoyees('discuter').length, sourcesEnvoyees('projet').length]), [0, 0]);
     await page.evaluate(() => choisirOutil('projet'));
     assert.strictEqual(await page.evaluate(() => $('bibliotheque-saisie').hidden), false);

@@ -141,7 +141,7 @@ function textePartage(actif) {
 }
 
 /**
- * Imprimerie en ligne : sous le document, sa longueur rapportée à ce qu'Albert peut réécrire
+ * Composition en ligne : sous le document, sa longueur rapportée à ce qu'Albert peut réécrire
  * avant la coupure du relais. En alerte à partir de 80 %, avant que les demandes échouent.
  */
 function afficherLongueurDocument() {
@@ -257,7 +257,7 @@ function logo(src) {
  * Affiche l'attente d'une réponse : trois points, secondes écoulées et,
  * passé 20 puis 60 s, un message annoncé aux lecteurs d'écran.
  *
- * @param {string} [demande] - Texte de la demande, à rappeler là où sa bulle n'est pas affichée (Imprimerie).
+ * @param {string} [demande] - Texte de la demande, à rappeler là où sa bulle n'est pas affichée (Composition).
  * @returns {Function} Fonction qui retire l'attente.
  */
 function ajouterAttente(demande = '') {
@@ -295,7 +295,7 @@ function ajouterAttente(demande = '') {
         const secondes = Math.round((Date.now() - debut) / 1000);
         duree.textContent = t('duree', { secondes });
         let message = '';
-        /* Suite d'un document d'Imprimerie : rien n'est bloqué, Arrêter jetterait les morceaux reçus. */
+        /* Suite d'un document de Composition : rien n'est bloqué, Arrêter jetterait les morceaux reçus. */
         if (typeof suiteEnCours !== 'undefined' && suiteEnCours) {
             message = t('attente.suite', { numero: suiteEnCours });
         } else if (secondes >= 60) {

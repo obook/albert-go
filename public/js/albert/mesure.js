@@ -66,7 +66,7 @@ Object.assign(Albert, {
      * @param {number} donnees.rechercheMs - Recherche dans les sources avant l'envoi, 0 sans elle.
      * @param {number} donnees.totalMs - Durée totale, de l'envoi à la réponse.
      * @param {?number} donnees.contexte - Capacité du modèle en jetons, ou null.
-     * @param {?number} [donnees.plafondSortie] - Jetons qu'Albert peut écrire en une demande (Imprimerie en ligne), ou null.
+     * @param {?number} [donnees.plafondSortie] - Jetons qu'Albert peut écrire en une demande (Composition en ligne), ou null.
      * @returns {Object} Mesure : envoi, recus, capacite, sortie, appels, durees.
      */
     mesurer({ caracteres, appels, rechercheMs, totalMs, contexte, plafondSortie = null }) {

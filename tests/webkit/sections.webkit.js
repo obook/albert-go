@@ -1,6 +1,6 @@
 /*
  * webkit/sections.webkit.js
- * Imprimerie par sections dans WebKit : Albert ne rend que la section visée, la page
+ * Composition par sections dans WebKit : Albert ne rend que la section visée, la page
  * la remet à sa place et le reste du document ne bouge pas.
  *
  * Lancement : node --test tests/webkit/sections.webkit.js (Playwright, voir outils.js).
@@ -21,7 +21,7 @@ const DOC = '# T\n\n## Exercice 1 (4 points)\n\nun\n\n## Exercice 2 (4 points)\n
 const reponses = (page) => page.evaluate(() => conversation.filter(m => m.role === 'assistant').map(m => m.content));
 
 /**
- * Ouvre l'Imprimerie, reçoit DOC, puis vise une section.
+ * Ouvre Composition, reçoit DOC, puis vise une section.
  *
  * @param {Object} t - Contexte du test.
  * @param {Object[]} suite - Réponses d'Albert après celle du document.
@@ -85,7 +85,7 @@ test('un nouveau document et la Discussion ignorent la cible', async (t) => {
 const SQUELETTE = DOC.replace('un', 'À remplir : dilution');
 
 /**
- * Ouvre l'Imprimerie et reçoit un document.
+ * Ouvre Composition et reçoit un document.
  *
  * @param {Object} t - Contexte du test.
  * @param {string} contenu - Document rendu par Albert.

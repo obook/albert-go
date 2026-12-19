@@ -10,7 +10,7 @@
  * Licence : GPL-3.0-or-later
  */
 
-/* Volet droit : la bibliothèque du module Imprimerie, symétrique du menu. */
+/* Volet droit : la bibliothèque du module Composition, symétrique du menu. */
 .volet-droit { inset: 0 0 0 auto; border-right: 0; border-left: 1px solid var(--bord); }
 .volet-droit:not([open]) { transform: translateX(100%); }
 /* Téléphone : plein écran, sans bord, comme le menu (entete.css, chargé avant). */
@@ -30,7 +30,7 @@
 .volet-droit summary h2 { display: inline; padding: 0; }
 .volet-droit details hr { width: auto; margin: 0.5rem 0; }
 
-/* Bibliothèque du module Imprimerie : la liste du volet de droite (entete.css). */
+/* Bibliothèque du module Composition : la liste du volet de droite (entete.css). */
 .liste-documents { margin: 0.5rem 0; padding: 0; list-style: none; }
 .liste-documents li { display: flex; align-items: center; justify-content: space-between; gap: 0.5rem; }
 /* Bibliothèque : la case qui ajoute le fichier au document, puis son nom, qui télécharge son texte. */

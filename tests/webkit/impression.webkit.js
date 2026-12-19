@@ -76,7 +76,7 @@ test('Impression du navigateur (WebKit) : la discussion affichée, puis une rép
     assert.strictEqual((await feuille()).trim(), 'Première réponse.');
     assert.ok((await imprime()).includes('Seconde réponse.'));
 
-    /* Imprimerie : le document en cours, ni les demandes ni les versions passées. */
+    /* Composition : le document en cours, ni les demandes ni les versions passées. */
     await page.evaluate(() => choisirOutil('projet'));
     await demander('Fais un document');
     await demander('Change-le');

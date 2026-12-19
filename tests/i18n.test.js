@@ -113,7 +113,7 @@ test('document trop long : chaque message nomme la liste des sections comme la p
         const textes = I18n.TEXTES[langue];
         const liste = '"' + textes['sections.changer'].replace(/\s*:$/, '') + '"';
         const fin = '"' + textes['sections.fin'].replace(/ \(.*$/, '') + '"';
-        for (const cle of ['documents.longueur-alerte', 'etat.coupee-imprimerie', 'erreur.relais-coupure-imprimerie', 'erreur.document-trop-long']) {
+        for (const cle of ['documents.longueur-alerte', 'etat.coupee-composition', 'erreur.relais-coupure-composition', 'erreur.document-trop-long']) {
             for (const message of [textes[cle], textes[cle + '-large']]) {
                 assert.ok(message.includes(liste), langue + ' ' + cle);
                 assert.ok(!cle.startsWith('etat.') || message.includes(fin), langue + ' ' + cle);

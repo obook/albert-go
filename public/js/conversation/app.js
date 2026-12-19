@@ -16,7 +16,7 @@
 /** Annulation de la requête en cours, ou null s'il n'y en a pas. */
 let annulation = null;
 
-/** Numéro de l'appel de suite en cours d'un document d'Imprimerie (2 pour la première suite), 0 hors suite. */
+/** Numéro de l'appel de suite en cours d'un document de Composition (2 pour la première suite), 0 hors suite. */
 let suiteEnCours = 0;
 
 /* Dernière question en cours de modification : l'envoi la remplace au lieu de la suivre. */
@@ -97,9 +97,9 @@ function messageEchec(err) {
     if (err.name === 'TimeoutError') {
         return { texte: t('erreur.timeout'), lien: null };
     }
-    /* En Imprimerie, le message conseille de ne changer qu'une section. */
+    /* En Composition, le message conseille de ne changer qu'une section. */
     if (err.name === 'CoupureRelais' && outilActuel === 'projet') {
-        return { texte: t(Albert.cleConseil('erreur.relais-coupure-imprimerie', modeleActuel().id)), lien: null };
+        return { texte: t(Albert.cleConseil('erreur.relais-coupure-composition', modeleActuel().id)), lien: null };
     }
     /* Tous les échecs passent ici : c'est là qu'on repère la panne du relais. */
     if (Albert.EN_LIGNE && err.message === Albert.texte('erreur.relais-hs')) {
@@ -158,7 +158,7 @@ function memoriser(question) {
  * @param {string} question - Texte saisi, sans le fichier joint.
  * @param {?string} image - Image à montrer au modèle, ou null.
  * @param {Object} modele - Modèle qui répond : celui des réglages, ou un lecteur d'images.
- * @param {?number|string} [cible] - Imprimerie : section demandée, 'fin' pour un ajout, null pour tout le document.
+ * @param {?number|string} [cible] - Composition : section demandée, 'fin' pour un ajout, null pour tout le document.
  * @returns {Promise<Object>} Réponse de Albert.repondre, avec sa mesure (Albert.mesurer).
  * @throws {Error} Si la section demandée n'est pas dans la réponse.
  */
@@ -177,8 +177,8 @@ async function demanderReponse(outil, question, image, modele, cible = null) {
     Tableur.ouvertes = Albert.OUTILS[outil].sources ? Tableur.tables(tableurs) : [];
     const longueurConsigne = (texteConsigne || '').length;
     let rechercheMs = 0;
-    /* Discussion et Imprimerie : les sources cochées partent à chaque question, à la suite de la consigne.
-       Discussion les numérote par passage pour les citer ; Imprimerie les garde entières, un numéro finirait imprimé. */
+    /* Discussion et Composition : les sources cochées partent à chaque question, à la suite de la consigne.
+       Discussion les numérote par passage pour les citer ; Composition les garde entières, un numéro finirait imprimé. */
     const avecSources = Albert.OUTILS[outil].sources && envoyees.length > 0;
     if (avecSources && Albert.OUTILS[outil].documents) {
         texteConsigne += '\n\n' + Albert.joindreDocuments(envoyees);
@@ -229,7 +229,7 @@ async function demanderReponse(outil, question, image, modele, cible = null) {
     }
     /* Seuls les modules à fil proposent les outils calcul et recherche : les autres rendent un texte. */
     const envoi = fil ? repondreAvecOutils : Albert.repondre.bind(Albert);
-    /* Imprimerie en ligne : chaque appel finit avant la coupure du relais à 60 s, la suite part ensuite. */
+    /* Composition en ligne : chaque appel finit avant la coupure du relais à 60 s, la suite part ensuite. */
     const plafond = Albert.EN_LIGNE && Albert.OUTILS[outil].documents ? Albert.PLAFONDS_EN_LIGNE[modele.id] : undefined;
     const neuf = !conversation.some(m => m.role === 'assistant');
     const requete = {
@@ -268,7 +268,7 @@ async function demanderReponse(outil, question, image, modele, cible = null) {
         rechercheMs: rechercheMs,
         totalMs: Date.now() - debut,
         contexte: modele.contexte || modeleActuel().contexte,
-        /* Imprimerie en ligne : ce qu'Albert peut écrire en une demande, premier appel et suites. */
+        /* Composition en ligne : ce qu'Albert peut écrire en une demande, premier appel et suites. */
         plafondSortie: plafond ? plafond * (Albert.SUITES_MAX + 1) : null
     });
     /* En dernier : les liens et la mesure ne jugent que la section reçue. */
@@ -286,7 +286,7 @@ async function demanderReponse(outil, question, image, modele, cible = null) {
 }
 
 /**
- * Poursuit un document d'Imprimerie arrêté par son plafond : appels de suite sans outils,
+ * Poursuit un document de Composition arrêté par son plafond : appels de suite sans outils,
  * chacun sous la coupure du relais, puis document recollé. Une modification inachevée
  * n'est pas rendue : la version complète reste la version en cours.
  *
@@ -302,7 +302,7 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
     let document = reponse.brut ?? reponse.texte;
     if (!document.trim()) {
         /* Large dont le raisonnement a pris tout le plafond : rien à poursuivre. */
-        const coupure = new Error(t('erreur.relais-coupure-imprimerie'));
+        const coupure = new Error(t('erreur.relais-coupure-composition'));
         coupure.name = 'CoupureRelais';
         throw coupure;
     }
@@ -354,7 +354,7 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
         ...reponse,
         texte: texte,
         coupee: !complet,
-        avis: complet ? '' : avis || t(Albert.cleConseil('etat.coupee-imprimerie', modeleId)),
+        avis: complet ? '' : avis || t(Albert.cleConseil('etat.coupee-composition', modeleId)),
         usage: usage,
         appels: appels
     };
@@ -383,7 +383,7 @@ function longueurTexte(contenu) {
 function recevoirReponse(reponse, outil, anciennes = null) {
     /* Langue gardée pour la lecture à voix haute : la cible de Traduire, sinon celle du texte. */
     const langue = outil === 'traduire' ? langueCible : Albert.langueDuTexte(reponse.texte, I18n.langue);
-    /* Imprimerie : le gras est retiré avant l'affichage, l'export et la demande suivante. */
+    /* Composition : le gras est retiré avant l'affichage, l'export et la demande suivante. */
     const texte = Albert.OUTILS[outil].documents ? Albert.sansGras(reponse.texte) : reponse.texte;
     /* Sources cochées : notées avec la réponse, pour son icône de bibliothèque.
        Discussion garde aussi leur liste : elle retrouve les passages cités. */
@@ -413,7 +413,7 @@ function recevoirReponse(reponse, outil, anciennes = null) {
         conversation = Albert.choisirVersionEchange(conversation, [...anciennes, nouvelle], anciennes.length);
     }
     if (Albert.OUTILS[outil].documents) {
-        /* Imprimerie : la version prend son heure et son numéro ; au-delà du plafond, la plus ancienne sort. */
+        /* Composition : la version prend son heure et son numéro ; au-delà du plafond, la plus ancienne sort. */
         conversation.at(-1).date = Date.now();
         conversation = Albert.limiterVersions(Albert.numeroterVersions(conversation));
     }
@@ -421,7 +421,7 @@ function recevoirReponse(reponse, outil, anciennes = null) {
     boutonsEchange();
     sauverConversation();
     afficherReglages();
-    /* Réponse arrêtée par la longueur : la fin manque, on le dit ; un document d'Imprimerie dit quoi faire (avis). */
+    /* Réponse arrêtée par la longueur : la fin manque, on le dit ; un document de Composition dit quoi faire (avis). */
     etat(reponse.avis || (reponse.coupee ? t('etat.coupee') : ''), reponse.coupee);
 }
 
@@ -520,7 +520,7 @@ async function envoyer() {
     }
     boutonsEchange();
 
-    /* Imprimerie : la demande n'a pas de bulle, l'attente la rappelle. */
+    /* Composition : la demande n'a pas de bulle, l'attente la rappelle. */
     await attendreReponse(outil, () => demanderReponse(outil, question, image, modele, visee), (err) => {
         reposerQuestion(err, question, piece, bulle);
         if (anciennes.length) {

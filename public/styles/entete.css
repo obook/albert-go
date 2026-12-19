@@ -315,7 +315,7 @@ colonne au-delà du volet et décale tout le menu vers la droite. */
     stroke-linejoin: round;
 }
 .entree.danger { color: var(--rouge); }
-/* Module actif, Imprimerie comprise (modules.js, afficherOutil). */
+/* Module actif, Composition comprise (modules.js, afficherOutil). */
 /* Retiré le 21/11/2026 : essai sans fond, la couleur du texte suffit.
 .entree[aria-current="true"] { background: var(--accent-clair); color: var(--accent); }
 */

@@ -336,7 +336,7 @@ Object.assign(Rendu, {
     /**
      * Styles : Arial 11, titres en gras de 16, 14 et 12 points, liens, tableau à bordures.
      *
-     * @param {boolean} [sansGras] - Titres sans gras (Imprimerie).
+     * @param {boolean} [sansGras] - Titres sans gras (Composition).
      * @returns {string} XML de word/styles.xml. Tailles en demi-points.
      */
     stylesDocx(sansGras = false) {

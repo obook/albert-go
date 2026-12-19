@@ -399,7 +399,7 @@ main {
     gap: 0.75rem;
     min-height: 2rem;
 }
-/* Rappel de la demande après les points (module Imprimerie) : une ligne, coupée par des points de suspension. */
+/* Rappel de la demande après les points (module Composition) : une ligne, coupée par des points de suspension. */
 .attente .demande {
     flex: 1 1 0;
     min-width: 0;

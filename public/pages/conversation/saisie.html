@@ -1,7 +1,7 @@
     <footer id="saisie-zone" class="saisie-zone" hidden>
         <form id="form-question" class="saisie">
             <label for="saisie" class="visuellement-cache" data-t="saisie.label"></label>
-            <!-- Imprimerie : section du document que la demande change (conversation/sections.js). -->
+            <!-- Composition : section du document que la demande change (conversation/sections.js). -->
             <div id="choix-section" class="choix-section" hidden>
                 <label for="cible" data-t="sections.changer"></label>
                 <select id="cible"></select>
@@ -25,7 +25,7 @@
                         data-t-attr="aria-label:saisie.joindre;title:saisie.joindre">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 11.5l-8.6 8.6a5 5 0 0 1-7.1-7.1l8.6-8.6a3.3 3.3 0 0 1 4.7 4.7l-8.6 8.6a1.7 1.7 0 0 1-2.4-2.4l7.9-7.9"/></svg>
                 </button>
-                <!-- Bibliothèque activée ou désactivée, Discussion et Imprimerie (bibliotheque/pause.js). -->
+                <!-- Bibliothèque activée ou désactivée, Discussion et Composition (bibliotheque/pause.js). -->
                 <button type="button"
                         class="bouton-icone bibliotheque-saisie"
                         id="bibliotheque-saisie"
@@ -66,7 +66,7 @@
         <p id="etat" class="etat" role="status"></p>
         <!-- Température au-delà de 1 : remplace le rappel sur l'IA, un appui ouvre les réglages (affichage.js). -->
         <button type="button" id="alerte-reglages" class="avertissement erreur" hidden></button>
-        <!-- Imprimerie en ligne : longueur du document, à la place du rappel sur l'IA (affichage.js). -->
+        <!-- Composition en ligne : longueur du document, à la place du rappel sur l'IA (affichage.js). -->
         <p id="longueur-document" class="avertissement longueur-document" aria-live="polite" hidden><span class="texte-longueur"></span><meter min="0" max="100" aria-hidden="true"></meter></p>
         <p id="aide-saisie" class="avertissement" data-t="saisie.avertissement"></p>
     </footer>

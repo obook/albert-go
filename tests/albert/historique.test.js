@@ -281,8 +281,8 @@ test('messagesSuite et cleConseil', () => {
     assert.strictEqual(suite[3].role, 'user');
     assert.strictEqual(suite[3].content, t('demande.suite-document'));
     assert.notStrictEqual(suite[3].content, 'demande.suite-document');
-    assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-large'), 'etat.coupee-imprimerie-large');
-    assert.strictEqual(Albert.cleConseil('etat.coupee-imprimerie', 'openweight-medium'), 'etat.coupee-imprimerie');
+    assert.strictEqual(Albert.cleConseil('etat.coupee-composition', 'openweight-large'), 'etat.coupee-composition-large');
+    assert.strictEqual(Albert.cleConseil('etat.coupee-composition', 'openweight-medium'), 'etat.coupee-composition');
 });
 
 test('collerSuite : retire les lignes gardées qu\'Albert recopie en tête de suite', () => {

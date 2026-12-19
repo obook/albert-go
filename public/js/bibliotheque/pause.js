@@ -1,6 +1,6 @@
 /*
  * bibliotheque/pause.js
- * Bouton de la bibliothèque dans la barre de saisie de Discussion et d'Imprimerie, à côté du globe.
+ * Bouton de la bibliothèque dans la barre de saisie de Discussion et de Composition, à côté du globe.
  *
  * Désactivée (en pause dans le code), la bibliothèque garde ses cases cochées mais aucune
  * source ne part avec les questions : demanderReponse et recevoirReponse (app.js), puis

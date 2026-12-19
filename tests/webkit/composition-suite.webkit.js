@@ -1,10 +1,10 @@
 /*
- * webkit/imprimerie-suite.webkit.js
- * Imprimerie en ligne dans WebKit : chaque appel est plafonné, une réponse
+ * webkit/composition-suite.webkit.js
+ * Composition en ligne dans WebKit : chaque appel est plafonné, une réponse
  * arrêtée par son plafond est poursuivie par des appels de suite, et le
  * document recollé n'est enregistré que s'il ne remplace pas une version complète.
  *
- * Lancement : node --test tests/webkit/imprimerie-suite.webkit.js (Playwright, voir outils.js).
+ * Lancement : node --test tests/webkit/composition-suite.webkit.js (Playwright, voir outils.js).
  *
  * Projet : Albert Go, https://github.com/obook/albert-go
  * Auteur : O. Booklage
@@ -20,7 +20,7 @@ const { lancer, demander } = require('./outils.js');
 const reponses = (page) => page.evaluate(() => conversation.filter(m => m.role === 'assistant').map(m => m.content));
 const ligneEtat = (page) => page.evaluate(() => $('etat').textContent);
 
-test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursuivi puis recollé', async (t) => {
+test('Composition en ligne : un document neuf arrêté par son plafond est poursuivi puis recollé', async (t) => {
     const { page, requetes } = await lancer(t, [
         { contenu: '# T\n\n## Exercice 1 (4 points)\n\nun\n\ndeu', fin: 'length', usage: { prompt_tokens: 10, completion_tokens: 700 } },
         { contenu: '## Exercice 2 (4 points)\n\ndeux', fin: 'stop', usage: { prompt_tokens: 30, completion_tokens: 7 } }
@@ -43,7 +43,7 @@ test('Imprimerie en ligne : un document neuf arrêté par son plafond est poursu
     assert.strictEqual(await ligneEtat(page), '');
 });
 
-test('Imprimerie en ligne : une modification jamais finie laisse la version complète en place', async (t) => {
+test('Composition en ligne : une modification jamais finie laisse la version complète en place', async (t) => {
     const { page, requetes } = await lancer(t, [
         { contenu: '# T\n\nun', fin: 'stop' },
         { contenu: '# T\n\nun\n\ndeu', fin: 'length' },
@@ -60,7 +60,7 @@ test('Imprimerie en ligne : une modification jamais finie laisse la version comp
     assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('erreur.document-trop-long')));
 });
 
-test('Imprimerie en ligne : Large qui rend un contenu vide affiche la coupure sans conseiller Large', async (t) => {
+test('Composition en ligne : Large qui rend un contenu vide affiche la coupure sans conseiller Large', async (t) => {
     const { page, requetes } = await lancer(t, [{ contenu: '', fin: 'length' }]);
     await page.evaluate(() => {
         choisirOutil('projet');
@@ -70,10 +70,10 @@ test('Imprimerie en ligne : Large qui rend un contenu vide affiche la coupure sa
     assert.strictEqual(requetes.length, 1);
     assert.strictEqual(requetes[0].max_tokens, 2500);
     assert.deepStrictEqual(await reponses(page), []);
-    assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('erreur.relais-coupure-imprimerie-large')));
+    assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('erreur.relais-coupure-composition-large')));
 });
 
-test('Imprimerie en ligne : Arrêter pendant une suite annule tout', async (t) => {
+test('Composition en ligne : Arrêter pendant une suite annule tout', async (t) => {
     const { page, requetes } = await lancer(t, [
         { contenu: '# T\n\nun\n\ndeu', fin: 'length' },
         { contenu: 'deux', fin: 'stop', delai: 3000 }
@@ -93,7 +93,7 @@ test('Imprimerie en ligne : Arrêter pendant une suite annule tout', async (t) =
     assert.strictEqual(await ligneEtat(page), await page.evaluate(() => t('etat.annulee')));
 });
 
-test('Imprimerie en ligne : une suite en échec garde le début d\'un document neuf et dit pourquoi', async (t) => {
+test('Composition en ligne : une suite en échec garde le début d\'un document neuf et dit pourquoi', async (t) => {
     const { page, requetes } = await lancer(t, [
         { contenu: '# T\n\nun\n\ndeu', fin: 'length' },
         { statut: 429, corps: { detail: 'Trop de requêtes' } }
@@ -158,7 +158,7 @@ test('Skill collé dans la bibliothèque : il part avec la consigne, hors des ba
     assert.deepStrictEqual(await page.evaluate(() => conversation.at(-1).recherches.find(r => r.passages).passages), ['cours']);
 });
 
-test('Imprimerie en ligne : une ligne sous le document dit sa longueur, en alerte à partir de 80 %', async (t) => {
+test('Composition en ligne : une ligne sous le document dit sa longueur, en alerte à partir de 80 %', async (t) => {
     const { page } = await lancer(t, [
         { contenu: '# T\n\n' + 'a'.repeat(2995), fin: 'stop' },
         { contenu: '# T\n\n' + 'a'.repeat(7495), fin: 'stop' }

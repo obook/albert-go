@@ -137,7 +137,7 @@
     background: var(--accent-clair);
 }
 
-/* Imprimerie : section que la demande change, sur une ligne au-dessus de la saisie. */
+/* Composition : section que la demande change, sur une ligne au-dessus de la saisie. */
 .choix-section {
     display: flex;
     align-items: center;

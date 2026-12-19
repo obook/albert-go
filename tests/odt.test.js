@@ -253,7 +253,7 @@ test('odt : archive complète, mimetype en tête, formule et image déclarées',
     }
 });
 
-test('export sans gras (Imprimerie) : les titres perdent leur gras', () => {
+test('export sans gras (Composition) : les titres perdent leur gras', () => {
     assert.ok(Rendu.stylesOdt().includes('fo:font-weight="bold"'));
     assert.ok(!Rendu.stylesOdt(true).includes('fo:font-weight="bold"'));
 });

@@ -1,6 +1,6 @@
 /*
  * albert/sections.js
- * Document de l'Imprimerie découpé en sections, remplacées ou ajoutées une à une.
+ * Document de Composition découpé en sections, remplacées ou ajoutées une à une.
  *
  * Une section va d'un titre ## au titre # ou ## suivant. Albert n'en rend qu'une, la page
  * la remet à sa place : le reste du document ne change pas d'un caractère. Une réponse

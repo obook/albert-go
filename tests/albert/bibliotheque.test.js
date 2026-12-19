@@ -119,7 +119,7 @@ test('nomNote : "Note", puis le début de la question sur une ligne, coupé à 4
     assert.strictEqual(Albert.nomNote('Pourquoi\n  le ciel est bleu ?'), 'Note - Pourquoi le ciel est bleu ?.md');
     assert.strictEqual(Albert.nomNote('En une phrase, qu\'est-ce qu\'un volcan effusif ?'), 'Note - En une phrase, qu\'est-ce qu\'un volcan.md');
     assert.strictEqual(Albert.nomNote('a'.repeat(50)), 'Note - ' + 'a'.repeat(40) + '.md');
-    /* Imprimerie : pas de question affichée. */
+    /* Composition : pas de question affichée. */
     assert.strictEqual(Albert.nomNote(''), 'Note.md');
 });
 
@@ -130,7 +130,7 @@ test('demandeGuide : la source seule entre ses balises, après la consigne, rép
     assert.match(demande.messages[0].content, /JSON/);
 });
 
-test('sansGras : dans Imprimerie, un document ne garde aucun gras, sauf dans le code', () => {
+test('sansGras : dans Composition, un document ne garde aucun gras, sauf dans le code', () => {
     const document = [
         '**ÉVALUATION : Pythagore**',
         '### **Exercice 1 : calculs (6 points)**',

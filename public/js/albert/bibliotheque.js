@@ -197,7 +197,7 @@ Object.assign(Albert, {
     /**
      * Nom d'une réponse gardée dans la bibliothèque : "Note", puis le début de sa question.
      *
-     * @param {string} question - Question de la réponse, ou '' (Imprimerie n'en affiche pas).
+     * @param {string} question - Question de la réponse, ou '' (Composition n'en affiche pas).
      * @returns {string} Nom en .md, le format de la réponse.
      */
     nomNote(question) {
