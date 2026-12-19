@@ -631,6 +631,7 @@ I18n.TEXTES.fr = {
     'erreur.relais-coupure-imprimerie': 'Le relais a coupé la réponse : Albert réécrit tout le document à chaque demande, et celui-ci est devenu trop long pour la version en ligne. Choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.',
     'erreur.document-trop-long': 'Le document est devenu trop long pour être réécrit dans la version en ligne : la demande n\'a pas abouti, le document reste tel quel. Choisissez le modèle Large, plus rapide, ou continuez dans un nouveau document.',
     'erreur.document-trop-long-large': 'Le document est devenu trop long pour être réécrit dans la version en ligne : la demande n\'a pas abouti, le document reste tel quel. Continuez dans un nouveau document.',
+    'erreur.section-absente': 'Albert n\'a pas rendu la section demandée : le document reste tel quel. Reposez la demande.',
     'erreur.relais-coupure-imprimerie-large': 'Le relais a coupé la réponse : Albert réécrit tout le document à chaque demande, et celui-ci est devenu trop long pour la version en ligne. Continuez dans un nouveau document.',
     'erreur.hors-ligne': 'Vous êtes hors ligne. Vérifiez la connexion.',
     'erreur.timeout': 'Albert ne répond pas. Réessayez.',
@@ -661,6 +662,9 @@ I18n.TEXTES.fr = {
     'demande.citer': 'Les passages des sources sont numérotés, par exemple [P12]. Après chaque affirmation tirée d\'une source, indique le numéro du passage entre crochets. N\'invente aucun numéro.',
     'demande.mot-rare': 'Passages contenant "{mot}" : {passages}.',
     'demande.document-entier': 'Rends le document entier, mis à jour, sans rien écrire avant ni après. Ce que la demande ne touche pas reste tel quel.',
+    'demande.section': 'Rends seulement la section "{titre}"{partie}, de son titre à sa fin, sans rien écrire avant ni après. Garde son titre et ses points, sauf si la demande les change. Ne rends aucune autre section.',
+    'demande.section-partie': ' de la partie "{partie}"',
+    'demande.ajout': 'Rends seulement ce qui s\'ajoute à la fin du document, sans rien recopier du document et sans rien écrire avant ni après.',
     'demande.suite-document': 'Le document ci-dessus s\'arrête en cours de route. Écris seulement la suite, à partir de l\'endroit exact où il s\'arrête, sans rien répéter ni rien écrire avant. Ce que la demande ne touche pas reste tel quel. S\'il y a un barème, il reprend les points déjà écrits dans les exercices.',
     'demande.image': 'Transcris fidèlement tout le texte visible dans cette image, en Markdown. '
         + 'Écris les formules en LaTeX entre $. Un schéma, un arbre ou un organigramme se recopie '

@@ -631,6 +631,7 @@ I18n.TEXTES.es = {
     'erreur.relais-coupure-imprimerie': 'El relé cortó la respuesta: Albert reescribe todo el documento en cada petición, y este se ha vuelto demasiado largo para la versión en línea. Elija el modelo Large, más rápido, o continúe en un documento nuevo.',
     'erreur.document-trop-long': 'El documento se ha vuelto demasiado largo para reescribirse en la versión en línea: la petición no ha prosperado y el documento queda como estaba. Elija el modelo Large, más rápido, o continúe en un documento nuevo.',
     'erreur.document-trop-long-large': 'El documento se ha vuelto demasiado largo para reescribirse en la versión en línea: la petición no ha prosperado y el documento queda como estaba. Continúe en un documento nuevo.',
+    'erreur.section-absente': 'Albert no ha devuelto la sección pedida: el documento queda como estaba. Vuelva a enviar la petición.',
     'erreur.relais-coupure-imprimerie-large': 'El relé cortó la respuesta: Albert reescribe todo el documento en cada petición, y este se ha vuelto demasiado largo para la versión en línea. Continúe en un documento nuevo.',
     'erreur.hors-ligne': 'Está sin conexión. Compruebe la conexión.',
     'erreur.timeout': 'Albert no responde. Inténtelo de nuevo.',
@@ -661,6 +662,9 @@ I18n.TEXTES.es = {
     'demande.citer': 'Los pasajes de las fuentes están numerados, por ejemplo [P12]. Después de cada afirmación sacada de una fuente, indica el número del pasaje entre corchetes. No inventes ningún número.',
     'demande.mot-rare': 'Pasajes que contienen "{mot}": {passages}.',
     'demande.document-entier': 'Devuelve el documento entero, actualizado, sin escribir nada antes ni después. Lo que la petición no toca queda tal cual.',
+    'demande.section': 'Devuelve solo la sección "{titre}"{partie}, desde su título hasta su final, sin escribir nada antes ni después. Conserva su título y sus puntos, salvo si la petición los cambia. No devuelvas ninguna otra sección.',
+    'demande.section-partie': ' de la parte "{partie}"',
+    'demande.ajout': 'Devuelve solo lo que se añade al final del documento, sin copiar nada del documento y sin escribir nada antes ni después.',
     'demande.suite-document': 'El documento de arriba se detiene a medias. Escribe solo la continuación, desde el punto exacto donde se detiene, sin repetir nada ni escribir nada antes. Lo que la petición no toca queda tal cual. Si hay un baremo, retoma los puntos ya escritos en los ejercicios.',
     'demande.image': 'Transcribe fielmente todo el texto visible en esta imagen, en Markdown. '
         + 'Escribe las fórmulas en LaTeX entre $. Un esquema, un árbol o un organigrama se copia '

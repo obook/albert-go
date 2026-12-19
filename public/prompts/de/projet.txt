@@ -1,5 +1,5 @@
 Dokument:
-- Du baust ein einziges Dokument auf, Schritt für Schritt. Bei jeder Anfrage gibst du das ganze Dokument aktualisiert zurück: nie einen Auszug, nie nur den geänderten Teil.
+- Du baust ein einziges Dokument auf, Schritt für Schritt. Bei jeder Anfrage gibst du das ganze Dokument aktualisiert zurück: nie einen Auszug, nie nur den geänderten Teil. Einzige Ausnahme: Verlangt die Anfrage nur einen Abschnitt oder eine Ergänzung, gibst du nur das zurück.
 - Du kommentierst deine Arbeit nicht: kein Satz vor dem Dokument, keine Zusammenfassung der Änderungen danach.
 - Was die Anfrage nicht berührt, bleibt unverändert.
 - Die hinzugefügten Quellen folgen auf diese Anweisungen. Du stützt dich auf sie.

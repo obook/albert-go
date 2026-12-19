@@ -17,9 +17,11 @@
  */
 'use strict';
 
+const assert = require('node:assert');
 const fs = require('node:fs');
 const http = require('node:http');
 const path = require('node:path');
+const { webkit, devices } = require('playwright');
 
 const PUBLIC = path.join(__dirname, '..', '..', 'public');
 const TYPES = {
@@ -90,4 +92,75 @@ async function recharger(page) {
     await page.waitForFunction(() => 'pret' in document.documentElement.dataset);
 }
 
-module.exports = { SAFARI_ANCIEN, SANS_WEBCRYPTO, servir, ouvrir, recharger, refuser };
+/**
+ * Ouvre la page avec un Albert simulé qui rend, dans l'ordre, les réponses de la file.
+ * Chaque réponse : { contenu, fin } pour un 200, { statut, corps } pour une erreur, delai en ms.
+ *
+ * @param {Object} t - Contexte du test, pour fermer navigateur et serveur.
+ * @param {Object[]} file - Réponses d'Albert aux appels chat/completions, dans l'ordre.
+ * @returns {Promise<{page: Object, requetes: Object[]}>} Onglet ouvert et corps des requêtes reçues.
+ */
+async function lancer(t, file) {
+    const serveur = await servir();
+    const origine = 'http://127.0.0.1:' + serveur.address().port;
+    const navigateur = await webkit.launch();
+    t.after(async () => {
+        await navigateur.close();
+        serveur.close();
+    });
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
+    const requetes = [];
+    await contexte.route((url) => url.origin !== origine, async (route) => {
+        const url = route.request().url();
+        if (url.endsWith('/stats')) {
+            return route.fulfill({ json: { '2026-12-08': { appels: 1 } } });
+        }
+        if (!url.endsWith('/chat/completions')) {
+            return route.abort();
+        }
+        if (route.request().postDataJSON().response_format) {
+            return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ resume: 'R.', themes: [], questions: [] }) } }] } });
+        }
+        requetes.push(route.request().postDataJSON());
+        const reponse = file.shift();
+        if (reponse.delai) {
+            await new Promise((pret) => setTimeout(pret, reponse.delai));
+        }
+        try {
+            if (reponse.statut) {
+                return await route.fulfill({ status: reponse.statut, json: reponse.corps });
+            }
+            return await route.fulfill({ json: {
+                choices: [{ message: { role: 'assistant', content: reponse.contenu }, finish_reason: reponse.fin }],
+                usage: reponse.usage || { prompt_tokens: 10, completion_tokens: 5 }
+            } });
+        } catch {
+            /* Requête annulée par la page (Arrêter) pendant le délai. */
+        }
+    });
+    await contexte.addInitScript(SAFARI_ANCIEN);
+    await contexte.addInitScript(() => {
+        localStorage.setItem('albert-go.cle', 'sk-test');
+        sessionStorage.setItem('albert-go.cle', 'sk-test');
+    });
+    const page = await contexte.newPage();
+    const erreurs = [];
+    page.on('pageerror', (err) => erreurs.push(String(err)));
+    t.after(() => assert.deepStrictEqual(erreurs, []));
+    await ouvrir(page, origine + '/');
+    return { page, requetes };
+}
+
+/**
+ * Pose une question et attend la fin de la réponse (ou de l'échec).
+ *
+ * @param {Object} page - Onglet ouvert.
+ * @param {string} question - Texte à envoyer.
+ */
+async function demander(page, question) {
+    await page.fill('#saisie', question);
+    await page.press('#saisie', 'Enter');
+    await page.waitForFunction(() => !annulation);
+}
+
+module.exports = { SAFARI_ANCIEN, SANS_WEBCRYPTO, servir, ouvrir, recharger, refuser, lancer, demander };

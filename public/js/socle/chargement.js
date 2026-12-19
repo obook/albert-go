@@ -78,6 +78,7 @@ const SCRIPTS = [
     'js/kiosque/kiosque.js',
     'js/conversation/chronometre.js',
     'js/conversation/reponse.js',
+    'js/conversation/sections.js',
     'js/interface/reglages.js',
     'js/conversation/historique.js',
     'js/modules/modules.js',

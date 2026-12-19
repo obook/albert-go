@@ -199,5 +199,37 @@ Object.assign(Albert, {
             return demande.startsWith(nom) && /^ ?:/.test(demande.slice(nom.length));
         });
         return nommee ? nommee.rang : null;
+    },
+
+    /**
+     * Demande gardée avec la version, précédée du nom de sa section.
+     *
+     * @param {string} question - Demande de l'utilisateur.
+     * @param {Object} section - Section visée.
+     * @returns {string} "Exercice 2 : plus simple", sans répéter un nom déjà écrit.
+     */
+    demandeSection(question, section) {
+        if (this.sectionNommee(question, [section]) !== null) {
+            return question;
+        }
+        return (section.partie ? section.partie + ' - ' : '') + section.nom + ' : ' + question;
+    },
+
+    /**
+     * Rappel qui suit une demande : ce qu'Albert doit rendre.
+     *
+     * @param {string} texte - Document en cours.
+     * @param {?number|string} cible - Rang de la section visée, 'fin' pour un ajout, null pour tout le document.
+     * @returns {string} Phrase à mettre après la demande.
+     */
+    rappelCible(texte, cible) {
+        if (cible === null) {
+            return t('demande.document-entier');
+        }
+        if (cible === 'fin') {
+            return t('demande.ajout');
+        }
+        const { titre, partie } = this.sectionsDocument(texte)[cible];
+        return t('demande.section', { titre: titre, partie: partie && t('demande.section-partie', { partie: partie }) });
     }
 });

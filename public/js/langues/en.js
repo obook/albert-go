@@ -631,6 +631,7 @@ I18n.TEXTES.en = {
     'erreur.relais-coupure-imprimerie': 'The relay cut the answer off: Albert rewrites the whole document with each request, and this one has become too long for the online version. Choose the Large model, which is faster, or continue in a new document.',
     'erreur.document-trop-long': 'The document has become too long to be rewritten in the online version: the request did not go through and the document stays as it was. Choose the Large model, which is faster, or continue in a new document.',
     'erreur.document-trop-long-large': 'The document has become too long to be rewritten in the online version: the request did not go through and the document stays as it was. Continue in a new document.',
+    'erreur.section-absente': 'Albert did not return the requested section: the document stays as it was. Send the request again.',
     'erreur.relais-coupure-imprimerie-large': 'The relay cut the answer off: Albert rewrites the whole document with each request, and this one has become too long for the online version. Continue in a new document.',
     'erreur.hors-ligne': 'You are offline. Check your connection.',
     'erreur.timeout': 'Albert is not answering. Try again.',
@@ -661,6 +662,9 @@ I18n.TEXTES.en = {
     'demande.citer': 'The passages of the sources are numbered, for example [P12]. After each statement taken from a source, give the passage number in brackets. Never invent a number.',
     'demande.mot-rare': 'Passages containing "{mot}": {passages}.',
     'demande.document-entier': 'Return the whole document, updated, with nothing written before or after it. Whatever the request does not touch stays as it is.',
+    'demande.section': 'Return only the section "{titre}"{partie}, from its heading to its end, with nothing written before or after it. Keep its heading and its marks, unless the request changes them. Do not return any other section.',
+    'demande.section-partie': ' of the part "{partie}"',
+    'demande.ajout': 'Return only what is added at the end of the document, without copying anything from the document and with nothing written before or after it.',
     'demande.suite-document': 'The document above stops partway. Write only what comes next, from the exact point where it stops, without repeating anything or writing anything before it. Whatever the request does not touch stays as it is. If there is a marking scheme, it uses the marks already written in the exercises.',
     'demande.image': 'Transcribe faithfully all the text visible in this image, in Markdown. '
         + 'Write formulas in LaTeX between $. Copy a diagram, a tree or a chart into a '

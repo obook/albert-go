@@ -85,3 +85,10 @@ test('sectionNommee : le nom ouvre la demande, suivi de deux points', () => {
     assert.strictEqual(Albert.sectionNommee('Exercice 2 sur 5 points', sections), null);
     assert.strictEqual(Albert.sectionNommee('Exercice 12 : x', sections), null);
 });
+
+test('demandeSection : la demande gardée dit sa section, une seule fois', () => {
+    const [, deux, corrige] = Albert.sectionsDocument(DOC);
+    assert.strictEqual(Albert.demandeSection('plus simple', deux), 'Exercice 2 : plus simple');
+    assert.strictEqual(Albert.demandeSection('exercice 2 : plus simple', deux), 'exercice 2 : plus simple');
+    assert.strictEqual(Albert.demandeSection('plus court', corrige), 'Corrigé - Exercice 1 : plus court');
+});

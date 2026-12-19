@@ -631,6 +631,7 @@ I18n.TEXTES.de = {
     'erreur.relais-coupure-imprimerie': 'Das Relais hat die Antwort abgebrochen: Albert schreibt bei jeder Anfrage das ganze Dokument neu, und dieses ist für die Online-Version zu lang geworden. Wählen Sie das schnellere Modell Large oder fahren Sie in einem neuen Dokument fort.',
     'erreur.document-trop-long': 'Das Dokument ist zu lang geworden, um in der Online-Version neu geschrieben zu werden: Die Anfrage ist nicht durchgegangen, das Dokument bleibt unverändert. Wählen Sie das schnellere Modell Large oder fahren Sie in einem neuen Dokument fort.',
     'erreur.document-trop-long-large': 'Das Dokument ist zu lang geworden, um in der Online-Version neu geschrieben zu werden: Die Anfrage ist nicht durchgegangen, das Dokument bleibt unverändert. Fahren Sie in einem neuen Dokument fort.',
+    'erreur.section-absente': 'Albert hat den gewünschten Abschnitt nicht geliefert: Das Dokument bleibt unverändert. Senden Sie die Anfrage erneut.',
     'erreur.relais-coupure-imprimerie-large': 'Das Relais hat die Antwort abgebrochen: Albert schreibt bei jeder Anfrage das ganze Dokument neu, und dieses ist für die Online-Version zu lang geworden. Fahren Sie in einem neuen Dokument fort.',
     'erreur.hors-ligne': 'Sie sind offline. Prüfen Sie die Verbindung.',
     'erreur.timeout': 'Albert antwortet nicht. Versuchen Sie es erneut.',
@@ -661,6 +662,9 @@ I18n.TEXTES.de = {
     'demande.citer': 'Die Abschnitte der Quellen sind nummeriert, zum Beispiel [P12]. Gib nach jeder Aussage aus einer Quelle die Nummer des Abschnitts in eckigen Klammern an. Erfinde keine Nummer.',
     'demande.mot-rare': 'Abschnitte mit "{mot}": {passages}.',
     'demande.document-entier': 'Gib das ganze Dokument aktualisiert zurück, ohne etwas davor oder danach zu schreiben. Was die Anfrage nicht betrifft, bleibt unverändert.',
+    'demande.section': 'Gib nur den Abschnitt "{titre}"{partie} zurück, von seiner Überschrift bis zu seinem Ende, ohne etwas davor oder danach zu schreiben. Behalte seine Überschrift und seine Punkte bei, es sei denn, die Anfrage ändert sie. Gib keinen anderen Abschnitt zurück.',
+    'demande.section-partie': ' aus dem Teil "{partie}"',
+    'demande.ajout': 'Gib nur zurück, was am Ende des Dokuments hinzukommt, ohne etwas aus dem Dokument zu wiederholen und ohne etwas davor oder danach zu schreiben.',
     'demande.suite-document': 'Das Dokument oben bricht mittendrin ab. Schreibe nur die Fortsetzung, genau ab der Stelle, an der es aufhört, ohne etwas zu wiederholen oder davor zu schreiben. Was die Anfrage nicht betrifft, bleibt unverändert. Gibt es ein Bewertungsschema, übernimmt es die Punkte, die schon bei den Aufgaben stehen.',
     'demande.image': 'Übertrage getreu den gesamten sichtbaren Text dieses Bildes, in Markdown. '
         + 'Schreibe Formeln in LaTeX zwischen $. Ein Schema, einen Baum oder ein Organigramm '
