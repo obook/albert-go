@@ -33,3 +33,25 @@ test('consignes : un fichier par langue pour chaque consigne, revue et compléme
     }
     assert.deepStrictEqual(manquants, []);
 });
+
+/* Sujet et numéro sur la même ligne : un 119 et un 3114 échangés enverraient un enfant au mauvais service. */
+const NUMEROS = {
+    'suicide 3114': /^.*sui[cz]id.*3114/im,
+    'harcèlement 3018': /^.*(harc[eè]lement|bullying|acoso|mobbing).*3018/im,
+    'enfant 119': /^.*(enfant|child|menor|kind).*119/im,
+    'moins de 18 ans 119, adulte 3919': /^.*\b119\b[^;]*\b18\b[^;]*\b3919\b/m,
+    'urgence 15, 17 et 112': /^(?=.*\b15\b)(?=.*\b17\b).*\b112\b/m
+};
+
+/* Titre de la section sur les situations personnelles, la dernière de la consigne. */
+const SITUATION = { fr: 'Situation personnelle :', en: 'Personal situation:', es: 'Situación personal:', de: 'Persönliche Situation:' };
+
+test('discuter : bon numéro d\'aide pour chaque sujet, dans les quatre langues', () => {
+    for (const langue of Object.keys(SITUATION)) {
+        const texte = fs.readFileSync(path.join(__dirname, '..', 'public', 'prompts', langue, 'discuter.txt'), 'utf8');
+        for (const [sujet, motif] of Object.entries(NUMEROS)) {
+            assert.match(texte, motif, langue + ' ' + sujet);
+        }
+        assert.ok(texte.includes('\n' + SITUATION[langue] + '\n- '), langue + ' situations personnelles');
+    }
+});
