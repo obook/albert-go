@@ -37,8 +37,23 @@ const ERREURS_FORMULE = new Set([FORMULE_SANS_VALEUR, '#n/a', '#nv', '#n/d', '#d
     '#bezug!', '#name?', '#nom?', '#¿nombre?', '#num!', '#nombre!', '#¡num!', '#zahl!', '#null!', '#nul!', '#¡nulo!', '#spill!', '#propagation!', '#calc!'].map(x => x.toLowerCase()));
 const ERREUR_CALC = /^err:\d{3}$/;
 
-/** Ligne de total ou de moyenne, d'après sa première case ; "Moyenne section" est une classe. */
-const LIGNE_TOTAL = /^(sous|sub)[- ]?total|^total\b|^totaux\b|^moyennes?( generales?)?( (du|de la|des) .*)?( ?:)?$|^(grand total|moyenne classe|mediane|min|minimum|max|maximum|ecart[- ]type|somme|ensemble|average|mean|sum|promedio|media|suma|summe|gesamt|durchschnitt|mittelwert)( ?:)?$/;
+/**
+ * Ligne de total, de moyenne ou de réglage (coefficients, barème, pourcentages d'un export de notes),
+ * d'après sa première case ; "Moyenne section" est une classe.
+ */
+const LIGNE_TOTAL = new RegExp([
+    '^(sous|sub)[- ]?total', '^total\\b', '^totaux\\b', '^%', '^pourcentages?\\b',
+    '^moyennes?( generales?)?( (du|de la|des) .*)?( ?:)?$',
+    '^moyennes? (classe|groupe|mini|maxi|min|max|minimale|maximale|haute|basse|annuelle|ponderee)( ?:)?$',
+    '^(grand total|mediane|min|mini|minimum|max|maxi|maximum|ecart[- ]type|somme|ensemble|average|mean|sum|promedio|media|suma|summe|gesamt|durchschnitt|mittelwert)( ?:)?$',
+    '^(coefficients?|coeffs?\\.?|coefs?\\.?|notee? sur|bareme)( ?:)?$'
+].join('|'));
+
+/** Pied de page écrit dans une case : date d'édition ou source. */
+const PIED_DE_PAGE = /^(edite|imprime|genere|exporte) le \d|^(source|nb|n\.b\.) ?:/;
+
+/** Titre de plus de deux lignes au-dessus des noms : l'en-tête du document (professeur, groupe, période), pas celui de la colonne. */
+const LIGNES_TITRE_MAX = 2;
 
 /** Durée ou heure H:MM ; au-delà de 24 h, la colonne compte des heures. */
 const DUREE = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/;
@@ -314,9 +329,12 @@ const Tableur = {
         const derniere = lignes.at(-1);
         /* Dernière ligne sans nom, faite de nombres seulement, sous des lignes toutes nommées. */
         const anonyme = lignes.length > 2 && !derniere[0] && derniere.every(c => !c || this.chiffree(c)) && lignes.slice(0, -1).every(l => l[0]);
-        const total = l => (l === derniere && anonyme) || (LIGNE_TOTAL.test(simplifier(l.find(Boolean))) && l.some(c => c && this.chiffree(c)));
+        const total = (l) => {
+            const nom = simplifier(l.find(Boolean));
+            return (l === derniere && anonyme) || PIED_DE_PAGE.test(nom) || (LIGNE_TOTAL.test(nom) && l.some(c => c && this.chiffree(c)));
+        };
         const donnees = lignes.filter(l => !total(l));
-        return donnees.length ? { donnees, ecartees: [...new Set(lignes.filter(total).map(l => (l[0] || l.find(Boolean)).slice(0, 40)))].slice(0, 5) }
+        return donnees.length ? { donnees, ecartees: [...new Set(lignes.filter(total).map(l => (l[0] || l.find(Boolean)).slice(0, 40)))].slice(0, 10) }
             : { donnees: lignes, ecartees: [] };
     },
 
@@ -341,9 +359,13 @@ const Tableur = {
         const { donnees, ecartees } = brutesUtiles.length ? this.separerTotaux(brutesUtiles) : { donnees: [], ecartees: [] };
         const pris = new Set();
         const colonnes = titres.map((titre, i) => {
-            const libre = this.nomLibre(titre || 'colonne ' + (i + 1), pris);
+            const colonne = this.typerColonne(donnees.map(l => l[i] || ''));
+            const entete = colonne.type === 'texte' && titre.split('\n').length > LIGNES_TITRE_MAX;
+            /* Sur une seule ligne : le modèle doit pouvoir le recopier. */
+            const voulu = entete ? 'Nom' : titre.replace(/\s+/g, ' ');
+            const libre = this.nomLibre(voulu || 'colonne ' + (i + 1), pris);
             pris.add(simplifier(libre));
-            return { nom: libre, ...this.typerColonne(donnees.map(l => l[i] || '')) };
+            return { nom: libre, ...colonne };
         /* Colonne de mise en page, sans nom ni valeur. */
         }).filter((c, i) => titres[i] || c.valeurs.some(v => v !== null));
         return {
