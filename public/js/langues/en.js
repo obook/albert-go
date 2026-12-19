@@ -79,8 +79,8 @@ I18n.TEXTES.en = {
     'outil.rediger': 'Write',
     'module.rediger': 'Letter',
     'invite.rediger': 'Dear Mrs Smith... then your main ideas, one per line.',
-    'outil.projet': 'Print shop',
-    'module.projet': 'Print shop',
+    'outil.projet': 'Composition',
+    'module.projet': 'Composition',
     'invite.projet': 'Ask for a new document, or for a change',
     'invite.modifier': 'Ask for a change',
     'bibliotheque.titre': 'Library',
@@ -101,7 +101,7 @@ I18n.TEXTES.en = {
     'aide.versions-bouton': 'Help with versions',
     /* Retiré le 21/11/2026 : 'aide.bibliotheque': 'The library keeps the text of the files you add, in this browser. It is shared by Chat and Print shop: tick the sources the displayed conversation or document should use. Ticked sources are sent with every request. Click a source name to read its reading notes, written by Albert when you add it. Paste text turns a text into a source too. Under an answer, the Add to the library button keeps it as a note.', */
     /* Retiré le 24/11/2026 : 'aide.bibliotheque': 'Add your documents under Add: Files or Pasted text. While the file is read, then while Albert writes its reading notes, a ring spins in place of the checkbox.\n\nTick the sources Albert should use to answer: the ticks apply to the displayed conversation or document, in Chat and in Print shop. A source name opens its reading notes (a summary, its themes and questions to ask it), and the cross removes it from the library. The gauge under the list shows the space the ticked sources take up. In Chat, when the ticked sources no longer fit, Albert only receives the passages closest to the question; in Print shop, a source that no longer fits stays unticked.\n\nThe library button, next to the globe under the input box, turns the library off: the boxes stay ticked, but no source is sent with your questions. You can still tick and untick sources meanwhile: press the button again to turn the library back on.\n\nShow cited pages adds to Chat answers the page each piece of information comes from, for example (p. 8). Click the page to open the passage under the answer. With several sources ticked, the document name comes before the page.\n\nUnder an answer, the Add to the library button keeps it as a source.\n\nFiles stay stored in this browser, but their text is sent to Albert: when you add them, for the reading notes, then with every question while the source is ticked. Do not add personal data.', */
-    'aide.bibliotheque': 'Add your documents or skills, then tick the ones the AI should use to answer.\n\nClick a source name to open its reading notes: a summary, its themes and questions to ask it. The cross deletes the source.\n\nThe gauge shows the space left in what the AI can read at once. In Chat, if the ticked sources no longer fit, the AI only receives the passages closest to the question (RAG). In Print shop, sources are sent whole: a source that no longer fits cannot be ticked. To use large sources in Print shop, first ask for what you need in Chat, then keep the answer with Add to the library: it becomes a source you can tick.\n\nThe Show cited pages option adds to Chat answers the page of each piece of information. Click the page to read the passage.\n\nThe library button, under the input box, turns the library on or off.\n\nFiles stay in this browser, but their text goes to Albert API.\nDo not add personal data.',
+    'aide.bibliotheque': 'Add your documents or skills, then tick the ones the AI should use to answer.\n\nClick a source name to open its reading notes: a summary, its themes and questions to ask it. The cross deletes the source.\n\nThe gauge shows the space left in what the AI can read at once. In Chat, if the ticked sources no longer fit, the AI only receives the passages closest to the question (RAG). In Composition, sources are sent whole: a source that no longer fits cannot be ticked. To use large sources in Composition, first ask for what you need in Chat, then keep the answer with Add to the library: it becomes a source you can tick.\n\nThe Show cited pages option adds to Chat answers the page of each piece of information. Click the page to read the passage.\n\nThe library button, under the input box, turns the library on or off.\n\nFiles stay in this browser, but their text goes to Albert API.\nDo not add personal data.',
     'aide.versions': 'Each request produces a new version of the document. The last {nombre} are kept: click a version to go back to it. It becomes the displayed document again and the basis for the next request.',
     'confirmer-suppression.bibliotheque': 'Empty the library?',
     'confirmer-suppression.bibliotheque-texte': 'Every file will be deleted and will leave every document.',
@@ -117,7 +117,7 @@ I18n.TEXTES.en = {
     */
     'documents.place-libre': 'Free',
     'documents.place': '{libre}%',
-    'menu.projets': 'Print shop',
+    'menu.projets': 'Composition',
     'projets.nouveau': 'New document',
     'projets.supprimer-aria': 'Delete the document: {titre}',
     'confirmer-suppression.projet': 'Delete this document? Its sources stay in the library.',
@@ -284,7 +284,7 @@ I18n.TEXTES.en = {
     'reglages.style-direct': 'Plain style',
     'reglages.aide-style-direct': 'Clear sentences, no stock phrases or jargon.',
     'reglages.sans-redite': 'No repetition',
-    'reglages.aide-sans-redite': 'Print shop: a fact is established only once in the document.',
+    'reglages.aide-sans-redite': 'Composition: a fact is established only once in the document.',
     'reglages.modele': 'Model',
     'reglages.alias': 'Alias: {id}',
     'reglages.modele-reel': 'Model: {reel}',

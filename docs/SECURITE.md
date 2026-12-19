@@ -66,7 +66,7 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
   lisible dans la console et dans les requêtes de la page. Un script lancé dans la page
   ou une copie complète du profil la retrouve. Si le navigateur ne peut pas chiffrer,
   la clé n'est pas gardée.
-  Les sources déposées dans Discussion ou Imprimerie vont dans une bibliothèque commune
+  Les sources déposées dans Discussion ou Composition vont dans une bibliothèque commune
   à toutes les conversations et à tous les documents (clé `bibliotheque`, dans `SENSIBLES`), gardée selon la même
   règle. Seul le texte lu est gardé, pas le fichier d'origine. Les sources cochées
   pour une conversation ou un document partent à la suite de la consigne système,
@@ -126,7 +126,7 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
 | Clé ou questions lues sur un poste partagé | Mode partagé, à cocher à la connexion (imposé en kiosque) : tout le sensible en `sessionStorage`, effacé à la fermeture. Non coché par défaut depuis le 2026-11-15. |
 | Page intégrée dans le cadre d'un autre site | La page détecte le cadre et n'affiche qu'un lien vers elle-même. |
 | Texte envoyé à une synthèse vocale en ligne | Voix de l'appareil en priorité. Voix en ligne seulement si l'utilisateur les autorise (désactivé par défaut) et faute de voix locale. Dans Firefox, qui n'a pas de voix en ligne à lui, toutes les voix sont acceptées : sous Linux, il déclare en ligne celles de speech-dispatcher. Limite : un moteur distant branché sur speech-dispatcher passerait. |
-| Fichier joint piégé | Texte lu comme du texte (200 Ko au plus, 1 million de caractères pour un tableur, dont les noms de colonnes partent entre guillemets), envoyé entre deux balises au nom tiré au hasard à chaque envoi (`Albert.blocFichier`, idée reprise de `prompt_boundary` dans Conversations de la DINUM), images redessinées dans un canevas puis converties en JPEG, audio décodé par le navigateur puis réécrit en WAV (le MP3 part tel quel, vers Albert seulement). Le résultat n'apparaît qu'à travers la réponse, donc assaini. Dans Imprimerie, le texte gardé se télécharge aussi, toujours comme fichier texte (`Albert.nomTexte`) : une page ou un script déposé revient en `.txt`. |
+| Fichier joint piégé | Texte lu comme du texte (200 Ko au plus, 1 million de caractères pour un tableur, dont les noms de colonnes partent entre guillemets), envoyé entre deux balises au nom tiré au hasard à chaque envoi (`Albert.blocFichier`, idée reprise de `prompt_boundary` dans Conversations de la DINUM), images redessinées dans un canevas puis converties en JPEG, audio décodé par le navigateur puis réécrit en WAV (le MP3 part tel quel, vers Albert seulement). Le résultat n'apparaît qu'à travers la réponse, donc assaini. Dans Composition, le texte gardé se télécharge aussi, toujours comme fichier texte (`Albert.nomTexte`) : une page ou un script déposé revient en `.txt`. |
 
 ## Audit interne
 
@@ -216,7 +216,7 @@ Boîte noire depuis un poste extérieur, le 2026-09-21, avec `curl` et `openssl`
 - Aucun compte, aucun cookie, aucune collecte par Albert Go.
 - **Vers Albert (DINUM) :** questions, fichiers joints et clé, par le relais.
   D'un tableur, seulement ses colonnes et le résultat des requêtes.
-  Dans Imprimerie, les sources cochées repartent avec chaque demande ; une image
+  Dans Composition, les sources cochées repartent avec chaque demande ; une image
   ou un enregistrement part dès le dépôt, pour être lu.
   Albert voit l'adresse IP de n8n, pas celle de l'utilisateur.
 - **Vers un moteur, seulement si l'utilisateur en coche un et active le globe :**
