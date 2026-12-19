@@ -501,7 +501,7 @@ async function envoyer() {
     }
 
     /* Section visée : lue une seule fois, la liste peut changer pendant l'attente. */
-    const visee = Albert.OUTILS[outil].documents && conversation.length ? cible : null;
+    const visee = Albert.OUTILS[outil].documents && conversation.length ? cibleActuelle : null;
     let affiche = Albert.texteAffiche(question, piece);
     if (typeof visee === 'number') {
         affiche = Albert.demandeSection(affiche, Albert.sectionsDocument(conversation.at(-1).content)[visee]);

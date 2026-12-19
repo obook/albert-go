@@ -150,6 +150,9 @@ test('messagesProjet : une section visée, ou un ajout, à la place du document 
     assert.match(derniere(1), /"Exercice 2 \(4 points\)"/);
     /* Deux "Exercice 1" : celui du corrigé est dit, sinon Albert rend celui du sujet. */
     assert.match(derniere(2), /"Exercice 1" .*"Corrigé"/);
+    /* Section vide : une demande qui ne change que son titre ne doit pas la faire inventer. */
+    const vide = [conv[0], { role: 'assistant', content: DOC.replace('deux', 'À remplir : x') }, conv[2]];
+    assert.strictEqual(Albert.messagesProjet(vide, 1).at(-1).content, 'plus simple\n\n' + I18n.t('demande.section-vide', { titre: 'Exercice 2 (4 points)', partie: '' }));
     assert.strictEqual(derniere('fin'), 'plus simple\n\n' + I18n.t('demande.ajout'));
     assert.strictEqual(derniere(null), 'plus simple\n\n' + I18n.t('demande.document-entier'));
     /* Le document part entier, quelle que soit la cible. */

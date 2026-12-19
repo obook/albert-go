@@ -74,10 +74,10 @@ test('en ligne, une section coupée par son plafond est recollée puis remise à
 
 test('un nouveau document et la Discussion ignorent la cible', async (t) => {
     const { page } = await lancer(t, [{ contenu: DOC, fin: 'stop' }, { contenu: 'Bonjour.', fin: 'stop' }]);
-    await page.evaluate(() => { choisirOutil('projet'); cible = 1; });
+    await page.evaluate(() => { choisirOutil('projet'); cibleActuelle = 1; });
     await demander(page, 'Un devoir.');
     assert.deepStrictEqual(await reponses(page), [DOC]);
-    await page.evaluate(() => { choisirOutil('discuter'); cible = 1; });
+    await page.evaluate(() => { choisirOutil('discuter'); cibleActuelle = 1; });
     await demander(page, 'Bonjour');
     assert.deepStrictEqual(await reponses(page), ['Bonjour.']);
 });
@@ -103,7 +103,7 @@ const liste = (page) => page.evaluate(() => ({
     visible: !$('choix-section').hidden,
     textes: [...$('cible').options].map(o => o.textContent),
     choisie: $('cible').value,
-    cible: cible
+    cible: cibleActuelle
 }));
 
 test('la liste nomme les sections du document', async (t) => {

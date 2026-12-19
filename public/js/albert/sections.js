@@ -16,13 +16,13 @@
 
 Object.assign(Albert, {
     /** Points entre parenthèses dans un titre : "(4 points)", "(4,5 pts)", "(3 marks)". */
-    POINTS_TITRE: /\s*\([^()]*\d[^()]*\b(?:points?|pts?|marks?|puntos?|punkte?)\b[^()]*\)/i,
+    POINTS_TITRE: /\s*\([^()]*\d[^()]*\b(?:points?|pts?|marks?|puntos?|punkten?|punkt)\b[^()]*\)/i,
 
     /** Nombre de points écrit dans un titre ou en tête du document. */
     NOMBRE_POINTS: /(\d+(?:[.,]\d+)?)\s*(?:points?|pts?|marks?|puntos?|punkten?|punkt)\b/i,
 
     /** Début de la ligne d'une section vide (prompts/<langue>/projet.txt), écrit comme le rend texteSimple. */
-    A_REMPLIR: /^(?:a remplir|to fill in|por completar|auszufullen)/,
+    A_REMPLIR: /^(?:a remplir|to fill in|por completar|auszufullen) ?:/,
 
     /** Corrigé, dans les quatre langues. L'accent compte : "corrige les fautes" n'en demande pas un. */
     MOT_CORRIGE: /(?:^|[^\p{L}])(?:corrigés?|answer key|correcci(?:ó|o)n|soluci(?:ó|o)n(?:es)?|solucionario|(?:muster)?lösung(?:en)?)(?!\p{L})/iu,
@@ -58,7 +58,7 @@ Object.assign(Albert, {
         let bloc = false;
         let debut = 0;
         for (const ligne of texte.split('\n')) {
-            const titre = /^ {0,3}(##?)\s+(.*\S)/.exec(ligne);
+            const titre = /^ {0,3}(##?)\s+(.*?\S)(?:\s+#+)?\s*$/.exec(ligne);
             if (/^\s*(```|~~~)/.test(ligne)) {
                 bloc = !bloc;
             } else if (titre && !bloc) {
@@ -82,7 +82,7 @@ Object.assign(Albert, {
         let partie = '';
         this.titresDocument(texte).forEach((titre, i, titres) => {
             if (titre.niveau === 1) {
-                /* Le premier titre est celui du document, sauf s'il vient après une section. */
+                /* Seul un # placé avant tout autre titre est le titre du document. */
                 partie = i ? titre.titre : '';
                 return;
             }
@@ -92,7 +92,7 @@ Object.assign(Albert, {
                 titre: titre.titre,
                 nom: this.nomSection(titre.titre),
                 partie: partie,
-                vide: this.A_REMPLIR.test(this.texteSimple(this.corpsSection(texte.slice(titre.debut, fin)))),
+                vide: this.A_REMPLIR.test(this.texteSimple(this.corpsSection(texte.slice(titre.debut, fin)).split('\n')[0])),
                 debut: titre.debut,
                 fin: fin
             });
@@ -108,6 +108,19 @@ Object.assign(Albert, {
      */
     corpsSection(section) {
         return section.trim().split('\n').slice(1).join('\n').trim();
+    },
+
+    /**
+     * Réponse d'Albert sans le bloc de code où il met parfois tout son texte.
+     *
+     * @param {string} reponse - Réponse d'Albert.
+     * @returns {string} Markdown à placer dans le document ; '' si un bloc de code reste ouvert, il avalerait la suite.
+     */
+    reponseNue(reponse) {
+        const texte = reponse.trim();
+        const enveloppe = /^(?:```|~~~)(?:markdown|md)?\s*\n(#{1,3} [\s\S]*)\n(?:```|~~~)$/.exec(texte);
+        const nue = enveloppe ? enveloppe[1].trim() : texte;
+        return (nue.match(/^\s*(?:```|~~~)/gm) || []).length % 2 ? '' : nue;
     },
 
     /**
@@ -148,7 +161,8 @@ Object.assign(Albert, {
     remplacerSection(texte, rang, reponse) {
         const sections = this.sectionsDocument(texte);
         const visee = sections[rang];
-        const rendues = this.sectionsDocument(reponse);
+        const recue = this.reponseNue(reponse);
+        const rendues = this.sectionsDocument(recue);
         if (!visee) {
             return null;
         }
@@ -156,12 +170,14 @@ Object.assign(Albert, {
         let nouvelle;
         if (rendues.length) {
             const rendue = this.sectionRendue(sections, rang, rendues);
-            nouvelle = rendue ? reponse.slice(rendue.debut, rendue.fin).trim() : '';
+            nouvelle = rendue ? recue.slice(rendue.debut, rendue.fin).trim() : '';
         } else {
             /* Réponse sans titre ## : celui d'origine, à la place d'un éventuel # ou ### du même nom. */
-            const titre = /^#{1,6}\s+(.*)/.exec(reponse.trim());
+            const titre = /^#{1,6}\s+(.*)/.exec(recue);
             const repete = titre && this.texteSimple(this.nomSection(titre[1])) === this.texteSimple(visee.nom);
-            nouvelle = ancienne.split('\n')[0] + '\n\n' + (repete ? this.corpsSection(reponse) : reponse.trim());
+            const corps = repete ? this.corpsSection(recue) : recue;
+            /* Un # restant ouvrirait une nouvelle partie au milieu du document. */
+            nouvelle = this.titresDocument(corps).length ? '' : ancienne.split('\n')[0] + '\n\n' + corps;
         }
         if (!this.corpsSection(nouvelle)) {
             return null;
@@ -178,7 +194,7 @@ Object.assign(Albert, {
      * @returns {?string} Document complété ; null si la réponse est vide ou recopie le document.
      */
     ajouterSection(texte, reponse) {
-        let ajout = reponse.trim();
+        let ajout = this.reponseNue(reponse);
         const premiereLigne = ajout.split('\n')[0].trim();
         if (premiereLigne === texte.trim().split('\n')[0].trim()) {
             return null;
@@ -230,7 +246,8 @@ Object.assign(Albert, {
             return trouve ? Number(trouve[1].replace(',', '.')) : null;
         };
         const sections = this.sectionsDocument(texte);
-        const points = sections.filter(s => !this.MOT_CORRIGE.test(s.partie)).map(s => lire(s.titre)).filter(n => n !== null);
+        /* Le corrigé reprend les points du sujet : sous un titre # Corrigé, ou dans un titre ## qui commence par ce mot. */
+        const points = sections.filter(s => !this.MOT_CORRIGE.test(s.partie) && !/^(?:corrigé|answer key|lösung|musterlösung|corrección)/i.test(s.titre)).map(s => lire(s.titre)).filter(n => n !== null);
         if (!points.length) {
             return null;
         }
@@ -277,7 +294,8 @@ Object.assign(Albert, {
         if (cible === 'fin') {
             return t('demande.ajout');
         }
-        const { titre, partie } = this.sectionsDocument(texte)[cible];
-        return t('demande.section', { titre: titre, partie: partie && t('demande.section-partie', { partie: partie }) });
+        const { titre, partie, vide } = this.sectionsDocument(texte)[cible];
+        /* Rédigée, elle le reste ; vide, elle ne se remplit que si la demande donne de quoi l'écrire. */
+        return t(vide ? 'demande.section-vide' : 'demande.section', { titre: titre, partie: partie && t('demande.section-partie', { partie: partie }) });
     }
 });

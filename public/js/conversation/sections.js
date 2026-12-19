@@ -14,7 +14,7 @@
 'use strict';
 
 /* Rang de la section visée, 'fin' pour un ajout en fin de document, null pour tout le document. */
-let cible = null;
+let cibleActuelle = null;
 
 /* Cible choisie dans la liste ou dans le document : la saisie ne la change plus. */
 let cibleChoisie = false;
@@ -28,7 +28,7 @@ let documentVise = null;
  * @param {?number|string} valeur - Rang de la section, 'fin', ou null pour tout le document.
  */
 function choisirCible(valeur) {
-    cible = valeur;
+    cibleActuelle = valeur;
     $('cible').value = valeur === null ? '' : String(valeur);
 }
 
@@ -41,7 +41,7 @@ function afficherSections() {
     /* Même document (envoi, échec, réglage changé) : la cible reste. */
     if (enCours !== documentVise) {
         documentVise = enCours;
-        cible = null;
+        cibleActuelle = null;
         cibleChoisie = false;
     }
     const noms = sections.map((section) => {
@@ -50,7 +50,7 @@ function afficherSections() {
     });
     $('cible').replaceChildren(new Option(t('sections.tout'), ''), ...noms, new Option(t('sections.fin'), 'fin'));
     $('choix-section').hidden = !sections.length;
-    choisirCible(cible);
+    choisirCible(cibleActuelle);
     afficherEtatSections(sections);
 }
 

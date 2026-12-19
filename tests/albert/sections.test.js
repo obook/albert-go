@@ -123,3 +123,27 @@ test('corrigé : le titre que chaque consigne donne au corrigé est reconnu', ()
         assert.ok(Albert.MOT_CORRIGE.test(titre), langue + ' ' + titre);
     }
 });
+
+test('réponse enveloppée dans un bloc markdown : seul son contenu compte', () => {
+    const clos = (texte) => '```markdown\n' + texte + '\n```';
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, clos('## Exercice 1 (3 points)\n\nNeuf')), DOC.replace('À remplir : dilution', 'Neuf'));
+    assert.strictEqual(Albert.ajouterSection('# T\n\nx', clos('# Corrigé\n\ny')), '# T\n\nx\n\n# Corrigé\n\ny');
+    /* Un vrai bloc de code reste le contenu de la section. */
+    const code = '```python\n# calcul\nprint(1)\n```';
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, code), DOC.replace('À remplir : dilution', code));
+});
+
+test('remplacerSection : une réponse qui casserait la suite du document est refusée', () => {
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, '# Évaluation\n\ntexte'), null);
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, '## Exercice 1 (3 points)\n\n```python\nprint(1)'), null);
+});
+
+test('sectionsDocument : ligne à remplir, points et titres écrits autrement', () => {
+    const premiere = (texte) => Albert.sectionsDocument(texte)[0];
+    assert.strictEqual(premiere('## A\n\nÀ remplir le tableau suivant : x').vide, false);
+    assert.strictEqual(premiere('## Aufgabe 1 (4 Punkten)').nom, 'Aufgabe 1');
+    assert.strictEqual(premiere('## Exercice 2 (4 points) ##\n\nx').nom, 'Exercice 2');
+    /* Corrigé en ## : ses points sont ceux du sujet, pas des points de plus. */
+    assert.deepStrictEqual(Albert.pointsDocument('# T\n\n4 points\n\n## A (4 points)\n\n## Corrigé de A (4 points)'), { somme: 4, annonce: 4 });
+    assert.deepStrictEqual(Albert.pointsDocument('# T\n\n## Solución salina (4 puntos)'), { somme: 4, annonce: null });
+});

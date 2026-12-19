@@ -205,6 +205,8 @@
 /* Écran tactile : boutons à la place des flèches du clavier. */
 @media (pointer: coarse) {
     .saisie .fleche { display: grid; }
+    /* Sous 1rem, Safari agrandit la page quand on touche la liste. */
+    .choix-section select { font-size: 1rem; }
 }
 
 /* Vide, la ligne d'état ne prend pas de place mais reste lue par les lecteurs d'écran. */
