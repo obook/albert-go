@@ -640,25 +640,25 @@ async function joindreFichier(fichier, versBibliotheque) {
  *
  * @param {File[]} fichiers - Fichiers choisis ou déposés.
  * @param {boolean} [versBibliotheque] - true : ils rejoignent la bibliothèque. Par défaut, dans Projet seulement.
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>} true si tous les fichiers ont été lus.
  */
 async function joindreFichiers(fichiers, versBibliotheque = !!Albert.OUTILS[outilActuel].documents) {
     /* Tableur joint à la question : il rejoint la bibliothèque, où l'outil l'interroge. Dans la conversation,
        ses lignes partiraient en texte et le modèle compterait de tête. */
     if (!versBibliotheque && fichiers.length && Tableur.estTableur(fichiers[0].name) && Albert.OUTILS[outilActuel].sources && reglages.tableur) {
         const { name } = fichiers[0];
-        await joindreFichiers(fichiers.slice(0, 1), true);
-        if (documentsProjet.some(d => d.nom === name)) {
+        const joint = await joindreFichiers(fichiers.slice(0, 1), true);
+        if (joint) {
             /* En pause, la question partirait sans le fichier qu'on vient d'y joindre. */
             mettreEnPause(false);
             toast(t('toast.tableur-bibliotheque', { nom: name }));
         }
-        return;
+        return joint;
     }
     /* Bibliothèque : un dépôt pendant un autre abandonnerait la lecture en cours et le reste du lot. */
     if (versBibliotheque && depotEnCours) {
         etat(t('etat.attendre-lecture'));
-        return;
+        return false;
     }
     depotEnCours = versBibliotheque;
     let lecture = null;
@@ -670,9 +670,10 @@ async function joindreFichiers(fichiers, versBibliotheque = !!Albert.OUTILS[outi
                 lecture = ligneEnLecture(fichier.name);
             }
             if (!await joindreFichier(fichier, versBibliotheque)) {
-                return;
+                return false;
             }
         }
+        return true;
     } finally {
         depotEnCours = false;
         /* Retiré le 21/11/2026 : $('deposer-documents').textContent = t('documents.deposer'); */

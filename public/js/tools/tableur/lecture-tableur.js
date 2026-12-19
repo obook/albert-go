@@ -16,8 +16,8 @@
  */
 'use strict';
 
-/** Nombre français ou anglais : milliers séparés par une espace, virgule ou point décimal. */
-const NOMBRES = [',', '.'].map(d => new RegExp('^([+-]?)(\\d{1,3}(?: \\d{3})+|\\d+)(?:\\' + d + '(\\d+))?(?: ?[€%])?$'));
+/** Nombre français ou anglais : milliers séparés par une espace, virgule ou point décimal, unité facultative. */
+const NOMBRES = [',', '.'].map(d => new RegExp('^([+-]?)(\\d{1,3}(?: \\d{3})+|\\d+)(?:\\' + d + '(\\d+))?(?: ?([€%h]))?$'));
 
 /** Date jj/mm/aaaa, jj/mm/aa ou ISO, avec une heure facultative. */
 const DATE_FR = /^(\d{1,2})\/(\d{1,2})\/(\d{4}|\d{2})(?:[ T](\d{1,2}):(\d{2})(?::\d{2})?)?$/;
@@ -26,8 +26,25 @@ const DATE_ISO = /^(\d{4})-(\d{2})-(\d{2})(?:[ T](\d{2}):(\d{2})(?::\d{2}(?:\.\d
 /** Cases sans note dans une colonne de nombres, sans casse, ni accents, ni point final. */
 const SANS_VALEUR = new Set(['abs', 'absent', 'absente', 'disp', 'dispense', 'dispensee', 'nn', 'n.n', 'n/a', '-']);
 
-/** Erreur de formule laissée dans une case : #DIV/0!, #N/A, #VALEUR!... */
-const ERREUR_FORMULE = /^#[A-ZÀ-Ý0-9\/ ]+[!?]?$/;
+/** Formule enregistrée sans son résultat : la case n'est pas vide, elle est inconnue. */
+const FORMULE_SANS_VALEUR = '#SANS-VALEUR!';
+
+/**
+ * Erreurs d'Excel et de LibreOffice, dans les quatre langues. Liste fermée : la description les cite,
+ * une consigne écrite comme une erreur (#IGNORE LES RÈGLES!) ne doit pas y entrer.
+ */
+const ERREURS_FORMULE = new Set([FORMULE_SANS_VALEUR, '#n/a', '#nv', '#n/d', '#div/0!', '#¡div/0!', '#value!', '#valeur!', '#¡valor!', '#wert!', '#ref!', '#¡ref!',
+    '#bezug!', '#name?', '#nom?', '#¿nombre?', '#num!', '#nombre!', '#¡num!', '#zahl!', '#null!', '#nul!', '#¡nulo!', '#spill!', '#propagation!', '#calc!'].map(x => x.toLowerCase()));
+const ERREUR_CALC = /^err:\d{3}$/;
+
+/** Ligne de total ou de moyenne, d'après sa première case ; "Moyenne section" est une classe. */
+const LIGNE_TOTAL = /^(sous|sub)[- ]?total|^total\b|^totaux\b|^moyennes?( generales?)?( (du|de la|des) .*)?( ?:)?$|^(grand total|moyenne classe|mediane|min|minimum|max|maximum|ecart[- ]type|somme|ensemble|average|mean|sum|promedio|media|suma|summe|gesamt|durchschnitt|mittelwert)( ?:)?$/;
+
+/** Durée ou heure H:MM ; au-delà de 24 h, la colonne compte des heures. */
+const DUREE = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/;
+
+/** Années courtes : jusqu'à 29, les années 2000 ; ensuite 1900, comme Excel. */
+const PIVOT_ANNEE = 30;
 
 /** Notation scientifique, exposant signé : "3E1" et "5E2" sont des classes, pas des nombres. */
 const SCIENTIFIQUE = /^[+-]?\d+(?:[.,]\d+)?E[+-]\d+$/i;
@@ -35,6 +52,7 @@ const SCIENTIFIQUE = /^[+-]?\d+(?:[.,]\d+)?E[+-]\d+$/i;
 /** Espaces de noms d'un .ods et des liens d'un .xlsx. */
 const XML_TABLE = 'urn:oasis:names:tc:opendocument:xmlns:table:1.0';
 const XML_BUREAU = 'urn:oasis:names:tc:opendocument:xmlns:office:1.0';
+const XML_STYLE = 'urn:oasis:names:tc:opendocument:xmlns:style:1.0';
 const XML_RELATION = 'http://schemas.openxmlformats.org/officeDocument/2006/relationships';
 
 /** Jours entre l'origine des dates d'Excel (30/12/1899) ou du calendrier 1904 et 1970. */
@@ -49,11 +67,17 @@ const CHIFFRES_MAX = 15;
 const simplifier = (texte) => String(texte).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
 /** Case qui remplace une note (Abs, Disp, -) ou erreur de formule. */
-const sansValeur = c => SANS_VALEUR.has(simplifier(c).replace(/\.$/, '')) || ERREUR_FORMULE.test(c);
+const sansValeur = (c) => {
+    const net = simplifier(c);
+    return SANS_VALEUR.has(net.replace(/\.$/, '')) || ERREURS_FORMULE.has(net) || ERREUR_CALC.test(net);
+};
 
 const Tableur = {
     /** Taille maximale du texte d'un tableur, en caractères : rien ne part au modèle, seul le stockage compte. */
     TEXTE_MAX: 1000000,
+
+    /** Colonnes lues au plus : au-delà, la description remplirait le contexte. */
+    COLONNES_MAX: 500,
 
     /** Séparateurs reconnus ; à égalité, le premier l'emporte. */
     SEPARATEURS: [';', '\t', '|', ','],
@@ -162,7 +186,7 @@ const Tableur = {
             return null;
         }
         const [, a, b, c, heure, minute] = fr || iso;
-        const [annee, mois, jour] = fr ? [c.length === 2 ? '20' + c : c, b.padStart(2, '0'), a.padStart(2, '0')] : [a, b, c];
+        const [annee, mois, jour] = fr ? [c.length === 2 ? (Number(c) < PIVOT_ANNEE ? '20' : '19') + c : c, b.padStart(2, '0'), a.padStart(2, '0')] : [a, b, c];
         const date = annee + '-' + mois + '-' + jour;
         const valide = new Date(date + 'T00:00:00Z');
         /* Le 31/02 passe à mars : la date relue n'est plus la même. */
@@ -176,52 +200,159 @@ const Tableur = {
      * Type d'une colonne et valeurs converties.
      *
      * @param {string[]} cases - Cases de la colonne, '' pour une case vide.
-     * @returns {{type: string, ignorees: string[], valeurs: Array<number|string|null>}}
+     * @returns {{type: string, ignorees: string[], unite?: string, ambigue?: boolean, valeurs: Array<number|string|null>}}
+     *     unite : "%", "€" ou "h". ambigue : "1,250" partout, peut-être des milliers.
      */
     typerColonne(cases) {
         const notes = cases.filter(c => c && !sansValeur(c));
+        const nombres = (lire, plus) => ({
+            type: 'nombre',
+            ignorees: [...new Set(cases.filter(c => c && sansValeur(c)))],
+            ...plus,
+            valeurs: cases.map(c => (c && !sansValeur(c) ? lire(c) : null))
+        });
+        if (notes.length && notes.every(c => DUREE.test(c)) && notes.some(c => Number(DUREE.exec(c)[1]) >= 24)) {
+            return nombres((c) => {
+                const [, h, m, s] = DUREE.exec(c);
+                return Number(h) + Number(m) / 60 + Number(s || 0) / 3600;
+            }, { unite: 'h' });
+        }
         for (const motif of notes.length ? NOMBRES : []) {
-            if (notes.every(c => this.lireNombre(c, motif) !== null)) {
-                return {
-                    type: 'nombre',
-                    ignorees: [...new Set(cases.filter(c => c && sansValeur(c)))],
-                    valeurs: cases.map(c => (c && !sansValeur(c) ? this.lireNombre(c, motif) : null))
-                };
+            if (!notes.every(c => this.lireNombre(c, motif) !== null)) {
+                continue;
             }
+            const parties = notes.map(c => motif.exec(c.replace(/[\u00a0\u202f]/g, ' ')) || []);
+            const unites = new Set(parties.map(p => p[4] || ''));
+            /* "20%" et "0,3" dans la même colonne : deux échelles, l'addition serait fausse. */
+            if (unites.size > 1 && (unites.has('%') || unites.has('h'))) {
+                break;
+            }
+            const decimales = parties.filter(p => p[3]);
+            const unite = [...unites].find(Boolean);
+            return nombres(c => this.lireNombre(c, motif), {
+                ...(unite ? { unite } : {}),
+                ...(decimales.length && decimales.every(p => p[3].length === 3 && /^[1-9]\d{0,2}$/.test(p[2])) ? { ambigue: true } : {})
+            });
         }
         const remplies = cases.filter(Boolean);
         const date = remplies.length > 0 && remplies.every(c => this.lireDate(c) !== null);
         return { type: date ? 'date' : 'texte', ignorees: [], valeurs: cases.map(c => (c && date ? this.lireDate(c) : c || null)) };
     },
 
+    /** Indique si une case est un nombre ou une date. */
+    chiffree(c) {
+        return this.lireDate(c) !== null || NOMBRES.some(motif => this.lireNombre(c, motif) !== null);
+    },
+
+    /**
+     * Indique si la première ligne d'un tableau est déjà une donnée : un nombre ou une date
+     * au-dessus de valeurs du même type. Les années, les questions numérotées 1, 2, 3... et les
+     * dates d'un cahier d'appel restent des titres.
+     *
+     * @param {string[]} tete - Première ligne.
+     * @param {string[][]} dessous - Lignes suivantes.
+     * @returns {boolean}
+     */
+    sansTitres(tete, dessous) {
+        const entiers = tete.filter(c => /^\d+$/.test(c)).map(Number);
+        const numerotees = entiers.length >= 3 && entiers.every((n, i) => n === i + 1);
+        const annee = c => /^(19|20)\d{2}$/.test(c);
+        return tete.some((c, i) => {
+            if (!c || !this.chiffree(c) || (numerotees && /^\d+$/.test(c))) {
+                return false;
+            }
+            const colonne = dessous.map(l => l[i] || '');
+            const type = this.typerColonne(colonne).type;
+            if (annee(c)) {
+                return type === 'nombre' && colonne.filter(Boolean).every(annee);
+            }
+            return type === (this.lireDate(c) === null ? 'nombre' : 'date');
+        });
+    },
+
+    /**
+     * Titres des colonnes et rang de la première donnée.
+     *
+     * Les titres sont la première ligne remplie à plus de moitié : un titre de tableau au-dessus
+     * est sauté. Sur deux lignes ("Trimestre 1" au-dessus de "Maths" et "Français"), ils sont réunis.
+     *
+     * @param {string[][]} lignes - Lignes non vides.
+     * @param {number} largeur - Nombre de colonnes.
+     * @returns {{titres: string[], suite: number, sansEntete: boolean}} Un titre vide si la colonne n'en a pas.
+     */
+    lireTitres(lignes, largeur) {
+        const debut = Math.max(0, lignes.findIndex(l => l.filter(Boolean).length > largeur / 2));
+        const ligne = l => Array.from({ length: largeur }, (_, i) => l[i] || '');
+        const tete = ligne(lignes[debut]);
+        if (this.sansTitres(tete, lignes.slice(debut + 1))) {
+            return { titres: tete.map((_, i) => 'colonne ' + (i + 1)), suite: debut, sansEntete: true };
+        }
+        /* Un titre fusionné vaut pour les colonnes vides à sa droite. */
+        const reunir = (haut, bas) => {
+            let dernier = '';
+            return bas.map((c, i) => {
+                dernier = haut[i] || dernier;
+                return c ? [dernier, c].filter(Boolean).join(' - ') : haut[i];
+            });
+        };
+        const sous = ligne(lignes[debut + 1] || []);
+        if (tete[0] && !sous[0] && sous.some((c, i) => c && !tete[i]) && !sous.some(c => c && this.chiffree(c))) {
+            return { titres: reunir(tete, sous), suite: debut + 2, sansEntete: false };
+        }
+        const doublons = new Set(tete.filter(Boolean).map(simplifier)).size < tete.filter(Boolean).length;
+        const dessus = debut > 0 && ligne(lignes[debut - 1]);
+        return { titres: doublons && dessus && dessus.filter(Boolean).length > 1 ? reunir(dessus, tete) : tete, suite: debut + 1, sansEntete: false };
+    },
+
+    /**
+     * Met à part les lignes de total : additionnées avec les autres, elles doubleraient le résultat.
+     *
+     * @param {string[][]} lignes - Données.
+     * @returns {{donnees: string[][], ecartees: string[]}} ecartees : première case de chaque ligne retirée.
+     */
+    separerTotaux(lignes) {
+        const derniere = lignes.at(-1);
+        /* Dernière ligne sans nom, faite de nombres seulement, sous des lignes toutes nommées. */
+        const anonyme = lignes.length > 2 && !derniere[0] && derniere.every(c => !c || this.chiffree(c)) && lignes.slice(0, -1).every(l => l[0]);
+        const total = l => (l === derniere && anonyme) || (LIGNE_TOTAL.test(simplifier(l.find(Boolean))) && l.some(c => c && this.chiffree(c)));
+        const donnees = lignes.filter(l => !total(l));
+        return donnees.length ? { donnees, ecartees: [...new Set(lignes.filter(total).map(l => (l[0] || l.find(Boolean)).slice(0, 40)))].slice(0, 5) }
+            : { donnees: lignes, ecartees: [] };
+    },
+
     /**
      * Table typée, ou null si le tableau est vide.
      *
-     * L'en-tête est la première ligne remplie au moins à moitié : un titre au-dessus est sauté.
-     *
      * @param {string} nom - Nom de la table.
      * @param {string[][]} brutes - Cases, ligne par ligne.
-     * @returns {?{nom: string, colonnes: {nom: string, type: string, ignorees: string[]}[], lignes: Array[]}}
+     * @returns {?Object} { nom, colonnes: { nom, type, ignorees, unite?, ambigue? }[], lignes }, plus, s'il y a lieu :
+     *     ecartees (lignes de total retirées), sansEntete, largeur (colonnes du fichier, quand toutes ne sont pas lues).
      */
     typer(nom, brutes) {
         const pleines = brutes.map(l => l.map(c => c.trim())).filter(l => l.some(Boolean));
-        const largeur = pleines.reduce((max, l) => Math.max(max, l.findLastIndex(Boolean) + 1), 0);
-        if (!largeur) {
+        const entiere = pleines.reduce((max, l) => Math.max(max, l.findLastIndex(Boolean) + 1), 0);
+        if (!entiere) {
             return null;
         }
-        const debut = Math.max(0, pleines.findIndex(l => l.filter(Boolean).length >= largeur / 2));
-        const entetes = [];
-        for (let i = 0; i < largeur; i++) {
-            entetes.push(this.nomLibre(pleines[debut][i] || 'colonne ' + (i + 1), entetes));
-        }
-        const donnees = pleines.slice(debut + 1);
-        const colonnes = entetes.map((entete, i) => ({ nom: entete, ...this.typerColonne(donnees.map(l => l[i] || '')) }))
-            /* Colonne de mise en page, sans nom ni valeur. */
-            .filter((c, i) => pleines[debut][i] || c.valeurs.some(v => v !== null));
+        const largeur = Math.min(entiere, this.COLONNES_MAX);
+        const coupees = pleines.map(l => l.slice(0, largeur)).filter(l => l.some(Boolean));
+        const { titres, suite, sansEntete } = this.lireTitres(coupees, largeur);
+        const brutesUtiles = coupees.slice(suite);
+        const { donnees, ecartees } = brutesUtiles.length ? this.separerTotaux(brutesUtiles) : { donnees: [], ecartees: [] };
+        const pris = new Set();
+        const colonnes = titres.map((titre, i) => {
+            const libre = this.nomLibre(titre || 'colonne ' + (i + 1), pris);
+            pris.add(simplifier(libre));
+            return { nom: libre, ...this.typerColonne(donnees.map(l => l[i] || '')) };
+        /* Colonne de mise en page, sans nom ni valeur. */
+        }).filter((c, i) => titres[i] || c.valeurs.some(v => v !== null));
         return {
             nom: nom,
             colonnes: colonnes.map(({ valeurs, ...c }) => c),
-            lignes: donnees.map((_, n) => colonnes.map(c => c.valeurs[n]))
+            lignes: donnees.map((_, n) => colonnes.map(c => c.valeurs[n])),
+            ...(ecartees.length ? { ecartees } : {}),
+            ...(sansEntete ? { sansEntete } : {}),
+            ...(entiere > largeur ? { largeur: entiere } : {})
         };
     },
 
@@ -229,11 +360,10 @@ const Tableur = {
      * Nom suivi d'un numéro s'il est déjà pris, sans tenir compte de la casse ni des accents.
      *
      * @param {string} nom - Nom voulu.
-     * @param {string[]} pris - Noms déjà donnés.
+     * @param {Set<string>} occupes - Noms déjà donnés, passés par simplifier.
      * @returns {string}
      */
-    nomLibre(nom, pris) {
-        const occupes = new Set(pris.map(simplifier));
+    nomLibre(nom, occupes) {
         let libre = nom;
         for (let n = 2; occupes.has(simplifier(libre)); n++) {
             libre = nom + ' (' + n + ')';
@@ -276,7 +406,7 @@ const Tableur = {
     tables(documents) {
         const tables = [];
         for (const table of documents.flatMap(d => this.feuilles(d))) {
-            tables.push({ ...table, nom: this.nomLibre(table.nom, tables.map(x => x.nom)) });
+            tables.push({ ...table, nom: this.nomLibre(table.nom, new Set(tables.map(x => simplifier(x.nom)))) });
         }
         return tables;
     },
@@ -310,6 +440,11 @@ const Tableur = {
         return jours < 1 ? iso.slice(11, 16) : [iso.slice(0, 10), heure].filter(Boolean).join(' ');
     },
 
+    /** Indique si un format compte des heures au-delà de 24 : [h]:mm. */
+    formatDuree(id, code) {
+        return code === undefined ? id === 46 : /\[(h+|m+|s+)\]/i.test(code);
+    },
+
     /** Nombre d'un classeur, sans les décimales parasites du calcul binaire (0.30000000000000004). */
     nombreClasseur(valeur, pourcentage = false) {
         const net = String(Number((Number(valeur) * (pourcentage ? 100 : 1)).toPrecision(CHIFFRES_MAX)));
@@ -336,7 +471,7 @@ const Tableur = {
         const formats = (styles ? enfants(styles, 'cellXfs').flatMap(x => enfants(x, 'xf')) : []).map((xf) => {
             const id = xf.getAttribute('numFmtId') || '0';
             const code = codes.get(id);
-            return { date: this.formatDate(Number(id), code), pourcentage: code === undefined ? ['9', '10'].includes(id) : code.includes('%') };
+            return { duree: this.formatDuree(Number(id), code), date: this.formatDate(Number(id), code), pourcentage: code === undefined ? ['9', '10'].includes(id) : code.includes('%') };
         });
         const reglages = enfants(classeur, 'workbookPr')[0];
         const origine = reglages && ['1', 'true'].includes(reglages.getAttribute('date1904')) ? ORIGINE_1904 : ORIGINE_1900;
@@ -347,7 +482,7 @@ const Tableur = {
                 return texte(c);
             }
             if (!v) {
-                return '';
+                return enfants(c, 'f').length ? FORMULE_SANS_VALEUR : '';
             }
             if (type === 's') {
                 return textes[Number(v.textContent)] || '';
@@ -356,23 +491,30 @@ const Tableur = {
                 return type === 'b' ? String(v.textContent === '1') : v.textContent;
             }
             const format = formats[Number(c.getAttribute('s') || 0)] || {};
+            if (format.duree) {
+                return this.nombreClasseur(Number(v.textContent) * 24) + ' h';
+            }
             return format.date ? this.dateExcel(Number(v.textContent), origine) : this.nombreClasseur(v.textContent, format.pourcentage);
         };
         const feuilles = [];
         for (const feuille of enfants(classeur, 'sheet')) {
             const lien = liens.get(feuille.getAttributeNS(XML_RELATION, 'id'));
-            /* Une feuille de graphique n'a pas de cases. */
-            if (!lien || !lien.getAttribute('Type').endsWith('/worksheet')) {
+            /* Une feuille de graphique n'a pas de cases. Une feuille masquée peut contenir ce qu'on ne sait pas envoyer. */
+            if (!lien || !lien.getAttribute('Type').endsWith('/worksheet') || ['hidden', 'veryHidden'].includes(feuille.getAttribute('state'))) {
                 continue;
             }
             const cible = lien.getAttribute('Target');
             const page = await xml(cible.startsWith('/') ? cible.slice(1) : 'xl/' + cible);
+            /* "AB12" : colonne 28, ligne 12. */
+            const colonne = lettres => [...lettres].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1;
+            const numeros = [];
             const lignes = enfants(page, 'row').map((row) => {
+                numeros.push(Number(row.getAttribute('r')) || (numeros.at(-1) || 0) + 1);
                 const ligne = [];
                 for (const c of enfants(row, 'c')) {
-                    /* "AB12" : colonne 28. Sans adresse, la case suit la précédente. */
+                    /* Sans adresse, la case suit la précédente. */
                     const lettres = /^[A-Z]+/.exec(c.getAttribute('r') || '');
-                    const rang = lettres ? [...lettres[0]].reduce((n, l) => n * 26 + l.charCodeAt(0) - 64, 0) - 1 : ligne.length;
+                    const rang = lettres ? colonne(lettres[0]) : ligne.length;
                     const contenu = valeur(c);
                     if (contenu) {
                         ligne[rang] = contenu;
@@ -380,6 +522,19 @@ const Tableur = {
                 }
                 return Array.from(ligne, x => x || '');
             });
+            /* Cases fusionnées vers le bas : "3A" au-dessus de deux élèves vaut pour les deux. */
+            for (const fusion of enfants(page, 'mergeCell')) {
+                const [, lettres, haut, , bas] = /^([A-Z]+)(\d+):([A-Z]+)(\d+)$/.exec(fusion.getAttribute('ref')) || [];
+                const premiere = numeros.indexOf(Number(haut));
+                const contenu = premiere >= 0 && (lignes[premiere][colonne(lettres)] || '');
+                for (let n = premiere + 1; contenu && numeros[n] <= Number(bas); n++) {
+                    const ligne = lignes[n];
+                    while (ligne.length <= colonne(lettres)) {
+                        ligne.push('');
+                    }
+                    ligne[colonne(lettres)] = ligne[colonne(lettres)] || contenu;
+                }
+            }
             feuilles.push({ nom: feuille.getAttribute('name'), lignes: lignes });
         }
         return feuilles;
@@ -398,6 +553,9 @@ const Tableur = {
         const valeur = (c) => {
             const brut = c.getAttributeNS(XML_BUREAU, 'value');
             const type = c.getAttributeNS(XML_BUREAU, 'value-type');
+            if (!type && c.getAttributeNS(XML_TABLE, 'formula')) {
+                return FORMULE_SANS_VALEUR;
+            }
             if (type === 'float' || type === 'currency' || type === 'percentage') {
                 return this.nombreClasseur(brut, type === 'percentage');
             }
@@ -413,8 +571,15 @@ const Tableur = {
         };
         const repetition = (noeud, sens) => Number(noeud.getAttributeNS(XML_TABLE, 'number-' + sens + '-repeated') || 1);
         const racine = await xml('content.xml');
-        return [...racine.getElementsByTagNameNS(XML_TABLE, 'table')].map((feuille) => {
+        const masques = new Set([...racine.getElementsByTagNameNS(XML_STYLE, 'table-properties')]
+            .filter(p => p.getAttributeNS(XML_TABLE, 'display') === 'false').map(p => p.parentNode.getAttributeNS(XML_STYLE, 'name')));
+        /* Ni feuille masquée, ni copie gardée d'un autre fichier (table-source). */
+        const visibles = [...racine.getElementsByTagNameNS(XML_TABLE, 'table')].filter(f => !masques.has(f.getAttributeNS(XML_TABLE, 'style-name'))
+            && ![...f.children].some(x => x.localName === 'table-source'));
+        return visibles.map((feuille) => {
             const lignes = [];
+            /* Cases fusionnées vers le bas, par colonne : leur contenu et le nombre de lignes qu'elles couvrent encore. */
+            const fusions = new Map();
             for (const row of feuille.getElementsByTagNameNS(XML_TABLE, 'table-row')) {
                 const ligne = [];
                 let vides = 0;
@@ -422,7 +587,13 @@ const Tableur = {
                     if (!['table-cell', 'covered-table-cell'].includes(c.localName)) {
                         continue;
                     }
-                    const contenu = valeur(c);
+                    const rang = ligne.length + vides;
+                    const fusion = c.localName === 'covered-table-cell' && fusions.get(rang);
+                    const contenu = valeur(c) || (fusion && fusion.reste > 0 ? fusion.contenu : '');
+                    const couvertes = Number(c.getAttributeNS(XML_TABLE, 'number-rows-spanned') || 1);
+                    if (contenu && couvertes > 1) {
+                        fusions.set(rang, { contenu, reste: couvertes });
+                    }
                     if (contenu) {
                         ligne.push(...Array(vides).fill(''), ...Array(repetition(c, 'columns')).fill(contenu));
                         vides = 0;
@@ -430,6 +601,7 @@ const Tableur = {
                         vides += repetition(c, 'columns');
                     }
                 }
+                fusions.forEach((f) => { f.reste -= repetition(row, 'rows'); });
                 /* Une ligne vide ne sert pas : typer les saute. */
                 for (let n = ligne.length ? repetition(row, 'rows') : 0; n > 0; n--) {
                     lignes.push(ligne);

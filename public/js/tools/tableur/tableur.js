@@ -25,6 +25,9 @@ const PERIODES = {
     mois: date => date.slice(0, 7)
 };
 
+/** Colonne qui nomme des personnes : ses valeurs ne sont jamais citées, même répétées. */
+const PERSONNES = /(^|[^a-z])(noms?|prenoms?|eleves?|agents?|etudiants?|responsables?|mails?|courriels?|adresses?|telephones?|names?|pupils?|students?|nombres?|apellidos?|alumnos?|nachnamen?|vornamen?|schuler|schueler)([^a-z]|$)/;
+
 /** Moyenne au centième, ou à trois chiffres sous 1 : le modèle recopie toutes les décimales qu'il reçoit. */
 const arrondir = v => Number(Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3));
 
@@ -40,10 +43,10 @@ const FONCTIONS = {
     distincts: { calculer: v => new Set(v.map(simplifier)).size }
 };
 
-/** Filtres : case remplie c, valeur voulue v, toutes deux comparables. */
+/** Filtres. Ceux qui ont une fonction comparent une case remplie c à une valeur v ; les autres sont dans filtre. */
 const OPERATEURS = {
-    '=': (c, v) => c === v,
-    '!=': (c, v) => c !== v,
+    '=': null,
+    '!=': null,
     '>': (c, v) => comparer(c, v) > 0,
     '>=': (c, v) => comparer(c, v) >= 0,
     '<': (c, v) => comparer(c, v) < 0,
@@ -112,7 +115,13 @@ Object.assign(Tableur, {
      * @throws {Error} Si aucun ne correspond.
      */
     trouver(nom, noms, cle) {
-        const rang = noms.findIndex(n => simplifier(n) === simplifier(nom ?? ''));
+        const voulu = simplifier(nom ?? '');
+        let rang = noms.findIndex(n => simplifier(n) === voulu);
+        /* Titre long recopié en partie : accepté s'il n'en désigne qu'un. */
+        const debuts = noms.filter(n => voulu.length > 2 && simplifier(n).startsWith(voulu));
+        if (rang < 0 && debuts.length === 1) {
+            rang = noms.indexOf(debuts[0]);
+        }
         if (rang < 0) {
             throw new Error(t(cle, { nom: String(nom ?? ''), noms: noms.map(n => '"' + n + '"').join(', ') }));
         }
@@ -162,52 +171,58 @@ Object.assign(Tableur, {
     },
 
     /**
-     * Test d'un filtre sur une ligne.
+     * Filtre du modèle, prêt à servir.
      *
      * @param {{colonne: string, op: string, valeur: *}} filtre - Filtre du modèle.
      * @param {Object} table - Table filtrée.
-     * @returns {function(Array): boolean}
+     * @returns {{rang: number, surVides: boolean, garde: function(Array): boolean}} surVides : il porte sur les cases
+     *     vides ou remplies, pas sur une valeur.
+     * @throws {Error} Si la colonne, l'opérateur ou la valeur ne conviennent pas.
      */
     filtre({ colonne, op = '=', valeur }, table) {
         const rang = this.trouver(colonne, table.colonnes.map(c => c.nom), 'tableur.colonne-inconnue');
-        const { type } = table.colonnes[rang];
+        const { nom: titre, type } = table.colonnes[rang];
         let nom = Object.keys(OPERATEURS)[this.trouver(op === '==' ? '=' : op, Object.keys(OPERATEURS), 'tableur.mot-inconnu')];
         /* "Abs" face à des notes : les cases sans valeur. */
-        if (type === 'nombre' && ['=', '!='].includes(nom) && sansValeur(String(valeur ?? ''))) {
+        if (type === 'nombre' && ['=', '!='].includes(nom) && !Array.isArray(valeur) && sansValeur(String(valeur ?? ''))) {
             nom = nom === '=' ? 'vide' : 'rempli';
         }
         if (nom === 'vide' || nom === 'rempli') {
-            return ligne => (ligne[rang] === null) === (nom === 'vide');
+            return { rang, surVides: true, garde: ligne => (ligne[rang] === null) === (nom === 'vide') };
+        }
+        const valeurs = (Array.isArray(valeur) ? valeur : [valeur]).filter(v => v !== null && v !== undefined && String(v).trim() !== '');
+        if (!valeurs.length) {
+            throw new Error(t('tableur.valeur-manquante', { colonne: titre, op: nom }));
+        }
+        if (nom === 'entre' && valeurs.length !== 2) {
+            throw new Error(t('tableur.deux-bornes', { colonne: titre }));
+        }
+        if (valeurs.length > 1 && !['=', '!=', 'parmi', 'entre'].includes(nom)) {
+            throw new Error(t('tableur.valeur-seule', { colonne: titre, op: nom }));
         }
         if (nom === 'contient') {
-            const morceau = simplifier(valeur ?? '');
-            return ligne => ligne[rang] !== null && simplifier(ligne[rang]).includes(morceau);
+            const morceau = simplifier(valeurs[0]);
+            return { rang, surVides: false, garde: ligne => ligne[rang] !== null && simplifier(ligne[rang]).includes(morceau) };
         }
-        const voulues = (Array.isArray(valeur) ? valeur : [valeur]).map(v => this.valeurFiltre(v, table.colonnes[rang]));
+        const voulues = valeurs.map(v => this.valeurFiltre(v, table.colonnes[rang]));
         /* Une date se compare sur la précision demandée : le jour, même si la case a une heure. */
-        const lue = (c, v) => (type === 'date' ? c.slice(0, v.length) : type === 'texte' ? simplifier(c) : c);
-        const egale = OPERATEURS['='];
-        if (nom === 'entre') {
-            if (voulues.length !== 2) {
-                throw new Error(t('tableur.deux-bornes', { colonne: colonne }));
-            }
-            return ligne => ligne[rang] !== null && comparer(lue(ligne[rang], voulues[0]), voulues[0]) >= 0
-                && comparer(lue(ligne[rang], voulues[1]), voulues[1]) <= 0;
-        }
-        return (ligne) => {
-            const c = ligne[rang];
-            if (c === null) {
-                return nom === '!=';
-            }
-            return nom === 'parmi' ? voulues.some(v => egale(lue(c, v), v)) : OPERATEURS[nom](lue(c, voulues[0]), voulues[0]);
+        const lire = { date: (c, v) => c.slice(0, v.length), texte: c => simplifier(c), nombre: c => c }[type];
+        const egale = c => voulues.some(v => lire(c, v) === v);
+        const tests = {
+            '=': egale,
+            parmi: egale,
+            '!=': c => !egale(c),
+            entre: c => comparer(lire(c, voulues[0]), voulues[0]) >= 0 && comparer(lire(c, voulues[1]), voulues[1]) <= 0
         };
+        const test = tests[nom] || (c => OPERATEURS[nom](lire(c, voulues[0]), voulues[0]));
+        return { rang, surVides: false, garde: ligne => (ligne[rang] === null ? nom === '!=' : test(ligne[rang])) };
     },
 
     /**
      * Lignes triées ; les cases vides en dernier dans les deux sens.
      *
      * @param {Array[]} lignes - Lignes à trier.
-     * @param {{rang: number, decroissant: boolean}[]} cles - Colonnes de tri, la première l'emporte.
+     * @param {{rang: number, decroissant: *}[]} cles - Colonnes de tri, la première l'emporte.
      * @returns {Array[]}
      */
     trier(lignes, cles) {
@@ -219,7 +234,8 @@ Object.assign(Tableur, {
                         return a === null ? 1 : -1;
                     }
                 } else if (comparer(a, b) !== 0) {
-                    return decroissant ? comparer(b, a) : comparer(a, b);
+                    /* Des modèles écrivent "false" en texte. */
+                    return decroissant && decroissant !== 'false' ? comparer(b, a) : comparer(a, b);
                 }
             }
             return 0;
@@ -232,9 +248,11 @@ Object.assign(Tableur, {
      * @param {Object} table - Table interrogée.
      * @param {Array[]} retenues - Lignes qui passent les filtres.
      * @param {Object} requete - Requête du modèle.
-     * @returns {{entetes: string[], lignes: Array[], ignorees: string[]}} ignorees : cases sans valeur des colonnes calculées.
+     * @param {Set<number>} videsVisees - Colonnes qu'un filtre "vide" ou "rempli" vise.
+     * @returns {{groupes: number, entetes: string[], lignes: Array[], lues: number[]}} groupes : nombre de colonnes de
+     *     groupe, en tête. lues : rangs des colonnes groupées ou calculées.
      */
-    grouper(table, retenues, requete) {
+    grouper(table, retenues, requete, videsVisees) {
         const noms = table.colonnes.map(c => c.nom);
         const groupes = this.enListe(requete.groupes).map(({ colonne, periode }) => {
             const rang = this.trouver(colonne, noms, 'tableur.colonne-inconnue');
@@ -258,12 +276,12 @@ Object.assign(Tableur, {
             if (nom === 'compte') {
                 /* Nombre de lignes qui ont cette valeur ; sans valeur, les cases remplies, et l'en-tête le dit. */
                 const voulu = (valeur ?? '') !== '';
-                /* Toutes remplies ou toutes vides (filtre "vide") : c'est le nombre de lignes qui est demandé. */
-                const remplies = retenues.filter(ligne => ligne[rang] !== null).length;
-                if (!voulu && (remplies === 0 || remplies === retenues.length)) {
+                /* Toutes remplies, ou visées par un filtre "vide" : c'est le nombre de lignes qui est demandé.
+                   Toutes vides sans ce filtre, ce sont des absents : zéro case remplie. */
+                if (!voulu && (videsVisees.has(rang) || retenues.every(ligne => ligne[rang] !== null))) {
                     return lignes;
                 }
-                const garde = voulu ? this.filtre({ colonne, op: '=', valeur }, table) : ligne => ligne[rang] !== null;
+                const garde = voulu ? this.filtre({ colonne, op: '=', valeur }, table).garde : ligne => ligne[rang] !== null;
                 return {
                     entete: nom + ' ' + noms[rang] + (voulu ? ' = ' + valeur : ' (' + t('tableur.remplies') + ')'),
                     rang: null,
@@ -290,9 +308,10 @@ Object.assign(Tableur, {
             return rang === null || valeurs.length ? calculer(valeurs) : null;
         })]);
         return {
+            groupes: groupes.length,
             entetes: [...groupes, ...calculs].map(x => x.entete),
             lignes: this.trier(lignes, groupes.map((_, rang) => ({ rang, decroissant: false }))),
-            ignorees: [...new Set(calculs.flatMap(c => (c.rang === null ? [] : table.colonnes[c.rang].ignorees)))]
+            lues: [...groupes, ...calculs].map(x => x.rang).filter(rang => rang !== null)
         };
     },
 
@@ -307,19 +326,25 @@ Object.assign(Tableur, {
      * @param {Object[]} tables - Tables de Tableur.tables.
      * @param {Object} requete - { table, filtres, groupes, calculs, colonnes, tri, limite }, tous facultatifs.
      * @param {string} langue - Langue de l'interface, pour les nombres de la phrase.
-     * @returns {{phrase: string, entetes: string[], lignes: Array[]}} Phrase : ce qui a été lu, gardé et ignoré.
+     * @returns {{phrase: string, groupes: ?number, entetes: string[], lignes: Array[]}} phrase : ce qui a été lu, gardé
+     *     et ignoré ; groupes : nombre de colonnes de groupe, absent pour une liste de lignes.
      * @throws {Error} Si la requête est fausse ; le message nomme ce qui est valable.
      */
     interroger(tables, requete, langue) {
         const table = this.choisirTable(tables, requete.table);
         const noms = table.colonnes.map(c => c.nom);
         const filtres = this.enListe(requete.filtres).map(f => this.filtre(f, table));
-        const retenues = table.lignes.filter(l => filtres.every(f => f(l)));
+        const retenues = table.lignes.filter(l => filtres.every(f => f.garde(l)));
         const tris = this.enListe(requete.tri);
+        const colonnes = this.enListe(requete.colonnes);
+        const calcule = this.enListe(requete.groupes).length > 0 || this.enListe(requete.calculs).length > 0;
+        const borne = this.limite(requete.limite);
         let resultat;
-        if (this.enListe(requete.groupes).length || this.enListe(requete.calculs).length) {
-            resultat = this.grouper(table, retenues, requete);
-            const cles = tris.map(({ colonne, decroissant }) => {
+        let cles;
+        if (calcule || !colonnes.length) {
+            resultat = this.grouper(table, retenues, requete, new Set(filtres.filter(f => f.surVides).map(f => f.rang)));
+            /* Sans colonnes ni calcul : un compte, pas cinquante lignes entières dont la question n'a pas besoin. */
+            cles = (calcule ? tris : []).map(({ colonne, decroissant }) => {
                 /* "Note" vise "moyenne Note" s'il n'y a pas d'autre colonne de ce nom. */
                 const voulu = simplifier(colonne ?? '');
                 const proche = resultat.entetes.findIndex(e => simplifier(e).endsWith(' ' + voulu) || simplifier(e).startsWith(voulu + ' (')
@@ -329,33 +354,66 @@ Object.assign(Tableur, {
             });
             resultat.lignes = this.trier(resultat.lignes, cles);
         } else {
-            const cles = tris.map(({ colonne, decroissant }) => ({ rang: this.trouver(colonne, noms, 'tableur.colonne-inconnue'), decroissant }));
-            const voulues = this.enListe(requete.colonnes).map(({ colonne }) => this.trouver(colonne, noms, 'tableur.colonne-inconnue'));
-            const rangs = voulues.length ? voulues : noms.map((_, i) => i);
-            const triees = this.trier(retenues, cles);
-            /* Le meilleur et ses ex aequo : couper entre deux lignes de même rang en cacherait un. */
-            const borne = this.limite(requete.limite);
-            const pareil = ligne => cles.length > 0 && cles.every(({ rang }) => ligne[rang] === triees[borne - 1][rang]);
-            let fin = borne;
-            while (fin < Math.min(triees.length, this.LIMITE) && pareil(triees[fin])) {
-                fin++;
-            }
-            resultat = { entetes: rangs.map(i => noms[i]), lignes: triees.map(l => rangs.map(i => l[i])), ignorees: [], limite: fin };
+            cles = tris.map(({ colonne, decroissant }) => ({ rang: this.trouver(colonne, noms, 'tableur.colonne-inconnue'), decroissant }));
+            const rangs = colonnes.map(({ colonne }) => this.trouver(colonne, noms, 'tableur.colonne-inconnue'));
+            resultat = { entetes: rangs.map(i => noms[i]), lignes: this.trier(retenues, cles), lues: [], rangs };
         }
-        const limite = resultat.limite ?? this.limite(requete.limite);
+        /* Le meilleur et ses ex aequo : couper entre deux lignes de même rang en cacherait un. */
+        const { lignes } = resultat;
+        const pareil = ligne => cles.length > 0 && cles.every(({ rang }) => ligne[rang] === lignes[borne - 1][rang]);
+        let fin = Math.min(borne, lignes.length);
+        while (fin < Math.min(lignes.length, this.LIMITE) && pareil(lignes[fin])) {
+            fin++;
+        }
         const nombre = n => n.toLocaleString(langue);
-        const phrase = [t('tableur.phrase', { table: table.nom, retenues: nombre(retenues.length), total: nombre(table.lignes.length) })];
-        if (resultat.ignorees.length) {
-            phrase.push(t('tableur.ignorees', { valeurs: resultat.ignorees.join(', ') }));
+        const phrase = [t('tableur.phrase', { table: table.nom, retenues: nombre(retenues.length), total: nombre(table.lignes.length) }), ...this.avis(table)];
+        const lues = [...new Set(resultat.lues)].map(rang => table.colonnes[rang]);
+        const ignorees = [...new Set(lues.flatMap(c => c.ignorees))];
+        if (ignorees.length) {
+            phrase.push(t('tableur.ignorees', { valeurs: ignorees.join(', ') }));
         }
-        if (resultat.lignes.length > limite) {
-            phrase.push(t('tableur.coupe', { limite: nombre(limite), total: nombre(resultat.lignes.length) }));
+        for (const { nom } of lues.filter(c => c.ambigue)) {
+            phrase.push(t('tableur.ambigue', { colonne: nom }));
         }
-        return { phrase: phrase.join(' '), entetes: resultat.entetes, lignes: resultat.lignes.slice(0, limite) };
+        /* Un CSV perd les cases fusionnées : une classe vide sort du filtre ou forme un groupe sans nom. */
+        const visees = [...filtres.filter(f => !f.surVides).map(f => f.rang), ...resultat.lues.slice(0, resultat.groupes || 0)];
+        for (const rang of new Set(visees)) {
+            const vides = table.lignes.filter(l => l[rang] === null).length;
+            if (vides) {
+                phrase.push(t('tableur.vides', { colonne: noms[rang], nombre: nombre(vides) }));
+            }
+        }
+        if (lignes.length > fin) {
+            phrase.push(t('tableur.coupe', { limite: nombre(fin), total: nombre(lignes.length) }));
+        }
+        if (!calcule && !colonnes.length) {
+            phrase.push(t('tableur.sans-colonnes'));
+        }
+        const rendues = lignes.slice(0, fin);
+        return {
+            phrase: phrase.join(' '),
+            groupes: resultat.groupes,
+            entetes: resultat.entetes,
+            lignes: resultat.rangs ? rendues.map(l => resultat.rangs.map(i => l[i])) : rendues
+        };
     },
 
     /**
-     * Valeur écrite pour le lecteur : entier exact, dix chiffres au plus pour un décimal.
+     * Ce que la lecture du fichier a changé ou laissé de côté, à dire avec chaque résultat.
+     *
+     * @param {Object} table - Table de Tableur.typer.
+     * @returns {string[]} Une phrase par avis.
+     */
+    avis(table) {
+        return [
+            table.ecartees && t('tableur.ecartees', { noms: table.ecartees.map(n => (n && !this.chiffree(n) ? '"' + n + '"' : t('tableur.sans-nom'))).join(', ') }),
+            table.sansEntete && t('tableur.sans-entete'),
+            table.largeur && t('tableur.trop-large', { total: table.largeur, max: this.COLONNES_MAX })
+        ].filter(Boolean);
+    },
+
+    /**
+     * Valeur écrite pour le lecteur : entier exact, dix chiffres pour un décimal, plus si sa partie entière est longue.
      *
      * @param {number|string|null} valeur - Case d'un résultat.
      * @param {string} langue - Langue de l'interface.
@@ -365,7 +423,9 @@ Object.assign(Tableur, {
         if (typeof valeur !== 'number') {
             return valeur ?? '';
         }
-        return Number.isInteger(valeur) ? String(valeur) : valeur.toLocaleString(langue, { maximumSignificantDigits: 10, useGrouping: false });
+        const entiers = Math.trunc(Math.abs(valeur)).toString().length;
+        return Number.isInteger(valeur) ? String(valeur)
+            : valeur.toLocaleString(langue, { maximumSignificantDigits: Math.min(15, Math.max(10, entiers + 4)), useGrouping: false });
     },
 
     /**
@@ -383,22 +443,24 @@ Object.assign(Tableur, {
     /**
      * Graphique d'un résultat, en bloc Mermaid : ses valeurs viennent du calcul, jamais du modèle.
      *
-     * @param {{entetes: string[], lignes: Array[]}} resultat - Résultat de interroger.
+     * @param {{groupes: ?number, entetes: string[], lignes: Array[]}} resultat - Résultat de interroger.
      * @param {{type: string, titre?: string}} voulu - "barres" ou "ligne".
      * @returns {?string} null sans groupe suivi d'un nombre, ou sans valeur.
      */
-    graphique({ entetes, lignes }, { type, titre }) {
-        const y = entetes.findIndex((_, i) => i > 0 && lignes.some(l => typeof l[i] === 'number') && lignes.every(l => l[i] === null || typeof l[i] === 'number'));
-        if (y < 0) {
+    graphique({ groupes, entetes, lignes }, { type, titre }) {
+        const chiffres = entetes.map((_, i) => lignes.some(l => typeof l[i] === 'number') && lignes.every(l => l[i] === null || typeof l[i] === 'number'));
+        /* Après les groupes, qui peuvent être des nombres (trimestre 1, 2, 3) ; dans une liste, la dernière colonne de nombres. */
+        const y = groupes === undefined ? chiffres.lastIndexOf(true) : chiffres.indexOf(true, groupes);
+        if (y < 1 || groupes === 0) {
             return null;
         }
         const texte = x => '"' + String(x ?? '').replace(/"/g, '\'').replace(/\s+/g, ' ').trim() + '"';
         const points = lignes.filter(l => l[y] !== null);
-        const valeurs = points.map(l => Number(l[y].toPrecision(10)));
+        const valeurs = points.map(l => Number(l[y].toPrecision(15)));
         /* Sans bornes, Mermaid part de la plus petite valeur : sa barre serait vide. */
         const bornes = type === 'ligne' ? '' : ' ' + Math.min(0, ...valeurs) + ' --> ' + Math.max(0, ...valeurs);
         return ['```mermaid', 'xychart-beta', ...(titre ? ['title ' + texte(titre)] : []),
-            'x-axis [' + points.map(l => texte(l.slice(0, y).map(c => c ?? '').join(' '))).join(', ') + ']',
+            'x-axis [' + points.map(l => texte(l.slice(0, groupes ?? 1).map(c => c ?? '').join(' '))).join(', ') + ']',
             'y-axis ' + texte(entetes[y]) + bornes,
             (type === 'ligne' ? 'line' : 'bar') + ' [' + valeurs.join(', ') + ']', '```'].join('\n');
     },
@@ -406,8 +468,8 @@ Object.assign(Tableur, {
     /**
      * Description des tables pour la consigne : colonnes, types, bornes et valeurs courantes.
      *
-     * Aucune ligne n'est montrée. Les valeurs d'un texte ne sont citées que si elles se
-     * répètent (classes, statuts) : une colonne de noms ne donne que leur nombre.
+     * Aucune ligne n'est montrée. Les valeurs d'un texte ne sont citées que si elles se répètent
+     * (classes, statuts), jamais dans une colonne qui nomme des personnes.
      *
      * @param {Object[]} tables - Tables de Tableur.tables.
      * @param {string} langue - Langue de l'interface.
@@ -415,16 +477,16 @@ Object.assign(Tableur, {
      */
     decrire(tables, langue) {
         /* Un nom vient du fichier : entre guillemets, sur une seule ligne. */
-        const citer = x => JSON.stringify(String(x).slice(0, 100));
+        const citer = x => JSON.stringify(String(x).slice(0, 200));
         return tables.map((table) => {
             const colonnes = table.colonnes.map((c, i) => {
                 const valeurs = table.lignes.map(l => l[i]).filter(v => v !== null);
-                const distinctes = [...new Map(valeurs.map(v => [simplifier(v), v]).reverse()).values()].reverse();
+                const distinctes = this.distinctes(table, i);
                 const bornes = valeurs.length ? { min: this.ecrireValeur(FONCTIONS.min.calculer(valeurs), langue), max: this.ecrireValeur(FONCTIONS.max.calculer(valeurs), langue) } : null;
-                let detail = t('tableur.type-' + c.type);
+                let detail = t('tableur.type-' + c.type) + (c.unite ? ' (' + c.unite + ')' : '');
                 if (c.type !== 'texte' && bornes) {
                     detail += ', ' + t('tableur.bornes', bornes);
-                } else if (distinctes.length && distinctes.length <= this.VALEURS_MAX && valeurs.length >= 2 * distinctes.length) {
+                } else if (this.repetee(table, i)) {
                     detail += ' : ' + distinctes.sort(comparer).map(citer).join(', ');
                 } else {
                     detail += ', ' + t('tableur.distinctes', { nombre: distinctes.length });
@@ -434,7 +496,52 @@ Object.assign(Tableur, {
                 }
                 return '- ' + citer(c.nom) + ' : ' + detail;
             });
-            return [t('tableur.table-decrite', { nom: citer(table.nom), lignes: table.lignes.length }), ...colonnes].join('\n');
+            return [t('tableur.table-decrite', { nom: citer(table.nom), lignes: table.lignes.length }), ...this.avis(table), ...colonnes].join('\n');
         }).join('\n\n');
+    },
+
+    /** Valeurs différentes d'une colonne, chacune sous sa première écriture. */
+    distinctes(table, rang) {
+        const vues = new Map();
+        for (const ligne of table.lignes) {
+            if (ligne[rang] !== null && !vues.has(simplifier(ligne[rang]))) {
+                vues.set(simplifier(ligne[rang]), ligne[rang]);
+            }
+        }
+        return [...vues.values()];
+    },
+
+    /**
+     * Indique si une colonne de texte sert à classer (classe, statut) : peu de valeurs, courtes et
+     * répétées, hors des colonnes qui nomment des personnes.
+     */
+    repetee(table, rang) {
+        const colonne = table.colonnes[rang];
+        if (colonne.type !== 'texte' || PERSONNES.test(simplifier(colonne.nom)) || table.sansEntete) {
+            return false;
+        }
+        const valeurs = this.distinctes(table, rang);
+        return valeurs.length > 0 && valeurs.length <= this.VALEURS_MAX && valeurs.every(v => v.length <= 40)
+            && table.lignes.filter(l => l[rang] !== null).length >= 2 * valeurs.length;
+    },
+
+    /**
+     * Fiche de lecture d'un tableur, écrite par la page : rien ne part chez Albert au dépôt du fichier.
+     *
+     * @param {Object[]} tables - Tables de Tableur.tables.
+     * @param {string} langue - Langue de l'interface.
+     * @returns {{resume: string, themes: string[], questions: string[]}} Comme Albert.lireGuide.
+     */
+    fiche(tables, langue) {
+        const resume = tables.map(x => [t('tableur.fiche', { nom: x.nom, lignes: x.lignes.length.toLocaleString(langue), colonnes: x.colonnes.length }), ...this.avis(x)].join(' '));
+        const [premiere] = tables;
+        const nombre = premiere.colonnes.find(c => c.type === 'nombre');
+        const groupe = premiere.colonnes.find((_, i) => this.repetee(premiere, i));
+        const questions = [
+            groupe && t('tableur.question-compte', { groupe: groupe.nom }),
+            nombre && groupe && t('tableur.question-moyenne', { nombre: nombre.nom, groupe: groupe.nom }),
+            nombre && t('tableur.question-max', { nombre: nombre.nom })
+        ];
+        return { resume: resume.join('\n'), themes: premiere.colonnes.slice(0, 12).map(c => c.nom), questions: questions.filter(Boolean) };
     }
 });

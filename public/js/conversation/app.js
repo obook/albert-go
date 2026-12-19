@@ -314,7 +314,7 @@ async function poursuivreDocument(reponse, requete, signal, neuf, modeleId) {
         document = Albert.couperAuParagraphe(document);
     }
     /* Avec des outils, citations et tableaux de calcul passent sur le document recollé entier. */
-    const texte = 'brut' in reponse ? avecTableaux(Recherche.citations(document), reponse.recherches || []) : document;
+    const texte = 'brut' in reponse ? avecTableaux(Recherche.citations(document), reponse.recherches || [], textesMessages(requete.messages)) : document;
     return {
         ...reponse,
         texte: texte,

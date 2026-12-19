@@ -77,10 +77,13 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
   un texte collé, un .md ou un .txt. L'infobulle de son nom dit "Compétence". À son dépôt, le texte d'une source part aussi chez
   Albert pour rédiger sa fiche de lecture (résumé, thèmes, questions), gardée avec elle
   et affiché en texte brut.
-  Un tableur (.csv, .xlsx, .ods) fait exception tant que l'outil Tableurs est activé : Albert reçoit ses colonnes,
-  leurs bornes et les valeurs d'un texte qui se répètent (dix au plus), pour la fiche comme pour les questions
-  (`Tableur.decrire`). Ses lignes restent dans le navigateur, sauf celles que rend une requête du modèle, 50 au plus.
-  Une question qui demande des noms les envoie donc à Albert.
+  Un tableur (.csv, .xlsx, .ods) fait exception : la page écrit sa fiche (`Tableur.fiche`), rien ne part au dépôt.
+  Tant que l'outil Tableurs est activé, une question envoie le nom des colonnes, leurs bornes et les valeurs d'un
+  texte qui se répètent, dix au plus (`Tableur.decrire`). Les valeurs d'une colonne appelée nom, prénom, élève, agent...
+  ne sont jamais citées. Les lignes restent dans le navigateur, sauf celles que rend une requête du modèle, 50 au plus :
+  une question qui demande des noms les envoie à Albert. Les feuilles masquées ne sont pas lues.
+  Limites : des élèves en titres de colonnes partent avec la description, comme la première ligne d'un fichier
+  sans titres qui ne contient que du texte. Outil désactivé, le tableur part en entier.
 - L'effacement est explicite, le navigateur restaurant `sessionStorage` quand on
   rouvre un onglet fermé : `pagehide` pose une marque, le chargement suivant
   efface si ce n'est pas un rechargement. Un onglet gelé en arrière-plan garde

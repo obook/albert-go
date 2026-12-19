@@ -717,13 +717,18 @@ $('dialogue-coller').addEventListener('close', () => {
  * @throws {Error} Si Albert refuse la demande ou rend un guide illisible.
  */
 function redigerGuide(nom) {
+    const tableur = Tableur.estTableur(nom) && bibliotheque.find(d => d.nom === nom);
+    const tables = tableur ? Tableur.tables([tableur]) : [];
+    if (tables.length) {
+        /* Souvent des personnes : la page écrit la fiche, rien ne part avant une question. */
+        tableur.guide = Tableur.fiche(tables, I18n.langue);
+        ecrireBibliotheque(bibliotheque);
+        return Promise.resolve(tableur.guide);
+    }
     if (!guidesEnCours.has(nom)) {
-        const source = bibliotheque.find(d => d.nom === nom);
-        const texte = source.texte;
-        /* Un tableur n'envoie que ses colonnes : ses lignes sont souvent des personnes. */
-        const lu = Tableur.estTableur(nom) ? Tableur.decrire(Tableur.tables([source]), I18n.langue) : texte;
+        const texte = bibliotheque.find(d => d.nom === nom).texte;
         const promesse = fileGuides
-            .then(() => Albert.repondre(Albert.demandeGuide(modeleActuel().id, nom, lu), new AbortController().signal))
+            .then(() => Albert.repondre(Albert.demandeGuide(modeleActuel().id, nom, texte), new AbortController().signal))
             .then((reponse) => {
                 const guide = Albert.lireGuide(reponse.texte);
                 if (!guide) {

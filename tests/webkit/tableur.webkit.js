@@ -16,7 +16,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const { webkit, devices } = require('playwright');
-const { SAFARI_ANCIEN, servir, ouvrir } = require('./outils.js');
+const { SAFARI_ANCIEN, servir, ouvrir, refuser } = require('./outils.js');
 
 const FIXTURES = path.join(__dirname, '..', 'fixtures');
 
@@ -41,7 +41,7 @@ async function lancer(t, file = []) {
     const guides = [];
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
-            return route.abort();
+            return refuser(route);
         }
         const corps = route.request().postDataJSON();
         if (corps.response_format) {
@@ -79,7 +79,7 @@ test('iPad (WebKit) : un .xlsx et un .ods donnent les mêmes tables, un CSV de W
     assert.deepStrictEqual(xlsx, [{
         nom: 'notes (Trimestre 1)',
         colonnes: [{ nom: 'Élève', type: 'texte', ignorees: [] }, { nom: 'Note', type: 'nombre', ignorees: ['Abs'] },
-            { nom: 'Date', type: 'date', ignorees: [] }, { nom: 'Double', type: 'nombre', ignorees: [] }, { nom: 'Réussite', type: 'nombre', ignorees: [] }],
+            { nom: 'Date', type: 'date', ignorees: [] }, { nom: 'Double', type: 'nombre', ignorees: [] }, { nom: 'Réussite', type: 'nombre', ignorees: [], unite: '%' }],
         lignes: [['Zoé, "Z"', 12.5, '2026-01-05', 25, 80], ['Léo', null, '2026-01-12', null, 7], ['Ana', 8, '2026-01-13', 16, null]]
     }, {
         nom: 'notes (Trimestre 2)',
@@ -152,10 +152,14 @@ test('iPad (WebKit) : Albert interroge le tableur coché sans recevoir ses ligne
     assert.ok(requetes[0].tools.some(o => o.function.name === 'tableur'));
     assert.match(requetes[0].messages[0].content, /"notes"/);
     assert.ok(seconde.includes('11,5'));
-    /* Ni la question ni la fiche de lecture n'envoient de nom d'élève. */
-    for (const envoi of [premiere, seconde, ...guides.map(g => JSON.stringify(g))]) {
+    /* La question n'envoie aucun nom d'élève. */
+    for (const envoi of [premiere, seconde]) {
         assert.doesNotMatch(envoi, /Zoé|Léo|Tom/);
     }
+    /* Une seule fiche demandée à Albert, celle du PDF : la page écrit celle du tableur. */
+    assert.strictEqual(guides.length, 1);
+    assert.ok(!JSON.stringify(guides[0]).includes('notes'));
+    assert.ok(await page.evaluate(() => bibliotheque.find(d => d.nom === 'notes.csv').guide.resume));
     const etat = await page.evaluate(() => {
         const recherches = conversation.at(-1).recherches;
         const premier = Albert.passagesSources([bibliotheque.find(d => d.nom === 'programme.pdf')])[0];
@@ -204,4 +208,51 @@ test('iPad (WebKit) : le graphique du résultat se dessine sous la réponse, mê
     await demander(page, 'Trace les moyennes par classe.');
     await page.waitForSelector('#conversation svg[aria-roledescription=xychart], #fil svg[aria-roledescription=xychart], main svg[aria-roledescription=xychart]', { timeout: 10000 });
     assert.strictEqual(await page.locator('.erreur-diagramme').count(), 0);
+});
+
+test('iPad (WebKit) : cellules fusionnées, feuille masquée, formule sans valeur et durées d\'un classeur', async (t) => {
+    const { page } = await lancer(t);
+    const tables = await page.evaluate(async () => {
+        const fichier = (nom, entrees) => new File([Rendu.zip(entrees.map(([n, x]) => ({ nom: n, octets: new TextEncoder().encode(x) })))], nom);
+        const ns = 'xmlns="http://schemas.openxmlformats.org/spreadsheetml/2006/main"';
+        const texte = (r, v) => '<c r="' + r + '" t="inlineStr"><is><t>' + v + '</t></is></c>';
+        const feuille = (contenu, suite = '') => '<worksheet ' + ns + '><sheetData>' + contenu + '</sheetData>' + suite + '</worksheet>';
+        const excel = fichier('f.xlsx', [
+            ['xl/workbook.xml', '<workbook ' + ns + ' xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"><sheets><sheet name="Notes" r:id="r1"/><sheet name="Secret" state="hidden" r:id="r2"/></sheets></workbook>'],
+            ['xl/_rels/workbook.xml.rels', '<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="r1" Type="http://x/worksheet" Target="worksheets/a.xml"/><Relationship Id="r2" Type="http://x/worksheet" Target="worksheets/b.xml"/></Relationships>'],
+            ['xl/styles.xml', '<styleSheet ' + ns + '><numFmts><numFmt numFmtId="164" formatCode="[h]:mm"/></numFmts><cellXfs><xf numFmtId="0"/><xf numFmtId="164"/><xf numFmtId="46"/></cellXfs></styleSheet>'],
+            ['xl/worksheets/a.xml', feuille('<row>' + texte('A1', 'Classe') + texte('B1', 'Note') + texte('C1', 'Double') + texte('D1', 'Heures') + '</row>'
+                + '<row>' + texte('A2', '3A') + '<c r="B2"><v>10</v></c><c r="C2"><v>20</v></c><c r="D2" s="1"><v>1.5</v></c></row>'
+                + '<row><c r="B3"><v>18</v></c><c r="C3"><f>B3*2</f></c><c r="D3" s="2"><v>0.3125</v></c></row>', '<mergeCells><mergeCell ref="A2:A3"/></mergeCells>')],
+            ['xl/worksheets/b.xml', feuille('<row>' + texte('A1', 'Nom') + '</row><row>' + texte('A2', 'Zoé') + '</row>')]
+        ]);
+        const o = 'urn:oasis:names:tc:opendocument:xmlns:';
+        const cellule = (v, suite = '') => '<table:table-cell office:value-type="string"' + suite + '><text:p>' + v + '</text:p></table:table-cell>';
+        const note = v => '<table:table-cell office:value-type="float" office:value="' + v + '"/>';
+        const ods = fichier('f.ods', [['content.xml', '<office:document-content xmlns:office="' + o + 'office:1.0" xmlns:table="' + o + 'table:1.0" xmlns:text="' + o + 'text:1.0" xmlns:style="' + o + 'style:1.0">'
+            + '<office:automatic-styles><style:style style:name="m" style:family="table"><style:table-properties table:display="false"/></style:style></office:automatic-styles>'
+            + '<table:table table:name="Notes"><table:table-row>' + cellule('Classe') + cellule('Note') + cellule('Double') + '</table:table-row>'
+            + '<table:table-row>' + cellule('3A', ' table:number-rows-spanned="2"') + note(10) + note(20) + '</table:table-row>'
+            + '<table:table-row><table:covered-table-cell/>' + note(18) + '<table:table-cell table:formula="of:=[.B3]*2"/></table:table-row></table:table>'
+            + '<table:table table:name="Secret" table:style-name="m"><table:table-row>' + cellule('Nom') + '</table:table-row><table:table-row>' + cellule('Zoé') + '</table:table-row></table:table>'
+            + '<table:table table:name="file:///home/x/y.ods"><table:table-source/><table:table-row>' + cellule('Nom') + '</table:table-row><table:table-row>' + cellule('Zoé') + '</table:table-row></table:table>'
+            + '</office:document-content>']]);
+        const lire = async f => Tableur.tables([{ nom: f.name, texte: await Tableur.lireClasseur(f) }]);
+        return [await lire(excel), await lire(ods)];
+    });
+    for (const [classeur, largeur] of [[tables[0], 4], [tables[1], 3]]) {
+        assert.strictEqual(classeur.length, 1);
+        assert.deepStrictEqual(classeur[0].lignes, [['3A', 10, 20, 36], ['3A', 18, null, 7.5]].map(l => l.slice(0, largeur)));
+        assert.strictEqual(classeur[0].colonnes[2].ignorees.length, 1);
+    }
+});
+
+test('iPad (WebKit) : un tableur refusé n\'est pas annoncé dans la bibliothèque', async (t) => {
+    const { page } = await lancer(t);
+    await deposer(page, [NOTES_CSV]);
+    await page.evaluate(() => $('bibliotheque').close());
+    await page.setInputFiles('#fichier', [{ name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from('a;b\n' + '1;2\n'.repeat(250001)) }]);
+    await page.waitForFunction(() => !depotEnCours && $('etat').textContent);
+    assert.strictEqual(await page.textContent('#etat'), await page.evaluate(() => t('erreur.tableur-long')));
+    assert.ok(!(await page.evaluate(() => document.body.innerText.includes(t('toast.tableur-bibliotheque', { nom: 'notes.csv' })))));
 });

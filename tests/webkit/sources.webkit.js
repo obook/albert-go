@@ -16,7 +16,7 @@ const { test } = require('node:test');
 const assert = require('node:assert');
 const path = require('node:path');
 const { webkit, devices } = require('playwright');
-const { SAFARI_ANCIEN, servir, ouvrir, recharger } = require('./outils.js');
+const { SAFARI_ANCIEN, servir, ouvrir, recharger, refuser } = require('./outils.js');
 
 test("iPad (WebKit) : la fiche de lecture d'une source s'ouvre par son nom et sa question arrive dans la saisie", async (t) => {
     const serveur = await servir();
@@ -31,7 +31,7 @@ test("iPad (WebKit) : la fiche de lecture d'une source s'ouvre par son nom et sa
     const guide = { resume: 'Le **programme** de physique-chimie.', themes: ['Énergie'], questions: ['Que dit le programme ?'] };
     await contexte.route((url) => url.origin !== origine, (route) => (route.request().url().endsWith('/chat/completions')
         ? route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: JSON.stringify(guide) }, finish_reason: 'stop' }] } })
-        : route.abort()));
+        : refuser(route)));
     await contexte.addInitScript(SAFARI_ANCIEN);
     await contexte.addInitScript(() => {
         localStorage.setItem('albert-go.cle', 'sk-test');
@@ -75,7 +75,7 @@ test("iPad (WebKit) : 'Modifier la source' remplace son texte et son nom sans la
     /* Albert simulé : chaque fiche reprend le texte lu entre ses balises, pour voir laquelle est gardée. */
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
-            return route.abort();
+            return refuser(route);
         }
         const lu = route.request().postDataJSON().messages.at(-1).content.match(/<(document-[0-9a-f]{16})>\n([\s\S]*)\n<\/\1>/)[2];
         return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ resume: lu, themes: [], questions: [] }) } }] } });
@@ -132,7 +132,7 @@ test("iPad (WebKit) : le crayon donne un titre à une source, sans rien renvoyer
     let appels = 0;
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
-            return route.abort();
+            return refuser(route);
         }
         appels++;
         return route.fulfill({ json: { choices: [{ message: { content: JSON.stringify({ resume: 'Fiche.', themes: [], questions: [] }) } }] } });
@@ -211,7 +211,7 @@ test("iPad (WebKit) : un texte collé devient une source cochée et une réponse
     /* Albert simulé : une fiche de lecture en JSON, sinon une réponse. */
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
-            return route.abort();
+            return refuser(route);
         }
         const fiche = !!route.request().postDataJSON().response_format;
         const contenu = fiche ? JSON.stringify({ resume: 'Les volcans.', themes: [], questions: [] }) : 'Un volcan effusif émet de la lave fluide.';

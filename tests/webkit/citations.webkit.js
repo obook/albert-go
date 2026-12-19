@@ -15,7 +15,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { webkit, devices } = require('playwright');
-const { SAFARI_ANCIEN, servir, ouvrir } = require('./outils.js');
+const { SAFARI_ANCIEN, servir, ouvrir, refuser } = require('./outils.js');
 
 test("iPad (WebKit) : un numéro de passage cité ouvre le passage sous la réponse", async (t) => {
     const serveur = await servir();
@@ -30,7 +30,7 @@ test("iPad (WebKit) : un numéro de passage cité ouvre le passage sous la répo
     const consignes = [];
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
-            return route.abort();
+            return refuser(route);
         }
         const fiche = !!route.request().postDataJSON().response_format;
         if (!fiche) {
