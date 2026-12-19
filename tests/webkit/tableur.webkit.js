@@ -267,7 +267,8 @@ test('iPad (WebKit) : le rappel du tableur suit chaque question sans entrer dans
     const { page, requetes } = await lancer(t, [
         appelTableur({ calculs: [{ fonction: 'compte' }] }), { content: 'Il y a 4 élèves.' },
         { content: 'Il y a 5 élèves sous 10.' },
-        { content: 'Avec plaisir.' }
+        { content: 'Avec plaisir.' },
+        { content: 'Elle commence en 1789.' }
     ]);
     const rappel = await page.evaluate(() => t('tableur.rappel'));
     await deposer(page, [NOTES_CSV]);
@@ -284,6 +285,10 @@ test('iPad (WebKit) : le rappel du tableur suit chaque question sans entrer dans
 
     /* Aucun chiffre : rien à signaler. */
     await demander(page, 'Merci');
+    assert.strictEqual(await page.locator('#fil .sans-tableur').count(), 1);
+
+    /* Un chiffre sans rapport avec le tableur coché : rien non plus. */
+    await demander(page, 'En quelle année la Révolution ?');
     assert.strictEqual(await page.locator('#fil .sans-tableur').count(), 1);
 });
 

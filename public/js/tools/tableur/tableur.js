@@ -44,6 +44,19 @@ const MOTS_CLASSANTS = [
 /* Le titre entier : "Classe 2", "Statut du dossier", mais pas "Classe 3A - Professeur". */
 const CLASSANTE = new RegExp('^(' + MOTS_CLASSANTS + ')s?( ?\\d+)?( (de|du|des|of|del|der|des) .*| d\\W.*)?$');
 
+/** Mots d'une question sur un tableur, dans les quatre langues et sans accent. Pas "sommes", "media" ni "mean", trop courants ailleurs. */
+const MOTS_TABLEUR = new RegExp('(^|[^a-z])(' + [
+    'combien', 'moyennes?', 'medianes?', 'somme', 'total', 'totaux', 'effectifs?', 'tableurs?', 'tableaux?', 'colonnes?', 'fichiers?',
+    'how many', 'average', 'median', 'sum', 'spreadsheets?', 'columns?',
+    'cuant[oa]s', 'promedio', 'mediana', 'suma', 'hojas?', 'tablas?', 'columnas?',
+    'wie viele', 'durchschnitt', 'mittelwert', 'summe', 'gesamt', 'tabellen?', 'spalten?', 'datei'
+].join('|') + ')([^a-z]|$)');
+
+/** Mots d'un texte, sans accent ni s final : au moins taille lettres, ou un code comme 3B. */
+const motsDe = (texte, taille) => (simplifier(texte).match(/[\p{L}\p{N}]+/gu) || [])
+    .filter(mot => (mot.length >= taille && /\p{L}/u.test(mot)) || /^\d+\p{L}+$|^\p{L}+\d+$/u.test(mot))
+    .map(mot => mot.replace(/s$/, ''));
+
 /** Moyenne au centième, ou à trois chiffres sous 1 : le modèle recopie toutes les décimales qu'il reçoit. */
 const arrondir = v => Number(Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3));
 
@@ -539,6 +552,33 @@ Object.assign(Tableur, {
         const valeurs = this.distinctes(table, rang);
         return valeurs.length > 0 && valeurs.length <= this.VALEURS_MAX && valeurs.every(v => v.length <= 40)
             && table.lignes.filter(l => l[rang] !== null).length >= 2 * valeurs.length;
+    },
+
+    /**
+     * Dit si un échange parle du tableur : mot de calcul, titre, nom de table, courte valeur d'une case,
+     * ou réponse qui reprend les mots d'un échange où il a été lu ("Et sous 10 ?").
+     *
+     * @param {Object[]} tables - Tables de Tableur.tables.
+     * @param {string} echange - Question et réponse.
+     * @param {string} reponse - Réponse seule.
+     * @param {string} dejaLu - Questions et réponses précédentes où le tableur a été lu.
+     * @returns {boolean}
+     */
+    concerne(tables, echange, reponse, dejaLu) {
+        if (MOTS_TABLEUR.test(simplifier(echange))) {
+            return true;
+        }
+        const lus = new Set(motsDe(dejaLu, 5));
+        if (motsDe(reponse, 5).some(mot => lus.has(mot))) {
+            return true;
+        }
+        const cherches = new Set(motsDe(echange, 3));
+        const present = (texte, taille) => motsDe(texte, taille).some(mot => cherches.has(mot));
+        /* Case de plus de trois mots : une remarque, dont les mots courants se retrouvent partout. */
+        const courte = valeur => typeof valeur === 'string' && valeur.split(/\s+/).length <= 3;
+        return tables.some(table => present(table.nom, 4)
+            || table.colonnes.some(colonne => present(colonne.nom, 4))
+            || table.lignes.some(ligne => ligne.some(valeur => courte(valeur) && present(valeur, 3))));
     },
 
     /**

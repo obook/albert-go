@@ -368,6 +368,23 @@ test('groupes : les ex aequo du premier rang sont rendus', () => {
     assert.deepStrictEqual(r.lignes.map(l => l[0]), ['3A', '3B']);
 });
 
+test('concerne : un chiffre donné sans lire le tableur, seulement si l\'échange en parle', () => {
+    const lu = 'Combien d\'élèves ?\nIl y a 5 élèves.';
+    const parle = (question, reponse, dejaLu = '') => Tableur.concerne(NOTES, question + '\n' + reponse, reponse, dejaLu);
+    for (const [question, reponse] of [['En quelle année la Révolution ?', 'Elle commence en 1789.'], ['Que fait 12 x 12 ?', '144'], ['Parle-moi de Mars.', 'Mars a 2 lunes.'], ['Quel jour sommes-nous ?', 'Le 19.']]) {
+        assert.strictEqual(parle(question, reponse), false, question);
+        /* Après une vraie lecture, changer de sujet ne déclenche rien non plus. */
+        assert.strictEqual(parle(question, reponse, lu), false, question);
+    }
+    /* Colonne, classe, nom d'élève, calcul, compte, fichier. */
+    for (const [question, reponse] of [['Quelles sont les notes ?', '12 et 8.'], ['Et en 3B ?', '11'], ['Et Zoé ?', '12,5'], ['Quelle est la moyenne ?', '11,4'],
+        ['Combien sont-ils ?', 'Ils sont 5.'], ['Que dit le tableau ?', '5 lignes.'], ['How many pupils?', '5'], ['¿Cuántos alumnos?', '5'], ['Wie viele Schüler?', '5']]) {
+        assert.strictEqual(parle(question, reponse), true, question);
+    }
+    /* Suite d'une question sur le tableur : la réponse reprend ses mots. */
+    assert.strictEqual(parle('Et sous 10 ?', 'Il y a 2 élèves.', lu), true);
+});
+
 test('interroger : sans colonnes ni calculs, un compte et pas de lignes', () => {
     const r = Tableur.interroger(NOTES, { filtres: [{ colonne: 'Classe', op: '=', valeur: '3B' }] }, 'fr');
     assert.deepStrictEqual([r.entetes, r.lignes], [['compte'], [[3]]]);

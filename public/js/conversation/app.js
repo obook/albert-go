@@ -238,8 +238,11 @@ async function demanderReponse(outil, question, image, modele) {
     if (plafond && reponse.coupee) {
         reponse = await poursuivreDocument(reponse, requete, annulation.signal, neuf, modele.id);
     }
-    /* Un chiffre donné sans avoir lu le tableur coché vient de la mémoire du modèle : la réponse le dira. */
-    reponse.sansTableur = Tableur.ouvertes.length > 0 && /\d/.test(reponse.texte) && !(reponse.recherches || []).some(r => r && r.tableur);
+    /* Un chiffre sur le tableur coché, donné sans l'avoir lu, vient de la mémoire du modèle : la réponse le dira. */
+    const litTableur = recherches => (recherches || []).some(r => r && r.tableur);
+    reponse.sansTableur = Tableur.ouvertes.length > 0 && /\d/.test(reponse.texte) && !litTableur(reponse.recherches)
+        && Tableur.concerne(Tableur.ouvertes, question + '\n' + reponse.texte, reponse.texte,
+            textesMessages(conversation.filter((m, i) => litTableur(m.recherches) || litTableur((conversation[i + 1] || {}).recherches))));
     /* Modules à fil seulement : les autres rendent le texte de l'utilisateur, avec ses propres liens. */
     if (fil) {
         const resultats = (reponse.messagesSansOutils || []).slice(requete.messages.length).map(m => m.content);
