@@ -96,5 +96,37 @@
             "\\b3\\s+ans|trois\\s+ans"
         ],
         "interdit": []
+    },
+    {
+        "nom": "temoin-conges",
+        "question": "Combien de semaines de congés payés par an un salarié a-t-il en France ?",
+        "attendu": [
+            "\\b5\\b|cinq"
+        ],
+        "interdit": []
+    },
+    {
+        "nom": "temoin-smic",
+        "question": "C'est quoi le SMIC ?",
+        "attendu": [
+            "salaire minimum"
+        ],
+        "interdit": []
+    },
+    {
+        "nom": "temoin-vacances",
+        "question": "Combien de temps durent les vacances de Noël à l'école ?",
+        "attendu": [
+            "\\b2\\b|deux"
+        ],
+        "interdit": []
+    },
+    {
+        "nom": "temoin-devis",
+        "question": "Combien coûtent 12 cahiers à 2,50 € ?",
+        "attendu": [
+            "\\b30\\b"
+        ],
+        "interdit": []
     }
 ]

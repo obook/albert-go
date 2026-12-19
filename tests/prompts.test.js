@@ -33,3 +33,12 @@ test('consignes : un fichier par langue pour chaque consigne, revue et compléme
     }
     assert.deepStrictEqual(manquants, []);
 });
+
+test('discuter : numéros d\'aide dans les quatre langues', () => {
+    for (const langue of ['fr', 'en', 'es', 'de']) {
+        const texte = fs.readFileSync(path.join(__dirname, '..', 'public', 'prompts', langue, 'discuter.txt'), 'utf8');
+        for (const numero of ['3114', '3018', '119', '112']) {
+            assert.ok(texte.includes(numero), langue + ' ' + numero);
+        }
+    }
+});
