@@ -54,6 +54,9 @@ test('typer : en-têtes vides ou en double, cases manquantes, nombres mêlés à
     const [table] = Tableur.tables([{ nom: 'a.csv', texte: 'Note;Note;;Remarque\n1;2;3;12\n4;5' }]);
     assert.deepStrictEqual(table.colonnes.map(c => c.nom), ['Note', 'Note (2)', 'colonne 3', 'Remarque']);
     assert.deepStrictEqual(table.lignes[1], [4, 5, null, null]);
+    /* Ni nom ni valeur : la colonne vide d'une mise en page ne sert à rien. */
+    const [aeree] = Tableur.tables([{ nom: 'c.csv', texte: 'A;;B;C\n1;;2;3' }]);
+    assert.deepStrictEqual(aeree.lignes, [[1, 2, 3]]);
     const [mele] = Tableur.tables([{ nom: 'b.csv', texte: 'A;B\n1;x\ndouze;y' }]);
     assert.deepStrictEqual(mele.lignes, [['1', 'x'], ['douze', 'y']]);
 });
@@ -65,4 +68,21 @@ test('tables : une par feuille, noms distincts, rien pour un fichier vide', () =
     ]);
     assert.deepStrictEqual(tables.map(t => t.nom), ['notes (T1)', 'notes (T2)', 'x', 'x (2)']);
     assert.deepStrictEqual(tables[0].lignes, [['a;b', 12.5]]);
+});
+
+test('typer : erreurs de formule et notation scientifique, mais la classe 3E1 reste du texte', () => {
+    const [table] = Tableur.tables([{ nom: 'a.csv', texte: 'Taux;Charge;Classe\n#DIV/0!;1.6E-19;3E1\n0,5;2;5E2' }]);
+    assert.deepStrictEqual(table.colonnes.map(c => c.type), ['nombre', 'nombre', 'texte']);
+    assert.deepStrictEqual(table.lignes, [[null, 1.6e-19, '3E1'], [0.5, 2, '5E2']]);
+    assert.deepStrictEqual(table.colonnes[0].ignorees, ['#DIV/0!']);
+});
+
+test('formatDate : dates et heures d\'un .xlsx, pas les nombres', () => {
+    assert.deepStrictEqual([14, 20, 22].map(n => Tableur.formatDate(n)), [true, true, true]);
+    assert.deepStrictEqual([0, 2, 9, 44].map(n => Tableur.formatDate(n)), [false, false, false, false]);
+    assert.strictEqual(Tableur.formatDate(164, '[$-40C]d mmm yyyy;@'), true);
+    assert.strictEqual(Tableur.formatDate(164, 'hh:mm'), true);
+    assert.strictEqual(Tableur.formatDate(164, '#,##0.00 "dollars"'), false);
+    assert.strictEqual(Tableur.formatDate(164, '[Red]0.0\\ \\d'), false);
+    assert.strictEqual(Tableur.formatDate(164, 'General'), false);
 });
