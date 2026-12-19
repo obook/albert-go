@@ -98,8 +98,14 @@ test('messageErreur : autre poste refusé par le serveur hors kiosque', () => {
     assert.match(Albert.messageErreur(403, { detail: 'x', reseau: 'refuse' }), /session kiosque/);
 });
 
-test('messageErreur : quota', () => {
-    assert.match(Albert.messageErreur(429, null), /Quota/);
+test('messageErreur : quota, avec la limite atteinte quand Albert la nomme', () => {
+    assert.strictEqual(Albert.messageErreur(429, null), 'Quota atteint, réessayez dans une minute...');
+    assert.strictEqual(Albert.messageErreur(429, { detail: '128000 input tokens per minute exceeded (remaining: 0).' }), 'Quota TPM atteint, réessayez dans une minute...');
+    assert.strictEqual(Albert.messageErreur(429, { error: { message: '50 requests per minute exceeded (remaining: 0).' } }), 'Quota RPM atteint, réessayez dans une minute...');
+    /* Attendre une minute n'y changerait rien. */
+    for (const detail of ['1000 requests per day exceeded', '5000000 input tokens per day exceeded']) {
+        assert.strictEqual(Albert.messageErreur(429, { detail }), 'Quota du jour atteint, réessayez demain.');
+    }
 });
 
 test('messageErreur : Albert injoignable derrière le serveur', () => {
