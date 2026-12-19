@@ -57,17 +57,17 @@ Object.assign(Albert, {
         return (bloc ? bloc[1] : texte).trim();
     },
 
-    /** Page d'accueil d'un site de l'État : domaine réservé, sans page précise à inventer. */
-    ACCUEIL_ETAT: /^https?:\/\/([^/]+\.)?(gouv|service-public|education)\.fr\/?$/i,
+    /** Page d'accueil d'un site de l'État, passée par formeLien : domaine réservé, sans page précise à inventer. */
+    ACCUEIL_ETAT: /^([^/?]+\.)?(gouv|service-public|education)\.fr$/,
 
     /**
-     * Adresses http(s) d'un texte en Markdown, dans l'ordre.
+     * Adresses d'un texte en Markdown, dans l'ordre : http(s)://... ou www..., que la page rend cliquables.
      *
      * @param {string} texte - Texte où chercher.
      * @returns {string[]} Adresses, sans la ponctuation ni la parenthèse qui les ferment.
      */
     liens(texte) {
-        return (texte.match(/https?:\/\/[^\s<>"`\]]+/gi) || []).map((brut) => {
+        return (texte.match(/(?:https?:\/\/|\bwww\.)[^\s<>"`[\]{}\u00ab\u00bb\u201c\u201d\u2026]+/gi) || []).map((brut) => {
             /* "[a](https://a.fr/x),[b](...)" : l'adresse s'arrête à la parenthèse qu'elle n'a pas ouverte. */
             let ouvertes = 0;
             let fin = 0;
@@ -79,7 +79,12 @@ Object.assign(Albert, {
         });
     },
 
-    /** Texte où comparer des adresses : en minuscules, "%C3%89" lu "é". */
+    /** Texte d'une réponse sans son code : blocs, puis accents graves, fermés par autant qu'ils sont ouverts. */
+    prose(texte) {
+        return texte.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/(`+)([^`]|[^`][\s\S]*?[^`])\1(?!`)/g, ' ').replace(/\\([_*~()#.&-])/g, '$1');
+    },
+
+    /** Texte où comparer des adresses : en minuscules, "%C3%89" lu "é", "&amp;" lu "&". */
     texteLisible(texte) {
         return texte.replace(/(?:%[0-9a-f]{2})+/gi, (code) => {
             try {
@@ -88,7 +93,7 @@ Object.assign(Albert, {
                 /* Encodage coupé : comparé tel quel. */
                 return code;
             }
-        }).toLowerCase();
+        }).replace(/&amp;/g, '&').normalize('NFC').toLowerCase();
     },
 
     /**
@@ -102,20 +107,43 @@ Object.assign(Albert, {
     },
 
     /**
-     * Indique si un texte contient une adresse entière, avec ou sans protocole : un annuaire ou
-     * un utilisateur écrit souvent "www.lycee-x.fr".
-     *
-     * Recherche directe : une expression régulière des domaines prenait deux minutes sur une grosse source.
+     * Indique si l'adresse trouvée entre deux rangs d'un texte y est entière : ni le début d'une
+     * autre adresse, ni la fin d'un autre domaine. Une page fournie vaut aussi pour l'accueil de son site.
      *
      * @param {string} texte - Texte passé par texteLisible.
-     * @param {string} forme - Adresse passée par formeLien.
-     * @returns {boolean} false si elle n'y est que le début d'une autre adresse ou la fin d'un autre domaine.
+     * @param {number} debut - Rang de son premier caractère.
+     * @param {number} fin - Rang qui suit le dernier.
+     * @param {boolean} accueil - true si l'adresse n'est qu'un domaine.
+     * @returns {boolean}
+     */
+    adresseEntiere(texte, debut, fin, accueil) {
+        const avant = texte.slice(Math.max(0, debut - 4), debut) === 'www.' ? debut - 4 : debut;
+        const suite = texte.slice(fin, fin + 10);
+        return !/[a-z0-9.@-]/.test(texte[avant - 1] || '') && ((accueil && suite.startsWith('/'))
+            || /^($|[\s<>"'`[\]{})|*#,;\u2019\u00bb\u201d\u2026]|[.:!?_~]+($|[^a-z0-9]))/.test(suite.replace(/^\/+/, '')));
+    },
+
+    /**
+     * Indique si un texte contient une adresse, avec ou sans protocole : un annuaire ou
+     * un utilisateur écrit souvent "www.lycee-x.fr".
+     *
+     * Recherche directe d'abord : une expression régulière des domaines prenait deux minutes sur une grosse source.
+     *
+     * @param {string} texte - Texte passé par texteLisible.
+     * @param {string} forme - Adresse passée par formeLien, jamais vide.
+     * @returns {boolean}
      */
     contientAdresse(texte, forme) {
+        const accueil = !/[/?]/.test(forme);
         for (let i = texte.indexOf(forme); i >= 0; i = texte.indexOf(forme, i + 1)) {
-            const debut = texte.slice(Math.max(0, i - 4), i) === 'www.' ? i - 4 : i;
-            const apres = texte.slice(i + forme.length, i + forme.length + 10).replace(/^\/+/, '');
-            if (!/[a-z0-9.@-]/.test(texte[debut - 1] || '') && /^($|[\s<>"'`\])|*#\u2019]|[.,;:!?_~]+($|[^a-z0-9]))/.test(apres)) {
+            if (this.adresseEntiere(texte, i, i + forme.length, accueil)) {
+                return true;
+            }
+        }
+        /* Un PDF coupe une longue adresse en fin de ligne : la même, avec des retours à la ligne entre ses caractères. */
+        const motif = new RegExp([...forme].map(c => c.replace(/[\\^$.*+?()[\]{}|]/g, '\\$&')).join('(?:[ \\t\\r\\f]*\\n[ \\t]*)?'), 'g');
+        for (let trouve = motif.exec(texte); trouve; trouve = motif.exec(texte)) {
+            if (this.adresseEntiere(texte, trouve.index, motif.lastIndex, accueil)) {
                 return true;
             }
         }
@@ -125,20 +153,19 @@ Object.assign(Albert, {
     /**
      * Adresses d'une réponse que rien n'a fournies : le modèle les a écrites de mémoire.
      *
-     * Le code est ignoré, comme les images de Commons, contrôlées à part (rendu/images.js),
-     * et les pages d'accueil de l'État.
+     * Le code est ignoré, comme les pages d'accueil de l'État.
      *
      * @param {string} texte - Réponse en Markdown.
      * @param {string[]} connus - Textes qui font foi : consigne, sources, questions, résultats d'outils.
      * @returns {string[]} Adresses sans doublon, telles que le modèle les a écrites.
      */
     liensInconnus(texte, connus) {
-        const prose = texte.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/`[^`\n]*`/g, ' ');
         const vus = new Map();
-        for (const lien of this.liens(prose)) {
-            const image = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(lien);
-            if (!image && !this.ACCUEIL_ETAT.test(lien) && !vus.has(this.formeLien(lien))) {
-                vus.set(this.formeLien(lien), lien);
+        for (const lien of this.liens(this.prose(texte))) {
+            const forme = this.formeLien(lien);
+            /* "https://..." n'est pas une adresse. */
+            if (/[^.]\.[^.]/.test(forme) && !this.ACCUEIL_ETAT.test(forme) && !vus.has(forme)) {
+                vus.set(forme, lien);
             }
         }
         if (!vus.size) {
@@ -156,22 +183,25 @@ Object.assign(Albert, {
     /**
      * Liens à signaler sous une réponse.
      *
-     * Les réponses précédentes font foi, sauf pour les liens déjà signalés : répétés, ils
-     * restent inventés, tant que l'utilisateur ou un outil ne les a pas donnés.
+     * Questions et réponses précédentes font foi, sauf pour un lien déjà signalé : le répéter, ou
+     * demander s'il est juste, ne le prouve pas. Il faut alors une source ou un résultat d'outil.
      *
      * @param {string} texte - Réponse en Markdown.
-     * @param {Object[]} envoyes - Messages de la demande, résultats des outils compris.
+     * @param {string[]} preuves - Consigne système, sources comprises, et résultats des outils de cette demande.
      * @param {Object[]} conversation - Messages de la conversation, avec leurs traces (recherches).
-     * @returns {string[]} Adresses, les nouvelles d'abord.
+     * @param {function(string): boolean} [controle] - Dit si la page contrôle déjà ce lien elle-même (images de Commons).
+     * @returns {string[]} Adresses, dans l'ordre de la réponse.
      */
-    liensNonVerifies(texte, envoyes, conversation) {
-        const texteDe = m => (typeof m.content === 'string' ? m.content : (m.content || []).map(p => p.text || '').join('\n'));
-        const messages = [...envoyes, ...conversation];
-        const surs = messages.filter(m => m.role !== 'assistant').map(texteDe);
-        const reponses = messages.filter(m => m.role === 'assistant').map(texteDe);
-        const signales = new Set(conversation.flatMap(m => m.recherches || []).flatMap(r => (r && r.liens) || []).map(l => this.formeLien(l)));
-        return [...this.liensInconnus(texte, [...surs, ...reponses]),
-            ...(signales.size ? this.liensInconnus(texte, surs).filter(l => signales.has(this.formeLien(l))) : [])];
+    liensNonVerifies(texte, preuves, conversation, controle = () => false) {
+        const traces = conversation.flatMap(m => m.recherches || []).filter(Boolean);
+        const signales = new Set(traces.flatMap(r => r.liens || []).map(l => this.formeLien(l)));
+        const surs = [...preuves, ...traces.flatMap(r => r.sources || []).map(s => s.url)];
+        const echanges = conversation.map(m => (m.role === 'assistant' ? this.prose(m.content) : m.content));
+        const inconnus = new Set(this.liensInconnus(texte, [...surs, ...echanges]).map(l => this.formeLien(l)));
+        return this.liensInconnus(texte, surs).filter((l) => {
+            const forme = this.formeLien(l);
+            return (inconnus.has(forme) || signales.has(forme)) && !controle(l);
+        });
     },
 
     /**

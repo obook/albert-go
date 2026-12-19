@@ -240,7 +240,17 @@ async function demanderReponse(outil, question, image, modele) {
     }
     /* Modules à fil seulement : les autres rendent le texte de l'utilisateur, avec ses propres liens. */
     if (fil) {
-        reponse.liens = Albert.liensNonVerifies(reponse.texte, reponse.messagesSansOutils || requete.messages, conversation);
+        const resultats = (reponse.messagesSansOutils || []).slice(requete.messages.length).map(m => m.content);
+        /* Réponse avec Internet : la page cherche elle-même les images de Commons et dit celles qui manquent (images.js). */
+        const images = reglages.recherche && avecImages(reponse.recherches);
+        reponse.liens = Albert.liensNonVerifies(reponse.texte, [texteConsigne || '', ...resultats], conversation, (lien) => {
+            try {
+                return images && Boolean(Recherche.fichierCommons(lien));
+            } catch (err) {
+                /* Adresse mal encodée : pas une image connue. */
+                return false;
+            }
+        });
     }
     reponse.mesure = Albert.mesurer({
         caracteres: caracteres,
