@@ -170,10 +170,33 @@ function avecRappel(messages, cherche) {
         reglages.calendrier ? t('calendrier.rappel') : '',
         /* Sans lui, le modèle moyen n'appelait l'outil qu'une fois sur sept (mesuré le 13/10/2026). */
         reglages.calcul ? t('calcul.rappel') : ''].filter(Boolean).join('\n');
-    if (messages[0] && messages[0].role === 'system') {
-        return [{ role: 'system', content: messages[0].content + '\n' + rappel }, ...messages.slice(1)];
+    const suite = avecRappelTableur(messages);
+    if (suite[0] && suite[0].role === 'system') {
+        return [{ role: 'system', content: suite[0].content + '\n' + rappel }, ...suite.slice(1)];
     }
-    return [{ role: 'system', content: rappel }, ...messages];
+    return [{ role: 'system', content: rappel }, ...suite];
+}
+
+/**
+ * Ajoute à la dernière question le rappel d'interroger le tableur, s'il y en a un d'ouvert.
+ *
+ * Dans la consigne, il ne suffit pas : à partir de la troisième question, Medium imitait ses réponses
+ * précédentes, qui ne montrent pas l'appel, et inventait les chiffres (0 appel sur 12, contre 12 sur 12
+ * avec le rappel dans la question ; tool_choice n'y change rien). Mesuré le 19/12/2026.
+ *
+ * @param {Array<Object>} messages - Messages de la demande.
+ * @returns {Array<Object>} Copie avec le rappel, ou les messages tels quels.
+ */
+function avecRappelTableur(messages) {
+    const rang = messages.findLastIndex(m => m.role === 'user');
+    if (rang < 0 || !reglages.tableur || typeof Tableur === 'undefined' || !Tableur.ouvertes.length) {
+        return messages;
+    }
+    const question = messages[rang];
+    const rappel = t('tableur.rappel');
+    /* Question avec une image : son contenu est une liste de parties. */
+    const content = typeof question.content === 'string' ? question.content + '\n\n' + rappel : [...question.content, { type: 'text', text: rappel }];
+    return messages.map((m, i) => (i === rang ? { ...m, content } : m));
 }
 
 /**

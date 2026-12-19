@@ -610,6 +610,13 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         actions.append(boutonLire(contenu, langue));
     }
     carte.append(contenu);
+    /* Un tableur était coché, Albert ne l'a pas interrogé : visible sans clic. */
+    if ((recherches || []).some(r => r && r.sansTableur)) {
+        const note = document.createElement('p');
+        note.className = 'note sans-tableur';
+        note.textContent = t('reponse.sans-tableur');
+        carte.append(note);
+    }
     /* Liens écrits de mémoire : nommés sans clic, et sans les rendre cliquables une seconde fois. */
     const inconnus = (recherches || []).find(r => r && r.liens);
     if (inconnus) {
@@ -665,7 +672,7 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         carte.append(note);
         actions.append(boutonTrace(note, ICONES.bibliotheque, t('reponse.bibliotheque')));
     }
-    const cherchees = (recherches || []).filter(r => r && !r.image_commons && !r.bibliotheque && !r.mesure && !r.liens
+    const cherchees = (recherches || []).filter(r => r && !r.image_commons && !r.bibliotheque && !r.mesure && !r.liens && !r.sansTableur
         && !Object.keys(OUTILS_LOCAUX).some(nom => r[nom]));
     if (cherchees.length) {
         const note = elementRecherches(cherchees);
