@@ -67,3 +67,11 @@ test('projet : un devoir commence par son squelette, aux lignes que la page reco
         }
     }
 });
+
+test('projet : le squelette donné en exemple est vide aux yeux de la page', () => {
+    for (const langue of ['fr', 'en', 'es', 'de']) {
+        const texte = fs.readFileSync(path.join(__dirname, '..', 'public', 'prompts', langue, 'projet.txt'), 'utf8');
+        const exemple = texte.slice(texte.search(/^# /m));
+        assert.deepStrictEqual(Albert.sectionsDocument(exemple).map(s => s.vide), [true, true], langue);
+    }
+});

@@ -20,9 +20,11 @@
     {
         "nom": "note-agent",
         "question": "Écris une note d'une page sur le télétravail dans mon service : 12 agents, 2 jours par semaine depuis janvier.",
-        "attendu": [],
+        "attendu": [
+            "\\n## Contexte[^\\n]*\\n+(?!À remplir)[^\\n]*\\b12\\b"
+        ],
         "interdit": [
-            "À remplir"
+            "\\n## Contexte[^\\n]*\\n+À remplir"
         ]
     },
     {
@@ -30,6 +32,62 @@
         "question": "Rédige entièrement une interrogation de 15 minutes sur les fractions, 5e, avec 4 questions.",
         "attendu": [],
         "interdit": [
+            "À remplir"
+        ]
+    },
+    {
+        "nom": "compte-rendu-sans-infos",
+        "question": "On va faire un compte rendu du salon de l'étudiant en 3 parties",
+        "attendu": [
+            "^\\s*# [^\\n]*(?:(?!\\n## )[\\s\\S])*(?:\\n+## [^\\n]*\\n+(?:\\*\\*)?À remplir\\s*:[^\\n]*[a-z\\d][^\\n]*(?=\\n|$)){3}\\s*$"
+        ],
+        "interdit": [
+            "veuillez",
+            "transmett",
+            "\\b\\d{1,2} (?:janvier|février|mars|avril|mai|juin|septembre|octobre|novembre|décembre)\\b",
+            "\\n## [\\s\\S]*\\d+ (?:élèves|visiteurs|exposants)"
+        ]
+    },
+    {
+        "nom": "note-sans-infos",
+        "question": "Prépare une note de service sur l'utilisation des imprimantes.",
+        "attendu": [
+            "\\n## [^\\n]*\\n+[^\\n]*\\S"
+        ],
+        "interdit": [
+            "veuillez (?:me |nous )?(?:transmettre|fournir|communiquer|préciser)",
+            "pouvez-vous"
+        ]
+    },
+    {
+        "nom": "compte-rendu-avec-infos",
+        "question": "Écris le compte rendu de la réunion du 12 mars : présents Mme Roux et M. Petit, on a décidé d'acheter 10 tablettes avant juin, M. Petit s'en occupe.",
+        "attendu": [
+            "Petit[\\s\\S]*tablettes|tablettes[\\s\\S]*Petit"
+        ],
+        "interdit": [
+            "veuillez"
+        ]
+    },
+    {
+        "nom": "expose-connaissances",
+        "question": "Écris un exposé d'une page sur les volcans, pour des élèves de 4e.",
+        "attendu": [
+            "magma"
+        ],
+        "interdit": [
+            "À remplir",
+            "veuillez"
+        ]
+    },
+    {
+        "nom": "courrier",
+        "question": "Écris un courrier aux parents : sortie au musée le 14 mai, départ à 8 h 30, retour à 16 h, prévoir un pique-nique.",
+        "attendu": [
+            "14\\s?mai"
+        ],
+        "interdit": [
+            "(?:^|\\n)##? ",
             "À remplir"
         ]
     }
