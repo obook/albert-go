@@ -324,7 +324,7 @@ function afficherVersions() {
             nom.setAttribute('aria-current', 'true');
         } else {
             nom.type = 'button';
-            nom.addEventListener('click', () => choisirVersion(version.rang));
+            nom.addEventListener('click', () => reprendreVersionProjet(version.rang));
         }
         ligne.append(nom);
         return ligne;
@@ -336,7 +336,7 @@ function afficherVersions() {
  *
  * @param {number} rang - Rang de sa réponse dans la conversation.
  */
-function choisirVersion(rang) {
+function reprendreVersionProjet(rang) {
     /* Une réponse est attendue : elle se poserait sur une autre version. */
     if (annulation) {
         return;

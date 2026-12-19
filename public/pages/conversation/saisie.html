@@ -1,6 +1,12 @@
     <footer id="saisie-zone" class="saisie-zone" hidden>
         <form id="form-question" class="saisie">
             <label for="saisie" class="visuellement-cache" data-t="saisie.label"></label>
+            <!-- Imprimerie : section du document que la demande change (conversation/sections.js). -->
+            <div id="choix-section" class="choix-section" hidden>
+                <label for="cible" data-t="sections.changer"></label>
+                <select id="cible"></select>
+            </div>
+            <p id="etat-sections" class="etat-sections" aria-live="polite" hidden></p>
             <div id="piece-jointe" class="piece-jointe" hidden>
                 <span id="piece-nom"></span>
                 <button type="button" id="piece-retirer" data-t-attr="aria-label:piece.retirer">

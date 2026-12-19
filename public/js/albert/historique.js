@@ -142,13 +142,14 @@ Object.assign(Albert, {
      * chacune un document entier, ne partent pas.
      *
      * @param {Object[]} conversation - Messages du projet.
+     * @param {?number|string} [cible] - Section demandée (voir rappelCible), null pour tout le document.
      * @returns {Object[]} Trois messages { role, content } au plus.
      */
-    messagesProjet(conversation) {
+    messagesProjet(conversation, cible = null) {
         const messages = conversation.slice(-3).map(m => ({ role: m.role, content: m.content }));
         /* Une version existe : sans ce rappel après la demande, le modèle rend parfois la seule partie modifiée. */
         if (messages.some(m => m.role === 'assistant')) {
-            messages.at(-1).content += '\n\n' + t('demande.document-entier');
+            messages.at(-1).content += '\n\n' + this.rappelCible(messages.at(-2).content, cible);
         }
         return messages;
     },

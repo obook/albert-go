@@ -1,0 +1,94 @@
+[
+    {
+        "nom": "chimie-sans-chapitre",
+        "question": "Prépare une évaluation de chimie, 2de, 1 h, avec 1 QCM et 4 exercices de difficulté croissante.",
+        "attendu": [
+            "(?:\\n+## (?:QCM|Exercice \\d)[^\\n]*\\n+(?:\\*\\*)?À remplir\\s*:[^\\n]*[a-z\\d][^\\n]*(?=\\n|$)){5}"
+        ],
+        "interdit": [
+            "\\n\\s*(?:a\\)|1\\.)"
+        ]
+    },
+    {
+        "nom": "histoire-chapitre",
+        "question": "Évaluation d'histoire, 4e, 1 h, sur la Révolution française : un QCM, une étude de document et un paragraphe à rédiger.",
+        "attendu": [
+            "À remplir\\s*:[^\\n]*(?:1789|Bastille|\\brois?\\b|Louis XVI|droits de l|privil|états généraux|causes|Terreur|République|monarchie|Assemblée|abolition)"
+        ],
+        "interdit": []
+    },
+    {
+        "nom": "note-agent",
+        "question": "Écris une note d'une page sur le télétravail dans mon service : 12 agents, 2 jours par semaine depuis janvier.",
+        "attendu": [
+            "\\n## Contexte[^\\n]*\\n+(?!À remplir)[^\\n]*\\b12\\b"
+        ],
+        "interdit": [
+            "\\n## Contexte[^\\n]*\\n+À remplir"
+        ]
+    },
+    {
+        "nom": "tout-rediger",
+        "question": "Rédige entièrement une interrogation de 15 minutes sur les fractions, 5e, avec 4 questions.",
+        "attendu": [],
+        "interdit": [
+            "À remplir"
+        ]
+    },
+    {
+        "nom": "compte-rendu-sans-infos",
+        "question": "On va faire un compte rendu du salon de l'étudiant en 3 parties",
+        "attendu": [
+            "^\\s*# [^\\n]*(?:(?!\\n## )[\\s\\S])*(?:\\n+## [^\\n]*\\n+(?:\\*\\*)?À remplir\\s*:[^\\n]*[a-z\\d][^\\n]*(?=\\n|$)){3}\\s*$"
+        ],
+        "interdit": [
+            "veuillez",
+            "transmett",
+            "\\b\\d{1,2} (?:janvier|février|mars|avril|mai|juin|septembre|octobre|novembre|décembre)\\b",
+            "\\n## [\\s\\S]*\\d+ (?:élèves|visiteurs|exposants)"
+        ]
+    },
+    {
+        "nom": "note-sans-infos",
+        "question": "Prépare une note de service sur l'utilisation des imprimantes.",
+        "attendu": [
+            "\\n## [^\\n]*\\n+[^\\n]*\\S"
+        ],
+        "interdit": [
+            "veuillez (?:me |nous )?(?:transmettre|fournir|communiquer|préciser)",
+            "pouvez-vous"
+        ]
+    },
+    {
+        "nom": "compte-rendu-avec-infos",
+        "question": "Écris le compte rendu de la réunion du 12 mars : présents Mme Roux et M. Petit, on a décidé d'acheter 10 tablettes avant juin, M. Petit s'en occupe.",
+        "attendu": [
+            "Petit[\\s\\S]*tablettes|tablettes[\\s\\S]*Petit"
+        ],
+        "interdit": [
+            "veuillez"
+        ]
+    },
+    {
+        "nom": "expose-connaissances",
+        "question": "Écris un exposé d'une page sur les volcans, pour des élèves de 4e.",
+        "attendu": [
+            "magma"
+        ],
+        "interdit": [
+            "À remplir",
+            "veuillez"
+        ]
+    },
+    {
+        "nom": "courrier",
+        "question": "Écris un courrier aux parents : sortie au musée le 14 mai, départ à 8 h 30, retour à 16 h, prévoir un pique-nique.",
+        "attendu": [
+            "14\\s?mai"
+        ],
+        "interdit": [
+            "(?:^|\\n)##? ",
+            "À remplir"
+        ]
+    }
+]

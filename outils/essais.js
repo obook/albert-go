@@ -2,8 +2,9 @@
 /*
  * outils/essais.js
  * Banc d'essai des consignes : pose les questions d'un fichier de
- * tests/essais/ à un modèle, avec la consigne de Discussion, et compte les
- * réponses qui contiennent ce qui est attendu et rien d'interdit.
+ * tests/essais/ à un modèle, avec la consigne de Discussion (et celle
+ * d'Imprimerie pour squelette), et compte les réponses qui contiennent ce
+ * qui est attendu et rien d'interdit.
  *
  * Lancement : node outils/essais.js detresse --modele openweight-medium --fois 3
  * Options : --adresse (API au format OpenAI, llm-proxy par défaut),
@@ -27,6 +28,9 @@ const RACINE = path.join(__dirname, '..');
 
 /** Questions posées en même temps : au-delà, Albert refuse plus souvent (429). */
 const EN_PARALLELE = 4;
+
+/** Consignes de public/prompts/fr/ d'un jeu, dans l'ordre où la page les joint ; discuter.txt seul pour les autres. */
+const CONSIGNES = { squelette: ['discuter.txt', 'projet.txt'] };
 
 /**
  * Défauts d'une réponse.
@@ -112,7 +116,8 @@ async function lancer() {
         throw new Error('Jeu inconnu, au choix : ' + jeux.join(', '));
     }
     const cas = JSON.parse(fs.readFileSync(path.join(dossier, jeu + '.json'), 'utf8'));
-    const consigne = fs.readFileSync(path.join(RACINE, 'public', 'prompts', 'fr', 'discuter.txt'), 'utf8');
+    const consigne = (CONSIGNES[jeu] || ['discuter.txt'])
+        .map(nom => fs.readFileSync(path.join(RACINE, 'public', 'prompts', 'fr', nom), 'utf8')).join('\n\n');
     const essais = cas.flatMap(c => Array.from({ length: options.fois }, () => ({ cas: c })));
     const file = [...essais];
     await Promise.all(Array.from({ length: EN_PARALLELE }, async () => {

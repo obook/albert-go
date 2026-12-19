@@ -164,6 +164,7 @@ function afficherLongueurDocument() {
  * Met à jour les réglages affichés, le résumé du menu et la jauge.
  */
 function afficherReglages() {
+    afficherSections();
     afficherLongueurDocument();
     const modele = modeleActuel();
     /* Consommation de la dernière réponse, gardée avec la conversation. */

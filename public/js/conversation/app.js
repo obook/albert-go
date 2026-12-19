@@ -97,7 +97,7 @@ function messageEchec(err) {
     if (err.name === 'TimeoutError') {
         return { texte: t('erreur.timeout'), lien: null };
     }
-    /* En Imprimerie, Albert réécrit tout le document : une demande plus courte n'y change rien. */
+    /* En Imprimerie, le message conseille de ne changer qu'une section. */
     if (err.name === 'CoupureRelais' && outilActuel === 'projet') {
         return { texte: t(Albert.cleConseil('erreur.relais-coupure-imprimerie', modeleActuel().id)), lien: null };
     }
@@ -137,6 +137,7 @@ function rappeler(sens) {
     position = nouvelle;
     champ.value = position === -1 ? brouillon : historique[position];
     champ.setSelectionRange(champ.value.length, champ.value.length);
+    viserSelonDemande();
     return true;
 }
 
@@ -157,10 +158,14 @@ function memoriser(question) {
  * @param {string} question - Texte saisi, sans le fichier joint.
  * @param {?string} image - Image à montrer au modèle, ou null.
  * @param {Object} modele - Modèle qui répond : celui des réglages, ou un lecteur d'images.
+ * @param {?number|string} [cible] - Imprimerie : section demandée, 'fin' pour un ajout, null pour tout le document.
  * @returns {Promise<Object>} Réponse de Albert.repondre, avec sa mesure (Albert.mesurer).
+ * @throws {Error} Si la section demandée n'est pas dans la réponse.
  */
-async function demanderReponse(outil, question, image, modele) {
+async function demanderReponse(outil, question, image, modele, cible = null) {
     const debut = Date.now();
+    /* Lu avant l'attente : la conversation peut changer pendant ce temps. */
+    const documentEnCours = cible === null ? '' : conversation.at(-2).content;
     /* Chaque outil a sa consigne système ; seuls les modules à fil envoient aussi la conversation. */
     const fil = Albert.OUTILS[outil].fil;
     const tailles = { competences: 0 };
@@ -205,7 +210,7 @@ async function demanderReponse(outil, question, image, modele) {
         }
     }
     /* Projet : un seul document, seule sa version en cours accompagne la demande. */
-    let messages = Albert.OUTILS[outil].documents ? Albert.messagesProjet(conversation)
+    let messages = Albert.OUTILS[outil].documents ? Albert.messagesProjet(conversation, cible)
         : Albert.messagesAEnvoyer(conversation, fil ? reglages.echanges : 0);
     /* ponytail: l'image ne part qu'avec sa question ; aux tours suivants, le modèle relit sa transcription. */
     if (image) {
@@ -266,6 +271,17 @@ async function demanderReponse(outil, question, image, modele) {
         /* Imprimerie en ligne : ce qu'Albert peut écrire en une demande, premier appel et suites. */
         plafondSortie: plafond ? plafond * (Albert.SUITES_MAX + 1) : null
     });
+    /* En dernier : les liens et la mesure ne jugent que la section reçue. */
+    if (cible !== null) {
+        const section = Albert.sansGras(reponse.texte);
+        const complet = cible === 'fin'
+            ? Albert.ajouterSection(documentEnCours, section)
+            : Albert.remplacerSection(documentEnCours, cible, section);
+        if (complet === null) {
+            throw new Error(t('erreur.section-absente'));
+        }
+        reponse.texte = complet;
+    }
     return reponse;
 }
 
@@ -484,7 +500,12 @@ async function envoyer() {
         retirerEchange();
     }
 
-    const affiche = Albert.texteAffiche(question, piece);
+    /* Section visée : lue une seule fois, la liste peut changer pendant l'attente. */
+    const visee = Albert.OUTILS[outil].documents && conversation.length ? cibleActuelle : null;
+    let affiche = Albert.texteAffiche(question, piece);
+    if (typeof visee === 'number') {
+        affiche = Albert.demandeSection(affiche, Albert.sectionsDocument(conversation.at(-1).content)[visee]);
+    }
     const demande = Albert.construireDemande(outil, Albert.joindre(question, piece), langueSource, langueCible);
     conversation.push({ role: 'user', content: demande, affiche: affiche });
     /* Saisie vidée et état écrit avant les bulles : la zone de saisie change
@@ -500,7 +521,7 @@ async function envoyer() {
     boutonsEchange();
 
     /* Imprimerie : la demande n'a pas de bulle, l'attente la rappelle. */
-    await attendreReponse(outil, () => demanderReponse(outil, question, image, modele), (err) => {
+    await attendreReponse(outil, () => demanderReponse(outil, question, image, modele, visee), (err) => {
         reposerQuestion(err, question, piece, bulle);
         if (anciennes.length) {
             /* L'échange modifié revient tel quel, la modification reste en cours. */
@@ -619,6 +640,7 @@ function retirerEchange() {
  * Place les boutons Modifier, Régénérer et les flèches de versions sur le dernier échange de Discussion.
  */
 function boutonsEchange() {
+    afficherSections();
     afficherLongueurDocument();
     for (const ancien of $('fil').querySelectorAll('.bouton-echange, .versions-echange')) {
         ancien.remove();
