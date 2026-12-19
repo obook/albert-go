@@ -174,3 +174,20 @@ test('un document sans section n\'a pas de liste', async (t) => {
     const page = await recevoir(t, '# Note\n\nTexte');
     assert.strictEqual((await liste(page)).visible, false);
 });
+
+test('une ligne compte les sections à remplir et les points, en erreur si le total est faux', async (t) => {
+    const squelette = '# T\n\n20 points\n\n## QCM (5 points)\n\nÀ remplir : 8 questions\n\n## Exercice 1 (14,5 points)\n\nÀ remplir : dilution';
+    const page = await recevoir(t, squelette, [{ contenu: '## Exercice 1 (15 points)\n\nun', fin: 'stop' }, { contenu: '# Note\n\n## Contexte\n\nx', fin: 'stop' }]);
+    const ligne = () => page.evaluate(() => ({ texte: $('etat-sections').hidden ? '' : $('etat-sections').textContent, erreur: $('etat-sections').classList.contains('erreur') }));
+    await page.evaluate(() => { I18n.langue = 'fr'; afficherSections(); });
+    assert.deepStrictEqual(await ligne(), { texte: '2 sections à remplir - 19,5 points sur 20', erreur: true });
+    await page.selectOption('#cible', '1');
+    await demander(page, 'un sirop');
+    assert.deepStrictEqual(await ligne(), { texte: '1 section à remplir - 20 points sur 20', erreur: false });
+    /* Ni points ni section vide : pas de ligne, mais la liste reste. */
+    await demander(page, 'Plutôt une note');
+    assert.deepStrictEqual(await ligne(), { texte: '', erreur: false });
+    assert.strictEqual((await liste(page)).visible, true);
+    await page.evaluate(() => choisirOutil('discuter'));
+    assert.deepStrictEqual(await ligne(), { texte: '', erreur: false });
+});

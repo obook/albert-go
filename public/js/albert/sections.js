@@ -18,11 +18,14 @@ Object.assign(Albert, {
     /** Points entre parenthèses dans un titre : "(4 points)", "(4,5 pts)", "(3 marks)". */
     POINTS_TITRE: /\s*\([^()]*\d[^()]*\b(?:points?|pts?|marks?|puntos?|punkte?)\b[^()]*\)/i,
 
+    /** Nombre de points écrit dans un titre ou en tête du document. */
+    NOMBRE_POINTS: /(\d+(?:[.,]\d+)?)\s*(?:points?|pts?|marks?|puntos?|punkten?|punkt)\b/i,
+
     /** Début de la ligne d'une section vide (prompts/<langue>/projet.txt), écrit comme le rend texteSimple. */
     A_REMPLIR: /^(?:a remplir|to fill in|por completar|auszufullen)/,
 
     /** Corrigé, dans les quatre langues. L'accent compte : "corrige les fautes" n'en demande pas un. */
-    MOT_CORRIGE: /(?:^|[^\p{L}])(?:corrigés?|answer key|soluci(?:ó|o)n(?:es)?|solucionario|(?:muster)?lösung(?:en)?)(?!\p{L})/iu,
+    MOT_CORRIGE: /(?:^|[^\p{L}])(?:corrigés?|answer key|correcci(?:ó|o)n|soluci(?:ó|o)n(?:es)?|solucionario|(?:muster)?lösung(?:en)?)(?!\p{L})/iu,
 
     /**
      * Texte sans accents ni majuscules, aux espaces simples, pour comparer deux noms.
@@ -213,6 +216,27 @@ Object.assign(Albert, {
      */
     demandeCorrige(question, texte) {
         return this.MOT_CORRIGE.test(question) && !this.titresDocument(texte).some(s => this.MOT_CORRIGE.test(s.titre));
+    },
+
+    /**
+     * Compte les points d'un sujet : ceux de ses titres ##, corrigé exclu, et le total annoncé en tête.
+     *
+     * @param {string} texte - Document en Markdown.
+     * @returns {?{somme: number, annonce: ?number}} null si aucun titre n'a de points ; annonce : null sans total écrit.
+     */
+    pointsDocument(texte) {
+        const lire = (ligne) => {
+            const trouve = this.NOMBRE_POINTS.exec(ligne);
+            return trouve ? Number(trouve[1].replace(',', '.')) : null;
+        };
+        const sections = this.sectionsDocument(texte);
+        const points = sections.filter(s => !this.MOT_CORRIGE.test(s.partie)).map(s => lire(s.titre)).filter(n => n !== null);
+        if (!points.length) {
+            return null;
+        }
+        /* Au centième : 1,2 + 2,4 ne fait pas tout à fait 3,6 en JavaScript. */
+        const somme = Math.round(points.reduce((total, n) => total + n, 0) * 100) / 100;
+        return { somme: somme, annonce: lire(texte.slice(0, sections[0].debut)) };
     },
 
     /**

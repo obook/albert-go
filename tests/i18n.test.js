@@ -57,7 +57,8 @@ test('aucun pluriel entre parenthèses, et un singulier pour chaque texte accord
         assert.deepStrictEqual(fautifs, [], langue);
     }
     for (const cle of ['contexte.echanges', 'toast.memoire-pleine', 'calendrier.ecart', 'calendrier.decale',
-        'calendrier.ecart-ouvres', 'calendrier.decale-ouvres', 'calendrier.decale-heures', 'compteur.mots', 'compteur.caracteres']) {
+        'calendrier.ecart-ouvres', 'calendrier.decale-ouvres', 'calendrier.decale-heures', 'compteur.mots', 'compteur.caracteres',
+        'sections.vides', 'sections.points']) {
         assert.ok(FR[cle + '-un'], cle);
     }
 });

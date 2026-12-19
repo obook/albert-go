@@ -51,6 +51,26 @@ function afficherSections() {
     $('cible').replaceChildren(new Option(t('sections.tout'), ''), ...noms, new Option(t('sections.fin'), 'fin'));
     $('choix-section').hidden = !sections.length;
     choisirCible(cible);
+    afficherEtatSections(sections);
+}
+
+/**
+ * Sous la liste : sections encore à remplir et total des points, en erreur s'il n'est pas celui annoncé.
+ *
+ * @param {Object[]} sections - Sections du document (Albert.sectionsDocument).
+ */
+function afficherEtatSections(sections) {
+    const vides = sections.filter(s => s.vide).length;
+    const points = sections.length ? Albert.pointsDocument(documentVise.content) : null;
+    const nombre = n => n.toLocaleString(I18n.langue);
+    const textes = vides ? [tn('sections.vides', vides, { n: vides })] : [];
+    if (points) {
+        const somme = tn('sections.points', points.somme, { n: nombre(points.somme) });
+        textes.push(points.annonce === null ? somme : t('sections.points-sur', { points: somme, total: nombre(points.annonce) }));
+    }
+    $('etat-sections').textContent = textes.join(' - ');
+    $('etat-sections').hidden = !textes.length;
+    $('etat-sections').classList.toggle('erreur', Boolean(points) && points.annonce !== null && points.somme !== points.annonce);
 }
 
 /**

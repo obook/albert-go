@@ -95,11 +95,31 @@ test('demandeSection : la demande gardée dit sa section, une seule fois', () =>
 
 test('demandeCorrige : le corrigé se demande une fois, dans les quatre langues', () => {
     const SUJET = '# T\n\n## Exercice 1\n\nun';
-    for (const question of ['Fais le corrigé', 'CORRIGÉ', 'Add the answer key', 'Añade las soluciones', 'Escribe la solución', 'Schreib die Musterlösung']) {
+    for (const question of ['Fais le corrigé', 'CORRIGÉ', 'Add the answer key', 'Añade las soluciones', 'Escribe la solución', 'Añade la corrección', 'Schreib die Musterlösung']) {
         assert.strictEqual(Albert.demandeCorrige(question, SUJET), true, question);
         assert.strictEqual(Albert.demandeCorrige(question, SUJET + '\n\n# Corrigé\n\nC1'), false, question);
     }
     /* Corriger les fautes n'est pas demander un corrigé. */
     assert.strictEqual(Albert.demandeCorrige('Corrige les fautes', SUJET), false);
     assert.strictEqual(Albert.demandeCorrige('Plus simple', SUJET), false);
+});
+
+test('pointsDocument : somme des sections du sujet et total annoncé', () => {
+    assert.deepStrictEqual(Albert.pointsDocument('# T\n\n1 h - 20 points\n\n## QCM (4,5 points)\n\n## Ex 1 (3 pts)\n\n# Corrigé\n\n## Ex 1 (3 points)'), { somme: 7.5, annonce: 20 });
+    assert.deepStrictEqual(Albert.pointsDocument('# T\n\n## Exercise 1 (4 marks)'), { somme: 4, annonce: null });
+    assert.strictEqual(Albert.pointsDocument('# Note\n\n## Contexte'), null);
+    /* Une partie du sujet compte, et 1,2 + 2,4 font 3,6. */
+    assert.deepStrictEqual(Albert.pointsDocument('# T\n\n3,6 Punkte\n\n# Teil A\n\n## A (1,2 Punkte)\n\n# Teil B\n\n## B - 2.4 Punkte'), { somme: 3.6, annonce: 3.6 });
+    /* Des points cités dans une section ne sont pas un total annoncé. */
+    assert.deepStrictEqual(Albert.pointsDocument('# T\n\n## A (1 punto)\n\n5 puntos'), { somme: 1, annonce: null });
+});
+
+test('corrigé : le titre que chaque consigne donne au corrigé est reconnu', () => {
+    const fs = require('node:fs');
+    const path = require('node:path');
+    for (const langue of ['fr', 'en', 'de', 'es']) {
+        const regles = fs.readFileSync(path.join(__dirname, '..', '..', 'public', 'prompts', langue, 'projet.txt'), 'utf8');
+        const titre = /[^#]# ([^,#]+),/.exec(regles)[1];
+        assert.ok(Albert.MOT_CORRIGE.test(titre), langue + ' ' + titre);
+    }
 });

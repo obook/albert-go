@@ -160,6 +160,8 @@
     font: inherit;
     text-overflow: ellipsis;
 }
+.etat-sections { margin-bottom: 0.5rem; font-size: var(--taille-mini); color: var(--texte-doux); }
+.etat-sections.erreur { color: var(--erreur); }
 
 .piece-jointe {
     display: inline-flex;
