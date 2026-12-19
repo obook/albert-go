@@ -518,6 +518,28 @@ function renommerIdentifiants(racine, prefixe) {
     }
 }
 
+/** true entre imprimer() et l'ouverture de l'impression : #impression contient déjà la réponse choisie. */
+let reponseSeule = false;
+
+/**
+ * Impression lancée par le navigateur (Ctrl+P, menu Imprimer) : copie la discussion affichée
+ * dans #impression. Sans elle, la feuille était blanche, ou ressortait la dernière réponse imprimée.
+ */
+function copierDiscussion() {
+    if (reponseSeule) {
+        reponseSeule = false;
+        return;
+    }
+    const copie = $('fil').cloneNode(true);
+    if (Albert.OUTILS[outilActuel].documents) {
+        /* Imprimerie n'affiche que la version en cours : ni les demandes, ni les versions passées. */
+        copie.replaceChildren(...[...copie.querySelectorAll('li.assistant')].slice(-1));
+    }
+    renommerIdentifiants(copie, 'impression-');
+    $('impression').replaceChildren(copie);
+}
+window.addEventListener('beforeprint', copierDiscussion);
+
 /**
  * Imprime une réponse seule, pour l'enregistrer en PDF : sa copie va dans
  * #impression, seule partie de la page que garde la feuille d'impression (base.css).
@@ -557,8 +579,10 @@ function imprimer(contenu, sujet) {
         ouverte = true;
     };
     window.addEventListener('beforeprint', ouvrir, { once: true });
+    reponseSeule = true;
     window.print();
     setTimeout(() => {
+        reponseSeule = false;
         window.removeEventListener('beforeprint', ouvrir);
         if (!ouverte) {
             toast(t('toast.impression-impossible'));
