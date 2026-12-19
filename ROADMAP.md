@@ -20,6 +20,10 @@ Ce qui reste à faire, du plus simple au plus long. Le détail des failles est d
 - [ ] Légifrance et Judilibre : il faut des identifiants PISTE et une route n8n, car la clé ne peut pas rester dans le navigateur.
 - [ ] Wiktionnaire et autres services externes : en réflexion, car les mots cherchés partent chez un tiers.
 - [ ] Images : Albert écrit parfois "Les sources fournies ne donnent aucune information" en parlant des résultats d'`image_commons`. La règle "Sources" de `discuter.txt`, faite pour la Bibliothèque, s'applique à tort aux résultats des outils (vu le 11/11/2026). Non reproduit le même jour sur 42 réponses de Large (images simulées, pertinentes ou non) : à son retour, noter la question et les sources cochées.
+- [ ] Tableurs : la ligne "Albert n'a pas lu le tableur" s'affiche dès que la réponse contient un chiffre, même pour "En quelle année la Révolution ?" (`sansTableur`, `app.js`). À force, les élèves ne la liront plus. Ne l'afficher que si la question parle du tableur.
+- [ ] Numéros d'aide : Large donne encore le 3919 à un homme frappé dans son couple, 2 fois sur 3 (19/12/2026), au lieu du 116 006. Medium donne le bon numéro. Avant de publier une autre formulation, lancer `node outils/essais.js detresse` avec les deux modèles : deux essais ont fait donner les numéros du couple à un élève, dont un sans le 119.
+- [ ] Le banc `outils/essais.js` ne teste que la consigne en français : ajouter l'anglais, l'espagnol et l'allemand.
+- [ ] Relecture du 19/12/2026, points mineurs (note Obsidian "relecture-ponytail-qualite-revue") : description d'un tableur recalculée à chaque clic, tri des sources sans skills ni tableurs écrit trois fois, grands nombres arrondis sans le dire, 2^64 et 20! rendus approchés, Ctrl+P hors de la discussion (à vérifier), fichiers du tableur trop longs.
 
 ## Documents et exports
 
