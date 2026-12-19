@@ -101,7 +101,7 @@ const Calcul = {
      * séparateur décimal, la virgule sépare les arguments : pgcd(84, 126).
      *
      * @param {string} expression - Par exemple "(12.5 + 3) * sin(30)".
-     * @returns {number|string} Nombre arrondi à CHIFFRES chiffres significatifs, ou
+     * @returns {number|string} Entier exact ou nombre arrondi à CHIFFRES chiffres significatifs, ou
      *     texte pour une fraction, une unité, une matrice.
      */
     evaluer(expression) {
@@ -125,6 +125,10 @@ const Calcul = {
         if (typeof resultat === 'number') {
             if (!Number.isFinite(resultat)) {
                 throw new Error(t('calcul.invalide'));
+            }
+            /* Entier exact : l'arrondir à dix chiffres fausserait 123456789012 x 10. */
+            if (Number.isSafeInteger(resultat)) {
+                return { resultat: resultat, approche: false };
             }
             const arrondi = Number(resultat.toPrecision(this.CHIFFRES));
             /* Un écart plus grand que les erreurs de la virgule flottante (0,1 + 0,2) : la valeur est tronquée. */

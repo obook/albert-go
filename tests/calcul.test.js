@@ -260,3 +260,14 @@ test('calcul : un résultat que la calculatrice a dû arrondir porte la mention 
     assert.strictEqual(await calcul({ expression: '2*3.14*6' }, 'fr'), '2*3.14*6 = 37,68');
     assert.notStrictEqual(t('calcul.approche'), 'calcul.approche');
 });
+
+test('calcul : entiers exacts jusqu\'à seize chiffres, puissance de dix au-delà', async () => {
+    const calcul = expression => OUTILS_LOCAUX.calcul.executer({ expression }, 'fr');
+    assert.strictEqual(await calcul('123456789012*10'), '123456789012*10 = 1234567890120');
+    assert.strictEqual(await calcul('17!'), '17! = 355687428096000');
+    assert.strictEqual(await calcul('-48637*79253'), '-48637*79253 = -3854628161');
+    /* Au-delà, une file de zéros se recopie mal : Medium en perdait deux (19/12/2026). */
+    assert.ok((await calcul('17^13')).startsWith('17^13 = 9,904578033 × 10^15 ' + t('calcul.approche')));
+    assert.ok((await calcul('10^20')).startsWith('10^20 = 1 × 10^20'));
+    assert.ok((await calcul('sqrt(2)')).startsWith('sqrt(2) = 1,414213562 '));
+});
