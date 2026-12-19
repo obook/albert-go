@@ -535,6 +535,16 @@ function copierDiscussion() {
         /* Imprimerie n'affiche que la version en cours : ni les demandes, ni les versions passées. */
         copie.replaceChildren(...[...copie.querySelectorAll('li.assistant')].slice(-1));
     }
+    /* Firefox ignore break-after: avoid. La question et une réserve de quelques lignes forment un bloc
+       insécable : sans place pour le début de la réponse, les deux passent à la page suivante. */
+    for (const question of copie.querySelectorAll('li.user')) {
+        const bloc = document.createElement('div');
+        bloc.className = 'question-imprimee';
+        question.replaceWith(bloc);
+        const reserve = document.createElement('div');
+        reserve.className = 'reserve';
+        bloc.append(question, reserve);
+    }
     renommerIdentifiants(copie, 'impression-');
     $('impression').replaceChildren(copie);
 }

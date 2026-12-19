@@ -68,6 +68,8 @@ test('Impression du navigateur (WebKit) : la discussion affichée, puis une rép
     await page.emulateMedia({ media: 'screen', colorScheme: 'dark' });
     assert.ok(clarte < 130, 'texte trop clair : ' + clarte);
     assert.strictEqual(await page.evaluate(() => document.querySelectorAll('#fil').length), 1);
+    /* Chaque question réserve de la place à sa réponse : elle ne reste pas seule en bas de page. */
+    assert.strictEqual(await page.locator('#impression .question-imprimee .user').count(), 2);
 
     /* Le bouton d'une réponse l'imprime seule ; Ctrl+P ensuite reprend la discussion. */
     await page.evaluate(() => imprimer(document.querySelector('#fil .assistant .texte'), 'sujet'));

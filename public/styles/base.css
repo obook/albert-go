@@ -349,9 +349,10 @@ button {
     #impression .diagramme, #impression .user { break-inside: avoid; }
     /* Les navigateurs n'impriment pas les fonds : un filet garde la forme de la bulle. */
     #impression .user { border: 1px solid var(--bord-champ); width: fit-content; margin-left: auto; }
-    /* Une question ne reste pas seule en bas de page. */
-    #impression .user { break-after: avoid; }
+    /* Une question ne reste pas seule en bas de page : sa réserve est reprise par la réponse (copierDiscussion). */
+    #impression .question-imprimee { break-inside: avoid; margin-bottom: -4rem; }
+    #impression .question-imprimee .reserve { height: 4rem; }
     /* Une grille se coupe mal entre deux pages : page presque vide, ligne rognée. */
     #impression .fil, #impression .fil .assistant { display: block; }
-    #impression .fil > li { margin-bottom: 1.5rem; }
+    #impression .fil li.user, #impression .fil li.assistant { margin-bottom: 1.5rem; }
 }
