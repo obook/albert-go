@@ -127,7 +127,7 @@ main {
     color: var(--texte-doux);
 }
 /* Trace sous une réponse : "Recherche web : ...". */
-.recherches, .calculs { margin: 0.75rem 0 0; }
+.recherches, .calculs, .liens-inconnus { margin: 0.75rem 0 0; }
 /* Lecture d'un tableau de variations : une ligne pour x, f' et f (Albert.traceCalcul). */
 .calculs { white-space: pre-line; }
 /* Jetons et durées d'une réponse (chronometre.js) : une ligne par origine, chiffres alignés. */

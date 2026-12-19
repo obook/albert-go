@@ -238,6 +238,20 @@ async function demanderReponse(outil, question, image, modele) {
     if (plafond && reponse.coupee) {
         reponse = await poursuivreDocument(reponse, requete, annulation.signal, neuf, modele.id);
     }
+    /* Modules à fil seulement : les autres rendent le texte de l'utilisateur, avec ses propres liens. */
+    if (fil) {
+        const resultats = (reponse.messagesSansOutils || []).slice(requete.messages.length).map(m => m.content);
+        /* Réponse avec Internet : la page cherche elle-même les images de Commons et dit celles qui manquent (images.js). */
+        const images = reglages.recherche && avecImages(reponse.recherches);
+        reponse.liens = Albert.liensNonVerifies(reponse.texte, [texteConsigne || '', ...resultats], conversation, (lien) => {
+            try {
+                return images && Boolean(Recherche.fichierCommons(lien));
+            } catch (err) {
+                /* Adresse mal encodée : pas une image connue. */
+                return false;
+            }
+        });
+    }
     reponse.mesure = Albert.mesurer({
         caracteres: caracteres,
         appels: reponse.appels || [{ usage: reponse.usage, duree: reponse.duree }],
@@ -360,6 +374,9 @@ function recevoirReponse(reponse, outil, anciennes = null) {
     let recherches = Albert.OUTILS[outil].sources && envoyees.length
         ? [...(reponse.recherches || []), sources]
         : reponse.recherches;
+    if (reponse.liens && reponse.liens.length) {
+        recherches = [...(recherches || []), { liens: reponse.liens }];
+    }
     /* Jetons et durées de la réponse : gardés avec elle, comme ses traces, et relus avec l'historique. */
     if (reponse.mesure) {
         recherches = [...(recherches || []), { mesure: reponse.mesure }];

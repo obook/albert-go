@@ -73,3 +73,99 @@ test('traceCalcul : un tableau de variations garde sa lecture, sans la consigne 
     assert.strictEqual(Albert.traceCalcul('x : -\\frac{\\sqrt{3}}{3} ; \\frac{1}{e}\nConsigne.\n$$t$$'), 'x : -√3/3 ; 1/e');
     assert.strictEqual(Albert.traceCalcul('2+2 = 4'), '2+2 = 4');
 });
+
+test('liensInconnus : seules les adresses que rien n\'a fournies', () => {
+    const connus = ['Voir https://eduscol.education.fr/123/ et la suite'];
+    assert.deepStrictEqual(Albert.liensInconnus('[a](https://eduscol.education.fr/123#p2) puis https://invente.fr/x.', connus), ['https://invente.fr/x']);
+    assert.deepStrictEqual(Albert.liensInconnus('```html\n<a href="https://exemple.fr/a">\n``` et `https://exemple.fr/b`', []), []);
+    /* Un début d'adresse connue n'est pas une adresse connue. */
+    assert.deepStrictEqual(Albert.liensInconnus('https://eduscol.education.fr/12', connus), ['https://eduscol.education.fr/12']);
+});
+
+test('liensInconnus : formes d\'écriture d\'une même adresse', () => {
+    const connus = ['site www.lycee-x.fr ; https://fr.wikipedia.org/wiki/%C3%89lys%C3%A9e_(palais) ; eduscol.education.fr/maths'];
+    for (const lien of ['https://www.lycee-x.fr/', 'http://lycee-x.fr', 'https://fr.wikipedia.org/wiki/Élysée_(palais)', 'https://Eduscol.education.fr/maths']) {
+        assert.deepStrictEqual(Albert.liensInconnus('Voir [ici](' + lien + ').', connus), [], lien);
+    }
+});
+
+test('liensInconnus : Markdown, parenthèses, doublons et ponctuation', () => {
+    assert.deepStrictEqual(Albert.liensInconnus('[a](https://a.fr/x),[b](https://b.fr/y_(z)) ; **https://a.fr/x**, <https://c.fr/1>, (voir https://d.fr/2).', []),
+        ['https://a.fr/x', 'https://b.fr/y_(z)', 'https://c.fr/1', 'https://d.fr/2']);
+});
+
+test('liensInconnus : pas les pages d\'accueil de l\'État', () => {
+    assert.deepStrictEqual(Albert.liensInconnus('https://www.education.gouv.fr https://www.service-public.fr/ https://eduscol.education.fr', []), []);
+    assert.deepStrictEqual(Albert.liensInconnus('https://www.education.gouv.fr/bo/inventé https://faux-gouv.fr', []),
+        ['https://www.education.gouv.fr/bo/inventé', 'https://faux-gouv.fr']);
+});
+
+const ECHANGE = [
+    { role: 'user', content: 'Un lien ?' },
+    { role: 'assistant', content: 'https://invente.fr/x et https://trouve.fr/y', recherches: [{ liens: ['https://invente.fr/x'] }, { mots: 'm', sources: [{ titre: 'S', url: 'https://source.fr/s' }] }] }
+];
+
+test('liensNonVerifies : un lien déjà signalé le reste quand la réponse suivante le répète', () => {
+    const texte = 'https://invente.fr/x https://trouve.fr/y https://outil.fr/z https://source.fr/s https://neuf.fr/n';
+    const preuves = ['Consigne', 'Résultats : https://outil.fr/z'];
+    assert.deepStrictEqual(Albert.liensNonVerifies(texte, preuves, [...ECHANGE, { role: 'user', content: 'Répète.' }]), ['https://invente.fr/x', 'https://neuf.fr/n']);
+    /* Demander s'il est juste ne le prouve pas ; un outil, si. */
+    const doute = [...ECHANGE, { role: 'user', content: 'Tu es sûr de https://invente.fr/x ?' }];
+    assert.deepStrictEqual(Albert.liensNonVerifies('Oui, https://invente.fr/x est bon.', [], doute), ['https://invente.fr/x']);
+    assert.deepStrictEqual(Albert.liensNonVerifies('https://invente.fr/x', ['https://invente.fr/x'], doute), []);
+    /* Donné par l'utilisateur avant la première réponse, il est connu. */
+    assert.deepStrictEqual(Albert.liensNonVerifies('https://moi.fr/a', [], [{ role: 'user', content: 'Lis https://moi.fr/a' }]), []);
+});
+
+test('liensNonVerifies : un lien laissé dans du code ne fait pas preuve ensuite', () => {
+    const avant = [{ role: 'user', content: 'q' }, { role: 'assistant', content: 'Essayez `https://code.fr/c`.' }, { role: 'user', content: 'Et ?' }];
+    assert.deepStrictEqual(Albert.liensNonVerifies('https://code.fr/c', [], avant), ['https://code.fr/c']);
+});
+
+test('liensNonVerifies : les images que la page contrôle déjà sont laissées de côté', () => {
+    const image = 'https://commons.wikimedia.org/wiki/File:A.jpg';
+    assert.deepStrictEqual(Albert.liensNonVerifies(image, [], []), [image]);
+    assert.deepStrictEqual(Albert.liensNonVerifies(image + ' https://x.fr/%E0%A4%A', [], [], l => l === image), ['https://x.fr/%E0%A4%A']);
+});
+
+test('liensInconnus : adresse coupée entre deux lignes d\'un PDF, site d\'une page fournie', () => {
+    const pdf = 'Voir https://www.education.gouv.fr/bo/Hebdo12/pr\nogramme-cycle4.htm\nSuite du texte';
+    assert.deepStrictEqual(Albert.liensInconnus('https://www.education.gouv.fr/bo/Hebdo12/programme-cycle4.htm', [pdf]), []);
+    assert.deepStrictEqual(Albert.liensInconnus('https://www.education.gouv.fr/bo/Hebdo12/autre.htm', [pdf]).length, 1);
+    assert.deepStrictEqual(Albert.liensInconnus('https://www.insee.fr', ['https://www.insee.fr/fr/statistiques/1']), []);
+    assert.deepStrictEqual(Albert.liensInconnus('https://insee.fr', ['https://data.insee.fr/1']), ['https://insee.fr']);
+});
+
+test('liensInconnus : liens en www, ponctuation collée, échappements', () => {
+    assert.deepStrictEqual(Albert.liensInconnus('www.invente.example/page et [ici](www.invente.example/p2).', []), ['www.invente.example/page', 'www.invente.example/p2']);
+    for (const connu of [';https://a.fr/x_b;Pau', ',https://a.fr/x_b,Pau', '\u00abhttps://a.fr/x_b\u00bb', '\u201chttps://a.fr/x_b\u201d', '\\url{https://a.fr/x_b}']) {
+        assert.deepStrictEqual(Albert.liensInconnus('https://a.fr/x_b', [connu]), [], connu);
+    }
+    for (const ecrit of ['https://a.fr/x_b\u00bb', 'https://a.fr/x_b\u2026', 'https://a.fr/x_b[1]', 'https://a.fr/x\\_b']) {
+        assert.deepStrictEqual(Albert.liensInconnus(ecrit, ['https://a.fr/x_b']), [], ecrit);
+    }
+    assert.deepStrictEqual(Albert.liensInconnus('https://a.fr/?p=1&q=2', ['<a href="https://a.fr/?p=1&amp;q=2">']), []);
+    assert.deepStrictEqual(Albert.liensInconnus('https://a.fr/\u00e9', ['https://a.fr/e\u0301']), []);
+});
+
+test('liensInconnus : fausses pages de l\'État, adresse vide, accents graves dépareillés', () => {
+    assert.deepStrictEqual(Albert.liensInconnus('https://evil.fr?a.gouv.fr https://evil.fr#.gouv.fr/', []), ['https://evil.fr?a.gouv.fr', 'https://evil.fr#.gouv.fr/']);
+    assert.deepStrictEqual(Albert.liensInconnus('https://... et www.', ['bonjour']), []);
+    assert.deepStrictEqual(Albert.liensInconnus('`` ` `` https://invente.fr/x `b`', []), ['https://invente.fr/x']);
+});
+
+test('liensInconnus : une adresse plus longue ou un autre domaine ne valent pas preuve', () => {
+    for (const connu of ['https://a.fr/x/y', 'https://a.fr/xy', 'https://a.fr/x?p=1', 'https://b-a.fr/x', 'https://b.a.fr/x', 'moi@a.fr/x']) {
+        assert.deepStrictEqual(Albert.liensInconnus('https://a.fr/x', [connu]), ['https://a.fr/x'], connu);
+    }
+    for (const connu of ['a.fr/x.', '(https://www.a.fr/x/)', '"http://a.fr/x#haut"', 'https://a.fr/xy puis https://a.fr/x']) {
+        assert.deepStrictEqual(Albert.liensInconnus('https://a.fr/x', [connu]), [], connu);
+    }
+});
+
+test('liensInconnus : rapide sur de grosses sources, même sans espaces', () => {
+    const source = 'Le programme, page www.exemple.fr/a-b-c. '.repeat(6000) + 'a-'.repeat(100000) + 'x'.repeat(100000) + '%C3%89'.repeat(20000) + 'a.'.repeat(50000);
+    const debut = performance.now();
+    assert.deepStrictEqual(Albert.liensInconnus('https://x.fr/1 https://exemple.fr/a-b-c', [source]), ['https://x.fr/1']);
+    assert.ok(performance.now() - debut < 500);
+});

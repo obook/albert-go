@@ -322,6 +322,9 @@ function boutonLire(contenu, langue) {
     return bouton;
 }
 
+/** Indique si une réponse a eu Internet, donc si la page contrôle ses images de Commons. */
+const avecImages = recherches => (recherches || []).some(r => r && (r.image_commons || 'mots' in r));
+
 /**
  * Crée la ligne grise placée sous une réponse : mots cherchés, puis sources.
  *
@@ -589,7 +592,7 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
     /* Images Commons montrées si cette réponse a eu Internet (globe activé) : outil d'images, recherche
        ou service de l'État. Le modèle écrit parfois le lien d'une photo sans l'outil d'images, quand
        une recherche qui ne trouve pas a pris tous ses tours. */
-    const imagesCherchees = (recherches || []).some(r => r && (r.image_commons || 'mots' in r));
+    const imagesCherchees = avecImages(recherches);
     /* Imprimerie : pas de Markdown brut dévoilé, le document arrive rendu et monte en fondu (conversation.css). */
     const projet = !!Albert.OUTILS[outilActuel].documents;
     const pret = animer && !projet ? devoiler(contenu, texte, imagesCherchees) : Rendu.afficher(contenu, texte, imagesCherchees);
@@ -607,6 +610,14 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         actions.append(boutonLire(contenu, langue));
     }
     carte.append(contenu);
+    /* Liens écrits de mémoire : nommés sans clic, et sans les rendre cliquables une seconde fois. */
+    const inconnus = (recherches || []).find(r => r && r.liens);
+    if (inconnus) {
+        const note = document.createElement('p');
+        note.className = 'note liens-inconnus';
+        note.textContent = t('reponse.liens-inconnus', { liens: inconnus.liens.join(' ; ') });
+        carte.append(note);
+    }
     /* Discussion : les numéros de passages cités s'ouvrent sous la réponse. Une source supprimée laisse les numéros en texte. */
     const cites = (recherches || []).find(r => r && r.passages);
     if (cites) {
@@ -654,7 +665,7 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         carte.append(note);
         actions.append(boutonTrace(note, ICONES.bibliotheque, t('reponse.bibliotheque')));
     }
-    const cherchees = (recherches || []).filter(r => r && !r.image_commons && !r.bibliotheque && !r.mesure
+    const cherchees = (recherches || []).filter(r => r && !r.image_commons && !r.bibliotheque && !r.mesure && !r.liens
         && !Object.keys(OUTILS_LOCAUX).some(nom => r[nom]));
     if (cherchees.length) {
         const note = elementRecherches(cherchees);
