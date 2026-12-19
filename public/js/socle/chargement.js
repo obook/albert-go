@@ -48,6 +48,7 @@ const SCRIPTS = [
     'js/albert/empreinte.js',
     'js/albert/fichiers.js',
     'js/albert/historique.js',
+    'js/albert/sections.js',
     'js/albert/modeles.js',
     'js/albert/passages.js',
     'js/albert/reponses.js',

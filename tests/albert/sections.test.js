@@ -1,0 +1,87 @@
+/*
+ * albert/sections.test.js
+ * Tests de public/js/albert/sections.js : document découpé par ses titres ##,
+ * section remplacée ou ajoutée sans toucher au reste.
+ *
+ * i18n.js d'abord : albert.js lit ses textes avec t, variable globale.
+ *
+ * Projet : Albert Go, https://github.com/obook/albert-go
+ * Auteur : O. Booklage
+ * Date : Décembre 2026
+ * Licence : GPL-3.0-or-later
+ */
+'use strict';
+
+const { test } = require('node:test');
+const assert = require('node:assert');
+require('../../public/js/socle/i18n.js');
+const Albert = require('../../public/js/albert.js');
+
+const DOC = '# Évaluation\n\n20 points\n\n## Exercice 1 (3 points)\n\nÀ remplir : dilution\n\n## Exercice 2 (4 points)\n\nTexte 2\n\n### Partie A\n\nA\n\n# Corrigé\n\n## Exercice 1\n\nC1';
+
+test('sectionsDocument : titres ##, corrigé à part, sections vides', () => {
+    const sections = Albert.sectionsDocument(DOC);
+    assert.deepStrictEqual(sections.map(s => [s.rang, s.nom, s.partie, s.vide]),
+        [[0, 'Exercice 1', '', true], [1, 'Exercice 2', '', false], [2, 'Exercice 1', 'Corrigé', false]]);
+    assert.strictEqual(sections[0].titre, 'Exercice 1 (3 points)');
+    assert.strictEqual(DOC.slice(sections[1].debut, sections[1].fin).trim(), '## Exercice 2 (4 points)\n\nTexte 2\n\n### Partie A\n\nA');
+    assert.deepStrictEqual(Albert.sectionsDocument('# Note\n\nTexte'), []);
+    assert.deepStrictEqual(Albert.sectionsDocument('## A\n\n```python\n## pas un titre\n```').map(s => s.nom), ['A']);
+    /* Sans titre de document, le premier # vient après des sections : c'est déjà une partie. */
+    assert.deepStrictEqual(Albert.sectionsDocument('## A\n\na\n\n# Corrigé\n\n## A\n\nb').map(s => s.partie), ['', 'Corrigé']);
+});
+
+test('sectionsDocument : points et lignes à remplir dans les quatre langues', () => {
+    const titres = ['QCM (4,5 points)', 'Exercise 1 (3 marks)', 'Ejercicio 1 (1 punto)', 'Aufgabe 1 (2 Punkte)', 'Bilan (2026)'];
+    assert.deepStrictEqual(Albert.sectionsDocument(titres.map(x => '## ' + x).join('\n\n')).map(s => s.nom),
+        ['QCM', 'Exercise 1', 'Ejercicio 1', 'Aufgabe 1', 'Bilan (2026)']);
+    for (const ligne of ['À remplir : x', 'To fill in: x', 'Por completar: x', 'Auszufüllen: x']) {
+        assert.strictEqual(Albert.sectionsDocument('## A\n\n' + ligne)[0].vide, true, ligne);
+    }
+});
+
+test('remplacerSection : le reste du document ne bouge pas', () => {
+    const attendu = DOC.replace('À remplir : dilution', 'Neuf');
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, '## Exercice 1 (3 points)\n\nNeuf'), attendu);
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, 'Neuf'), attendu);
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, '### Exercice 1 (3 points)\n\nNeuf'), attendu);
+    /* Document entier rendu par erreur : seule la section visée compte. */
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, attendu.replace('Texte 2', 'abîmé')), attendu);
+    /* Document entier rendu pour une section du corrigé : pas l'exercice du sujet. */
+    assert.strictEqual(Albert.remplacerSection(DOC, 2, DOC.replace('C1', 'C1 bis')), DOC.replace('C1', 'C1 bis'));
+    /* Corrigé visé par son rang. */
+    assert.strictEqual(Albert.remplacerSection(DOC, 2, '## Exercice 1\n\nC1 bis'), DOC.replace('C1', 'C1 bis'));
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, '## Exercice 1 : Sirop (3 points)\n\nNeuf'),
+        attendu.replace('## Exercice 1 (3 points)', '## Exercice 1 : Sirop (3 points)'));
+    /* Titre changé à la demande. */
+    assert.strictEqual(Albert.remplacerSection(DOC, 0, '## QCM (3 points)\n\nNeuf'),
+        attendu.replace('## Exercice 1 (3 points)', '## QCM (3 points)'));
+    for (const fausse of ['', '  ', '## Exercice 2 (4 points)\n\nAutre', '## X\n\na\n\n## Y\n\nb', '## Exercice 1 (3 points)', '### Exercice 1']) {
+        assert.strictEqual(Albert.remplacerSection(DOC, 0, fausse), null, fausse);
+    }
+});
+
+test('remplacerSection : noms voisins ou répétés', () => {
+    const voisins = '## Exercice 2\n\na\n\n## Exercice 2 bis\n\nb\n\n## Exercice 20\n\nc';
+    assert.strictEqual(Albert.remplacerSection(voisins, 0, '## Exercice 2 bis\n\nx'), null);
+    assert.strictEqual(Albert.remplacerSection(voisins, 0, '## Exercice 20\n\nx'), null);
+    /* Deux sections du même nom, document entier rendu : le rang départage. */
+    const repete = '## Questions\n\na\n\n## Questions\n\nb';
+    assert.strictEqual(Albert.remplacerSection(repete, 1, '## Questions\n\na\n\n## Questions\n\nneuf'), repete.replace('b', 'neuf'));
+});
+
+test('ajouterSection : à la fin, sans second titre Corrigé', () => {
+    assert.strictEqual(Albert.ajouterSection(DOC, '# Corrigé\n\n## Exercice 2\n\nC2'), DOC + '\n\n## Exercice 2\n\nC2');
+    assert.strictEqual(Albert.ajouterSection('# T\n\nx', '# Corrigé\n\ny'), '# T\n\nx\n\n# Corrigé\n\ny');
+    assert.strictEqual(Albert.ajouterSection(DOC, DOC), null);
+    assert.strictEqual(Albert.ajouterSection(DOC, ' '), null);
+    assert.strictEqual(Albert.ajouterSection(DOC, '# Corrigé'), null);
+});
+
+test('sectionNommee : le nom ouvre la demande, suivi de deux points', () => {
+    const sections = Albert.sectionsDocument(DOC);
+    assert.strictEqual(Albert.sectionNommee('exercice 2 : plus simple', sections), 1);
+    assert.strictEqual(Albert.sectionNommee('Exercice 1: un sirop', sections), 0);
+    assert.strictEqual(Albert.sectionNommee('Exercice 2 sur 5 points', sections), null);
+    assert.strictEqual(Albert.sectionNommee('Exercice 12 : x', sections), null);
+});

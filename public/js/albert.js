@@ -459,6 +459,7 @@ if (typeof module !== 'undefined') {
     require('./albert/empreinte.js');
     require('./albert/fichiers.js');
     require('./albert/historique.js');
+    require('./albert/sections.js');
     require('./albert/modeles.js');
     require('./albert/passages.js');
     require('./albert/reponses.js');
