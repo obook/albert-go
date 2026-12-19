@@ -152,10 +152,10 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     await demander(page, 'Ma question sur une sortie au musée avec deux classes de quatrième');
     await page.click('#ouvrir-menu');
     const summary = '#menu-historique > summary';
-    /* Nouvelle discussion reste au-dessus, la liste est repliée. */
-    assert.ok(await page.evaluate(() => Boolean($('nouvelle').compareDocumentPosition($('menu-historique')) & Node.DOCUMENT_POSITION_FOLLOWING)));
-    assert.strictEqual(await page.isVisible('#liste-historique'), false);
+    /* Repliée, la section cache aussi Nouvelle discussion ; dépliée, ce bouton est au-dessus de l'historique. */
+    assert.strictEqual(await page.isVisible('#liste-historique') || await page.isVisible('#nouvelle'), false);
     await page.click(summary);
+    assert.ok((await page.locator('#nouvelle').boundingBox()).y < (await page.locator('#recherche-historique').boundingBox()).y);
     assert.ok(await page.isVisible('#liste-historique >> text=Ma question'));
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé en dépliant la liste');
     assert.strictEqual(await page.getAttribute(summary, 'aria-current'), 'true');
@@ -183,4 +183,6 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     await page.click('#confirmer-suppression button[value=oui]');
     assert.strictEqual(await page.locator('#liste-historique li').count(), 0);
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé par la suppression');
+    await page.click('#nouvelle');
+    assert.deepStrictEqual(await page.evaluate(() => [conversation.length, $('menu').open]), [0, false]);
 });
