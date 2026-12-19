@@ -76,14 +76,14 @@ test("iPad (WebKit) : Discussion régénère une réponse, modifie la question e
         serveur.close();
     });
     const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], serviceWorkers: 'block' });
-    /* Albert simulé : chaque réponse porte son numéro et la dernière question reçue. */
+    /* Albert simulé : chaque réponse porte son numéro et la dernière question reçue, sans les rappels d'outils qui la suivent. */
     let appels = 0;
     await contexte.route((url) => url.origin !== origine, (route) => {
         if (!route.request().url().endsWith('/chat/completions')) {
             return route.abort();
         }
         appels += 1;
-        const question = route.request().postDataJSON().messages.at(-1).content;
+        const question = route.request().postDataJSON().messages.at(-1).content.split('\n\n[')[0];
         return route.fulfill({ json: { choices: [{ message: { role: 'assistant', content: 'Réponse ' + appels + ' à ' + question }, finish_reason: 'stop' }] } });
     });
     await contexte.addInitScript(SAFARI_ANCIEN);
