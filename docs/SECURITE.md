@@ -77,6 +77,13 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
   un texte collé, un .md ou un .txt. L'infobulle de son nom dit "Compétence". À son dépôt, le texte d'une source part aussi chez
   Albert pour rédiger sa fiche de lecture (résumé, thèmes, questions), gardée avec elle
   et affiché en texte brut.
+  Un tableur (.csv, .xlsx, .ods) fait exception : la page écrit sa fiche (`Tableur.fiche`), rien ne part au dépôt.
+  Tant que l'outil Tableurs est activé, une question envoie le nom des colonnes, leurs bornes et les valeurs d'un
+  texte qui se répètent, dix au plus (`Tableur.decrire`). Les valeurs d'une colonne appelée nom, prénom, élève, agent...
+  ne sont jamais citées. Les lignes restent dans le navigateur, sauf celles que rend une requête du modèle, 50 au plus :
+  une question qui demande des noms les envoie à Albert. Les feuilles masquées ne sont pas lues.
+  Limites : des élèves en titres de colonnes partent avec la description, comme la première ligne d'un fichier
+  sans titres qui ne contient que du texte. Outil désactivé, le tableur part en entier.
 - L'effacement est explicite, le navigateur restaurant `sessionStorage` quand on
   rouvre un onglet fermé : `pagehide` pose une marque, le chargement suivant
   efface si ce n'est pas un rechargement. Un onglet gelé en arrière-plan garde
@@ -118,7 +125,7 @@ Navigateur (Pages) -> webhook n8n -> https://albert.api.etalab.gouv.fr
 | Clé ou questions lues sur un poste partagé | Mode partagé, à cocher à la connexion (imposé en kiosque) : tout le sensible en `sessionStorage`, effacé à la fermeture. Non coché par défaut depuis le 2026-11-15. |
 | Page intégrée dans le cadre d'un autre site | La page détecte le cadre et n'affiche qu'un lien vers elle-même. |
 | Texte envoyé à une synthèse vocale en ligne | Voix de l'appareil en priorité. Voix en ligne seulement si l'utilisateur les autorise (désactivé par défaut) et faute de voix locale. Dans Firefox, qui n'a pas de voix en ligne à lui, toutes les voix sont acceptées : sous Linux, il déclare en ligne celles de speech-dispatcher. Limite : un moteur distant branché sur speech-dispatcher passerait. |
-| Fichier joint piégé | Texte lu comme du texte (200 Ko au plus), envoyé entre deux balises au nom tiré au hasard à chaque envoi (`Albert.blocFichier`, idée reprise de `prompt_boundary` dans Conversations de la DINUM), images redessinées dans un canevas puis converties en JPEG, audio décodé par le navigateur puis réécrit en WAV (le MP3 part tel quel, vers Albert seulement). Le résultat n'apparaît qu'à travers la réponse, donc assaini. Dans Imprimerie, le texte gardé se télécharge aussi, toujours comme fichier texte (`Albert.nomTexte`) : une page ou un script déposé revient en `.txt`. |
+| Fichier joint piégé | Texte lu comme du texte (200 Ko au plus, 1 million de caractères pour un tableur, dont les noms de colonnes partent entre guillemets), envoyé entre deux balises au nom tiré au hasard à chaque envoi (`Albert.blocFichier`, idée reprise de `prompt_boundary` dans Conversations de la DINUM), images redessinées dans un canevas puis converties en JPEG, audio décodé par le navigateur puis réécrit en WAV (le MP3 part tel quel, vers Albert seulement). Le résultat n'apparaît qu'à travers la réponse, donc assaini. Dans Imprimerie, le texte gardé se télécharge aussi, toujours comme fichier texte (`Albert.nomTexte`) : une page ou un script déposé revient en `.txt`. |
 
 ## Audit interne
 
@@ -207,6 +214,7 @@ Boîte noire depuis un poste extérieur, le 2026-09-21, avec `curl` et `openssl`
 
 - Aucun compte, aucun cookie, aucune collecte par Albert Go.
 - **Vers Albert (DINUM) :** questions, fichiers joints et clé, par le relais.
+  D'un tableur, seulement ses colonnes et le résultat des requêtes.
   Dans Imprimerie, les sources cochées repartent avec chaque demande ; une image
   ou un enregistrement part dès le dépôt, pour être lu.
   Albert voit l'adresse IP de n8n, pas celle de l'utilisateur.

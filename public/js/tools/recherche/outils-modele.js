@@ -119,18 +119,29 @@ async function chercherImagesOutil(appel, signal, faites) {
 
 /**
  * Ajoute sous la réponse les tableaux rendus par l'outil calcul (bloc $$...$$
- * de sa ligne). Les modèles les recopient mal : la page les affiche elle-même.
+ * de sa ligne) et les graphiques de l'outil tableur (bloc Mermaid). Les modèles
+ * les recopient mal : la page les affiche elle-même, à la place de leur version.
  *
  * @param {string} texte - Réponse du modèle.
  * @param {Array<Object>} faites - Appels d'outils de cette réponse.
+ * @param {string} [avant] - Messages de la demande : un graphique qui s'y trouve déjà n'est pas une copie.
  * @returns {string} Réponse suivie des tableaux qu'elle ne contient pas déjà.
  */
-function avecTableaux(texte, faites) {
+function avecTableaux(texte, faites, avant = '') {
     const serre = s => s.replace(/\s+/g, '');
     const tableaux = faites.map(f => (/\$\$[\s\S]+\$\$/.exec(f.calcul || '') || [])[0])
         .filter(tableau => tableau && !serre(texte).includes(serre(tableau).slice(2, -2)));
-    return [texte, ...new Set(tableaux)].join('\n\n');
+    const graphiques = faites.map(f => (/```mermaid\n[\s\S]+\n```$/.exec(f.tableur || '') || [])[0]).filter(Boolean);
+    /* Copie d'un graphique tracé ici : mêmes étiquettes, ou aucune. Les autres graphiques d'un document restent. */
+    const axe = bloc => serre((/^\s*x-axis.*$/m.exec(bloc) || [''])[0]);
+    const axes = new Set(graphiques.map(axe));
+    const copie = bloc => (!axe(bloc) || axes.has(axe(bloc))) && !serre(avant).includes(serre(bloc));
+    const net = graphiques.length ? texte.replace(/```mermaid\s*\n\s*xychart-beta[\s\S]*?```\s*/g, bloc => (copie(bloc) ? '' : bloc)).trimEnd() : texte;
+    return [net, ...new Set(tableaux), ...new Set(graphiques)].join('\n\n');
 }
+
+/** Textes des messages d'une demande, sans les images. */
+const textesMessages = messages => messages.map(m => (typeof m.content === 'string' ? m.content : '')).join('\n');
 
 /**
  * Ajoute à la consigne système le rappel que l'outil est disponible.
@@ -200,7 +211,7 @@ async function repondreAvecOutils(requete, signal) {
        moteur coché peut répondre), images Wikimedia et services de l'État. */
     const internet = reglages.recherche && globeActif;
     const cherche = internet && moteursActifs().length > 0;
-    const outils = Object.keys(OUTILS_LOCAUX).filter(nom => reglages[nom]).map(nom => OUTILS_LOCAUX[nom].outil());
+    const outils = Object.keys(OUTILS_LOCAUX).filter(nom => reglages[nom] && (!OUTILS_LOCAUX[nom].disponible || OUTILS_LOCAUX[nom].disponible())).map(nom => OUTILS_LOCAUX[nom].outil());
     if (internet) {
         outils.unshift(Recherche.outilImages(), ...Services.outils());
     }
@@ -224,7 +235,7 @@ async function repondreAvecOutils(requete, signal) {
     };
     const rendre = (reponse) => ({
         ...reponse,
-        texte: avecTableaux(Recherche.citations(reponse.texte), faites),
+        texte: avecTableaux(Recherche.citations(reponse.texte), faites, textesMessages(requete.messages)),
         /* Texte du modèle seul : une suite d'Imprimerie le coupe et le recolle (poursuivreDocument, app.js). */
         brut: reponse.texte,
         messagesSansOutils: messagesSansOutils(),
@@ -261,6 +272,10 @@ async function repondreAvecOutils(requete, signal) {
             }
             /* Au premier tour, messages ne contient encore aucun appel d'outil. */
             const repli = tour === 0 ? avecDate(messages) : messagesSansOutils();
+            if (tour === 0 && outils.some(o => o.function.name === 'tableur')) {
+                /* Sans l'outil, le modèle n'a aucune ligne du tableur : il doit le dire, pas inventer. */
+                repli.push({ role: 'user', content: t('tableur.indisponible') });
+            }
             return rendre(await demander({ ...requete, messages: repli }));
         }
         const appels = (reponse.message && reponse.message.tool_calls) || [];

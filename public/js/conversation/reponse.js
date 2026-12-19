@@ -620,7 +620,13 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
     }
     /* Une icône par outil local qui a servi. */
     for (const [nom, local] of Object.entries(OUTILS_LOCAUX)) {
-        const lignes = (recherches || []).filter(r => r && r[nom]).map(r => (nom === 'calcul' ? Albert.traceCalcul(r[nom]) : r[nom]));
+        const lignes = (recherches || []).filter(r => r && r[nom]).map((r) => {
+            if (nom === 'calcul') {
+                return Albert.traceCalcul(r[nom]);
+            }
+            /* Tableur : la phrase qui précède le tableau rendu au modèle. */
+            return nom === 'tableur' ? r[nom].split('\n\n')[0] : r[nom];
+        });
         if (lignes.length) {
             const note = document.createElement('p');
             note.className = 'note calculs';

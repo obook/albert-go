@@ -60,6 +60,8 @@ const SCRIPTS = [
     'js/tools/calcul/compteur.js',
     'js/tools/calcul/tirage.js',
     'js/tools/calcul/nombres.js',
+    'js/tools/tableur/lecture-tableur.js',
+    'js/tools/tableur/tableur.js',
     'js/tools/calcul/outils.js',
     'js/tools/recherche/recherche.js',
     'js/tools/recherche/commons.js',

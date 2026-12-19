@@ -202,7 +202,7 @@ function afficherResumeSources() {
     */
     bouton.setAttribute('aria-label', libelle);
     bouton.title = libelle;
-    const part = Albert.partDocuments(envoyees, modeleActuel().contexte);
+    const part = Albert.partDocuments(Tableur.allegees(envoyees), modeleActuel().contexte);
     /* Retiré le 21/11/2026 : une seule ligne, "Utilisés : 1 sur 2 - 19 % du contexte".
     $('resume-documents').textContent = t(part === null ? 'documents.resume' : 'documents.resume-part',
         { coches: documentsProjet.length, nombre: bibliotheque.length, pourcent: part });
@@ -385,7 +385,8 @@ function enregistrerProjet() {
  * @returns {boolean} true si le fichier ne peut pas être coché.
  */
 function tropDeSources(fichier) {
-    return !!Albert.OUTILS[outilActuel].documents && !Albert.avecDocument(documentsProjet, fichier, modeleActuel().contexte);
+    const [leger] = Tableur.allegees([fichier]);
+    return !!Albert.OUTILS[outilActuel].documents && !Albert.avecDocument(Tableur.allegees(documentsProjet), leger, modeleActuel().contexte);
 }
 
 /**
@@ -493,8 +494,8 @@ async function passagesPertinents(question, passages, signal) {
     etat(t('etat.recherche-sources'));
     try {
         const vecteurs = [];
-        /* Mêmes documents que les passages (app.js) : un skill part avec la consigne, pas en passages. */
-        for (const doc of Albert.separerSkills(documentsProjet).sources) {
+        /* Mêmes documents que les passages (app.js) : ni les skills ni les tableurs ne partent en passages. */
+        for (const doc of Tableur.separer(Albert.separerSkills(documentsProjet).sources).autres) {
             vecteurs.push(...await vecteursSource(doc, signal));
         }
         const [demande] = await Albert.vecteurs([question], signal);
@@ -716,6 +717,14 @@ $('dialogue-coller').addEventListener('close', () => {
  * @throws {Error} Si Albert refuse la demande ou rend un guide illisible.
  */
 function redigerGuide(nom) {
+    const tableur = Tableur.estTableur(nom) && bibliotheque.find(d => d.nom === nom);
+    const tables = tableur ? Tableur.tables([tableur]) : [];
+    if (tables.length) {
+        /* Souvent des personnes : la page écrit la fiche, rien ne part avant une question. */
+        tableur.guide = Tableur.fiche(tables, I18n.langue);
+        ecrireBibliotheque(bibliotheque);
+        return Promise.resolve(tableur.guide);
+    }
     if (!guidesEnCours.has(nom)) {
         const texte = bibliotheque.find(d => d.nom === nom).texte;
         const promesse = fileGuides

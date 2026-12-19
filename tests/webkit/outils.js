@@ -70,6 +70,17 @@ async function ouvrir(page, adresse) {
 }
 
 /**
+ * Refuse une requête sortante, sauf le compteur du relais : coupé, il laisse une erreur
+ * de page quand la machine est lente, et le test échoue pour rien.
+ *
+ * @param {import('playwright').Route} route - Requête interceptée.
+ * @returns {Promise<void>}
+ */
+function refuser(route) {
+    return route.request().url().endsWith('/stats') ? route.fulfill({ json: {} }) : route.abort();
+}
+
+/**
  * Recharge la page et attend html[data-pret], comme ouvrir.
  *
  * @param {import('playwright').Page} page - Onglet du navigateur.
@@ -79,4 +90,4 @@ async function recharger(page) {
     await page.waitForFunction(() => 'pret' in document.documentElement.dataset);
 }
 
-module.exports = { SAFARI_ANCIEN, SANS_WEBCRYPTO, servir, ouvrir, recharger };
+module.exports = { SAFARI_ANCIEN, SANS_WEBCRYPTO, servir, ouvrir, recharger, refuser };

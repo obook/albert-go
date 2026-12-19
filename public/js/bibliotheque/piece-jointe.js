@@ -21,7 +21,7 @@ const TEXTE_MAX = 200000;
 const EXTENSIONS_TEXTE = /\.(txt|md|csv|tsv|json|xml|html|css|js|py|tex|sql)$/i;
 
 /** Documents dont on extrait le texte. */
-const EXTENSIONS_DOCUMENT = /\.(pdf|docx|odt)$/i;
+const EXTENSIONS_DOCUMENT = /\.(pdf|docx|odt|xlsx|ods)$/i;
 
 /* Version de pdf.js dans son adresse : le cache du navigateur garde le fichier tant qu'elle ne change pas.
    Sans elle, un appareil gardait l'ancienne version moderne, illisible sur un iPad sans Safari 18.2. */
@@ -494,6 +494,25 @@ async function lireDocument(fichier) {
 }
 
 /**
+ * Fonction qui lit un document, d'après son extension.
+ *
+ * @param {string} nom - Nom du fichier.
+ * @returns {function(File): Promise<string>} Rend le texte du fichier.
+ */
+function lecteurDocument(nom) {
+    if (/\.pdf$/i.test(nom)) {
+        return lirePdf;
+    }
+    if (/\.(xlsx|ods)$/i.test(nom)) {
+        return fichier => Tableur.lireClasseur(fichier);
+    }
+    if (/\.(csv|tsv)$/i.test(nom)) {
+        return async fichier => Tableur.decoder(await fichier.arrayBuffer());
+    }
+    return lireDocument;
+}
+
+/**
  * Contenu du fichier, transcrit par le modèle s'il s'agit d'une image ou d'un son.
  *
  * @param {File} fichier - Fichier choisi, déposé ou collé.
@@ -527,12 +546,12 @@ async function lireContenu(fichier, type, signal, image) {
         }
         return texte;
     }
-    if (type === 'document') {
+    if (type === 'document' || Tableur.estTableur(fichier.name)) {
         if (fichier.size > DOCUMENT_MAX) {
             throw new Error(t('erreur.document-lourd'));
         }
         /* Une erreur de lecture passerait sinon pour une panne du relais. */
-        const texte = await (/\.pdf$/i.test(fichier.name) ? lirePdf(fichier) : lireDocument(fichier))
+        const texte = await lecteurDocument(fichier.name)(fichier)
             .catch((err) => {
                 /* Erreur de lecture recopiée le temps du diagnostic iPad (ROADMAP.md) : la console y est hors de portée. */
                 throw new Error(t('erreur.document-illisible') + ' (' + String(err).slice(0, 200) + ')');
@@ -540,7 +559,10 @@ async function lireContenu(fichier, type, signal, image) {
         if (!texte.trim()) {
             throw new Error(t('erreur.document-vide'));
         }
-        if (texte.length > TEXTE_MAX) {
+        if (Tableur.estTableur(fichier.name) && texte.length > Tableur.TEXTE_MAX) {
+            throw new Error(t('erreur.tableur-long'));
+        }
+        if (!Tableur.estTableur(fichier.name) && texte.length > TEXTE_MAX) {
             throw new Error(t('erreur.document-long'));
         }
         return texte;
@@ -581,6 +603,10 @@ async function joindreFichier(fichier, versBibliotheque) {
             return false;
         }
         lecturePiece = null;
+        /* Joint à la question, un tableur part en entier : la limite est celle d'un texte. */
+        if (!versBibliotheque && Tableur.estTableur(fichier.name) && piece.texte.length > TEXTE_MAX) {
+            throw new Error(t('erreur.document-long'));
+        }
         if (versBibliotheque) {
             retirerPiece();
             lu = ajouterDocument(piece);
@@ -614,13 +640,25 @@ async function joindreFichier(fichier, versBibliotheque) {
  *
  * @param {File[]} fichiers - Fichiers choisis ou déposés.
  * @param {boolean} [versBibliotheque] - true : ils rejoignent la bibliothèque. Par défaut, dans Projet seulement.
- * @returns {Promise<void>}
+ * @returns {Promise<boolean>} true si tous les fichiers ont été lus.
  */
 async function joindreFichiers(fichiers, versBibliotheque = !!Albert.OUTILS[outilActuel].documents) {
+    /* Tableur joint à la question : il rejoint la bibliothèque, où l'outil l'interroge. Dans la conversation,
+       ses lignes partiraient en texte et le modèle compterait de tête. */
+    if (!versBibliotheque && fichiers.length && Tableur.estTableur(fichiers[0].name) && Albert.OUTILS[outilActuel].sources && reglages.tableur) {
+        const { name } = fichiers[0];
+        const joint = await joindreFichiers(fichiers.slice(0, 1), true);
+        if (joint) {
+            /* En pause, la question partirait sans le fichier qu'on vient d'y joindre. */
+            mettreEnPause(false);
+            toast(t('toast.tableur-bibliotheque', { nom: name }));
+        }
+        return joint;
+    }
     /* Bibliothèque : un dépôt pendant un autre abandonnerait la lecture en cours et le reste du lot. */
     if (versBibliotheque && depotEnCours) {
         etat(t('etat.attendre-lecture'));
-        return;
+        return false;
     }
     depotEnCours = versBibliotheque;
     let lecture = null;
@@ -632,9 +670,10 @@ async function joindreFichiers(fichiers, versBibliotheque = !!Albert.OUTILS[outi
                 lecture = ligneEnLecture(fichier.name);
             }
             if (!await joindreFichier(fichier, versBibliotheque)) {
-                return;
+                return false;
             }
         }
+        return true;
     } finally {
         depotEnCours = false;
         /* Retiré le 21/11/2026 : $('deposer-documents').textContent = t('documents.deposer'); */
