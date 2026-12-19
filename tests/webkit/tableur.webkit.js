@@ -280,3 +280,40 @@ test('iPad (WebKit) : le rappel du tableur suit chaque question sans entrer dans
     await demander(page, 'Merci');
     assert.strictEqual(await page.locator('#fil .sans-tableur').count(), 1);
 });
+
+/* Deux feuilles fictives, réponses calculées à part : élèves (absents, moyenne par formule), dépenses (euros, ligne "Total"). */
+test('iPad (WebKit) : classeur d\'essai, mêmes réponses en .xlsx et en .ods', async (t) => {
+    const { page } = await lancer(t);
+    for (const fichier of ['essai-tableur.xlsx', 'essai-tableur.ods']) {
+        await page.evaluate(() => { bibliotheque = []; });
+        await deposer(page, [path.join(FIXTURES, fichier)]);
+        const reponses = await page.evaluate(() => {
+            const tables = Tableur.tables(bibliotheque);
+            const [eleves, depenses] = tables.map(x => x.nom);
+            const compte = { calculs: [{ fonction: 'compte' }] };
+            const montant = [{ fonction: 'compte' }, { fonction: 'somme', colonne: 'Montant' }];
+            /* Sommes lues comme le modèle les reçoit : au plus dix chiffres. */
+            const lire = requete => Tableur.interroger(tables, requete, 'fr').lignes.map(l => l.map(v => Tableur.ecrireValeur(v, 'fr')));
+            return {
+                classes: lire({ table: eleves, groupes: ['Classe'], calculs: [{ fonction: 'compte' }, { fonction: 'moyenne', colonne: 'Trimestre 1' }] }),
+                sousDix: lire({ table: eleves, ...compte, filtres: [{ colonne: 'Trimestre 2', op: '<', valeur: 10 }] }),
+                absents: lire({ table: eleves, ...compte, filtres: [{ colonne: 'Trimestre 1', op: 'vide' }] }),
+                meilleur: lire({ table: eleves, colonnes: ['Prénom', 'Nom', 'Trimestre 2'], tri: [{ colonne: 'Trimestre 2', decroissant: true }], limite: 1 }),
+                nes2011: lire({ table: eleves, ...compte, filtres: [{ colonne: 'Naissance', op: '=', valeur: '2011' }] }),
+                total: lire({ table: depenses, calculs: montant }),
+                services: lire({ table: depenses, groupes: ['Service'], calculs: montant.slice(1) }),
+                impayees: lire({ table: depenses, calculs: montant, filtres: [{ colonne: 'Payé', op: '=', valeur: 'non' }] })
+            };
+        });
+        assert.deepStrictEqual(reponses, {
+            classes: [['3A', '8', '12,07'], ['3B', '8', '13,79'], ['3C', '8', '13,69']],
+            sousDix: [['9']],
+            absents: [['2']],
+            meilleur: [['Oscar', 'Olivet', '18,5']],
+            nes2011: [['8']],
+            total: [['30', '30808,14']],
+            services: [['Administration', '6052,87'], ['Cantine', '8829,38'], ['CDI', '8707,78'], ['Sciences', '7218,11']],
+            impayees: [['5', '5252,73']]
+        }, fichier);
+    }
+});
