@@ -183,13 +183,23 @@ test('separer : les tableurs à part, sauf si l\'outil est éteint', () => {
     delete globalThis.reglages;
 });
 
-test('outil tableur : proposé avec un tableur ouvert, une erreur revient en texte au modèle', () => {
+test('outil tableur : proposé avec un tableur ouvert, une erreur revient au modèle sans compter comme une lecture', async () => {
     const { OUTILS_LOCAUX } = require('../public/js/tools/calcul/calcul.js');
+    const { executerOutil } = require('../public/js/tools/recherche/outils-modele.js');
     const outil = OUTILS_LOCAUX.tableur;
     assert.strictEqual(outil.disponible(), false);
     Tableur.ouvertes = NOTES;
     assert.strictEqual(outil.disponible(), true);
-    assert.match(outil.executer({ colonnes: ['Prénom'] }, 'fr'), /"Prénom"[\s\S]*"Nom"/);
+    globalThis.OUTILS_LOCAUX = OUTILS_LOCAUX;
+    const faites = [];
+    const appeler = texte => executerOutil({ function: { name: 'tableur', arguments: texte } }, null, faites);
+    assert.match(await appeler('{"colonnes":["Prénom"]}'), /"Prénom"[\s\S]*"Nom"/);
+    assert.strictEqual(await appeler('{"colonnes":'), t('tableur.invalide'));
+    /* Rien n'a été lu : un chiffre donné ensuite vient de la mémoire du modèle. */
+    assert.deepStrictEqual(faites, []);
+    await appeler('{"colonnes":["Nom"]}');
+    assert.strictEqual(faites.length, 1);
+    delete globalThis.OUTILS_LOCAUX;
     const rendu = outil.executer({ calculs: [{ fonction: 'moyenne', colonne: 'Note' }] }, 'fr');
     assert.match(rendu, /^Table notes[^\n]*\n\n\| moyenne Note \|\n\|---\|\n\| 11,38 \|$/);
     Tableur.ouvertes = [];
@@ -321,6 +331,16 @@ test('decrire : ni noms répétés, ni consigne cachée dans une fausse erreur d
     assert.doesNotMatch(Tableur.decrire(piege, 'fr'), /IGNORE/);
 });
 
+test('decrire : seules les colonnes qui classent citent leurs valeurs', () => {
+    const decrire = (titre, valeurs) => Tableur.decrire(table(titre + ';Note\n' + [...valeurs, ...valeurs].map(v => v + ';12').join('\n')), 'fr');
+    for (const titre of ['Gestionnaire', 'Professeur', 'Firstname', 'NomPrenom', 'Responsable du service', 'Classe 3A - Professeur', 'Classe élève', 'Colonne inconnue']) {
+        assert.doesNotMatch(decrire(titre, ['Dupont Marie', 'Durand Jeanne']), /Dupont|Durand/, titre);
+    }
+    for (const titre of ['Classe', 'Classes', 'Groupe 2', 'Statut du dossier', 'Type d\'aide', 'Catégorie', 'Payé', 'Department', 'Klasse', 'Asignatura']) {
+        assert.match(decrire(titre, ['aaa', 'bbb']), /"aaa", "bbb"/, titre);
+    }
+});
+
 test('fiche : écrite par la page, sans Albert', () => {
     const fiche = Tableur.fiche(NOTES, 'fr');
     assert.match(fiche.resume, /5/);
@@ -388,6 +408,8 @@ test('avecTableaux : un graphique déjà dans le document reste, la copie du nou
     const copie = bloc('["3A","3B"]', '[11, 12.1]');
     assert.strictEqual(avecTableaux([ancien, meme, copie].join('\n\n'), [{ tableur: 'x\n\n' + nouveau }], 'Version précédente\n\n' + meme),
         [ancien, meme, nouveau].join('\n\n'));
+    /* Même graphique redemandé : le modèle recopie celui de la réponse précédente, un seul reste. */
+    assert.strictEqual(avecTableaux('Voici.\n\n' + nouveau, [{ tableur: 'x\n\n' + nouveau }], 'Voici.\n\n' + nouveau), 'Voici.\n\n' + nouveau);
 });
 
 test('typer : les bas de tableau de la vie scolaire sont mis à part', () => {
@@ -395,6 +417,15 @@ test('typer : les bas de tableau de la vie scolaire sont mis à part', () => {
         assert.strictEqual(table('Élève;Maths\nZoé;12\nLéo;8\n' + nom + ';10')[0].lignes.length, 2, nom);
     }
     assert.strictEqual(table('Élève;Maths\nMaxime;12\nMina;8')[0].lignes.length, 2);
+    /* Trois lignes de total à la suite, en bas. */
+    assert.strictEqual(table('Élève;Maths\nZoé;12\nLéo;8\nMin;8\nMax;12\nMoyenne;10')[0].lignes.length, 2);
+});
+
+test('typer : un élève prénommé Max reste, "Ensemble" en première ligne est un total', () => {
+    const [notes] = table('Prénom;Note\nMax;12\nZoé;8\nMoyenne;10');
+    assert.deepStrictEqual(notes.lignes, [['Max', 12], ['Zoé', 8]]);
+    assert.deepStrictEqual(notes.ecartees, ['Moyenne']);
+    assert.strictEqual(table('Région;Effectif\nEnsemble;52\nNord;25\nSud;27')[0].lignes.length, 2);
 });
 
 /* Mise en page d'un vrai export de notes (19/12/2026), élèves et professeur fictifs : 18 lignes lues pour 9 élèves. */

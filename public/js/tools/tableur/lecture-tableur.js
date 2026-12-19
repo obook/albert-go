@@ -45,9 +45,12 @@ const LIGNE_TOTAL = new RegExp([
     '^(sous|sub)[- ]?total', '^total\\b', '^totaux\\b', '^%', '^pourcentages?\\b',
     '^moyennes?( generales?)?( (du|de la|des) .*)?( ?:)?$',
     '^moyennes? (classe|groupe|mini|maxi|min|max|minimale|maximale|haute|basse|annuelle|ponderee)( ?:)?$',
-    '^(grand total|mediane|min|mini|minimum|max|maxi|maximum|ecart[- ]type|somme|ensemble|average|mean|sum|promedio|media|suma|summe|gesamt|durchschnitt|mittelwert)( ?:)?$',
+    '^(grand total|mediane|minimum|maximum|ecart[- ]type|somme|ensemble|average|mean|sum|promedio|media|suma|summe|gesamt|durchschnitt|mittelwert)( ?:)?$',
     '^(coefficients?|coeffs?\\.?|coefs?\\.?|notee? sur|bareme)( ?:)?$'
 ].join('|'));
+
+/** Total en bas de tableau seulement : ailleurs, Max et Mini sont des prénoms. */
+const TOTAL_EN_BAS = /^(min|mini|max|maxi)( ?:)?$/;
 
 /** Pied de page écrit dans une case : date d'édition ou source. */
 const PIED_DE_PAGE = /^(edite|imprime|genere|exporte) le \d|^(source|nb|n\.b\.) ?:/;
@@ -329,11 +332,12 @@ const Tableur = {
         const derniere = lignes.at(-1);
         /* Dernière ligne sans nom, faite de nombres seulement, sous des lignes toutes nommées. */
         const anonyme = lignes.length > 2 && !derniere[0] && derniere.every(c => !c || this.chiffree(c)) && lignes.slice(0, -1).every(l => l[0]);
-        const total = (l) => {
-            const nom = simplifier(l.find(Boolean));
-            return (l === derniere && anonyme) || PIED_DE_PAGE.test(nom) || (LIGNE_TOTAL.test(nom) && l.some(c => c && this.chiffree(c)));
-        };
-        const donnees = lignes.filter(l => !total(l));
+        const nommee = (l, motif) => motif.test(simplifier(l.find(Boolean))) && l.some(c => c && this.chiffree(c));
+        const sure = l => (l === derniere && anonyme) || PIED_DE_PAGE.test(simplifier(l.find(Boolean))) || nommee(l, LIGNE_TOTAL);
+        /* Limite : un élève Max en dernière ligne passe encore pour un total. */
+        const derniereDonnee = lignes.findLastIndex(l => !sure(l) && !nommee(l, TOTAL_EN_BAS));
+        const total = (l, i) => sure(l) || (i > derniereDonnee && nommee(l, TOTAL_EN_BAS));
+        const donnees = lignes.filter((l, i) => !total(l, i));
         return donnees.length ? { donnees, ecartees: [...new Set(lignes.filter(total).map(l => (l[0] || l.find(Boolean)).slice(0, 40)))].slice(0, 10) }
             : { donnees: lignes, ecartees: [] };
     },

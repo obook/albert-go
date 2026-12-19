@@ -602,11 +602,11 @@ async function joindreFichier(fichier, versBibliotheque) {
         if (lecturePiece !== controle) {
             return false;
         }
-        lecturePiece = null;
         /* Joint à la question, un tableur part en entier : la limite est celle d'un texte. */
         if (!versBibliotheque && Tableur.estTableur(fichier.name) && piece.texte.length > TEXTE_MAX) {
             throw new Error(t('erreur.document-long'));
         }
+        lecturePiece = null;
         if (versBibliotheque) {
             retirerPiece();
             lu = ajouterDocument(piece);
@@ -649,9 +649,8 @@ async function joindreFichiers(fichiers, versBibliotheque = !!Albert.OUTILS[outi
         const { name } = fichiers[0];
         const joint = await joindreFichiers(fichiers.slice(0, 1), true);
         if (joint) {
-            /* En pause, la question partirait sans le fichier qu'on vient d'y joindre. */
-            mettreEnPause(false);
-            toast(t('toast.tableur-bibliotheque', { nom: name }));
+            /* En pause, elle y reste : la lever ferait partir aussi les autres sources cochées. */
+            toast(t(bibliothequeEnPause ? 'toast.tableur-pause' : 'toast.tableur-bibliotheque', { nom: name }));
         }
         return joint;
     }

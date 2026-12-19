@@ -25,8 +25,24 @@ const PERIODES = {
     mois: date => date.slice(0, 7)
 };
 
-/** Colonne qui nomme des personnes : ses valeurs ne sont jamais citées, même répétées. */
-const PERSONNES = /(^|[^a-z])(noms?|prenoms?|eleves?|agents?|etudiants?|responsables?|mails?|courriels?|adresses?|telephones?|names?|pupils?|students?|nombres?|apellidos?|alumnos?|nachnamen?|vornamen?|schuler|schueler)([^a-z]|$)/;
+/**
+ * Titres des colonnes qui classent, dans les quatre langues : seules leurs valeurs sont citées à Albert.
+ * Liste fermée : sous un titre inconnu (Gestionnaire, Professeur...), elles peuvent être des noms de personnes.
+ */
+const MOTS_CLASSANTS = [
+    'classe', 'groupe', 'section', 'niveau', 'filiere', 'serie', 'option', 'specialite', 'matiere', 'discipline', 'regime',
+    'statut', 'etat', 'type', 'categorie', 'genre', 'sexe', 'mention', 'resultat', 'decision', 'avis', 'priorite',
+    'service', 'direction', 'pole', 'site', 'etablissement', 'departement', 'region', 'corps', 'grade', 'contrat',
+    'paye', 'payee', 'present', 'presence', 'absence', 'annee', 'trimestre', 'semestre', 'periode', 'mois', 'jour',
+    'class', 'group', 'level', 'subject', 'status', 'state', 'category', 'gender', 'sex', 'result', 'priority', 'department',
+    'paid', 'year', 'term', 'month', 'day',
+    'clase', 'grupo', 'nivel', 'asignatura', 'materia', 'estado', 'tipo', 'categoria', 'sexo', 'resultado', 'prioridad', 'servicio',
+    'departamento', 'pagado', 'ano', 'mes', 'dia',
+    'klasse', 'gruppe', 'stufe', 'fach', 'zustand', 'typ', 'art', 'kategorie', 'geschlecht', 'ergebnis', 'prioritat', 'abteilung',
+    'bezahlt', 'jahr', 'monat', 'tag'
+].join('|');
+/* Le titre entier : "Classe 2", "Statut du dossier", mais pas "Classe 3A - Professeur". */
+const CLASSANTE = new RegExp('^(' + MOTS_CLASSANTS + ')s?( ?\\d+)?( (de|du|des|of|del|der|des) .*| d\\W.*)?$');
 
 /** Moyenne au centième, ou à trois chiffres sous 1 : le modèle recopie toutes les décimales qu'il reçoit. */
 const arrondir = v => Number(Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3));
@@ -469,7 +485,7 @@ Object.assign(Tableur, {
      * Description des tables pour la consigne : colonnes, types, bornes et valeurs courantes.
      *
      * Aucune ligne n'est montrée. Les valeurs d'un texte ne sont citées que si elles se répètent
-     * (classes, statuts), jamais dans une colonne qui nomme des personnes.
+     * sous un titre connu pour classer (classe, statut).
      *
      * @param {Object[]} tables - Tables de Tableur.tables.
      * @param {string} langue - Langue de l'interface.
@@ -513,11 +529,11 @@ Object.assign(Tableur, {
 
     /**
      * Indique si une colonne de texte sert à classer (classe, statut) : peu de valeurs, courtes et
-     * répétées, hors des colonnes qui nomment des personnes.
+     * répétées, sous un titre connu pour classer (MOTS_CLASSANTS).
      */
     repetee(table, rang) {
         const colonne = table.colonnes[rang];
-        if (colonne.type !== 'texte' || PERSONNES.test(simplifier(colonne.nom)) || table.sansEntete) {
+        if (colonne.type !== 'texte' || !CLASSANTE.test(simplifier(colonne.nom)) || table.sansEntete) {
             return false;
         }
         const valeurs = this.distinctes(table, rang);

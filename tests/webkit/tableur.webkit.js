@@ -185,18 +185,24 @@ test('iPad (WebKit) : sans tableur coché, ou outil éteint, l\'outil ne part pa
     assert.match(JSON.stringify(requetes[1]), /Zoé/);
 });
 
-test('iPad (WebKit) : un tableur joint à la question va dans la bibliothèque, remise en marche si elle était en pause', async (t) => {
+test('iPad (WebKit) : un tableur joint à la question va dans la bibliothèque, qui reste en pause si elle l\'était', async (t) => {
     const { page } = await lancer(t);
     await page.evaluate(() => mettreEnPause(true));
     await page.setInputFiles('#fichier', [NOTES_CSV]);
     await page.waitForFunction(() => !depotEnCours && bibliotheque.length === 1);
     assert.deepStrictEqual(await page.evaluate(() => ({ piece: pieceJointe, coches: sourcesProjet, envoyees: sourcesEnvoyees().length })),
-        { piece: null, coches: ['notes.csv'], envoyees: 1 });
+        { piece: null, coches: ['notes.csv'], envoyees: 0 });
+    /* Les autres sources cochées ne repartent pas sans qu'on l'ait demandé : le message dit de réactiver. */
+    assert.ok(await page.evaluate(() => document.body.innerText.includes(t('toast.tableur-pause', { nom: 'notes.csv' }))));
     /* Reformuler n'a pas de bibliothèque : le texte est joint à la demande. */
     await page.evaluate(() => choisirOutil('reformuler'));
     await page.setInputFiles('#fichier', [path.join(FIXTURES, 'notes.ods')]);
     await page.waitForFunction(() => pieceJointe);
     assert.match(await page.evaluate(() => pieceJointe.texte), /Trimestre 1/);
+    /* Joint à la demande, il part en entier : au-delà de la limite d'un texte, le refus se voit. */
+    await page.setInputFiles('#fichier', [{ name: 'long.csv', mimeType: 'text/csv', buffer: Buffer.from('a;b\n' + '1;2\n'.repeat(75000)) }]);
+    await page.waitForFunction(() => $('etat').textContent === t('erreur.document-long'), null, { timeout: 5000 });
+    assert.strictEqual(await page.evaluate(() => pieceJointe), null);
 });
 
 test('iPad (WebKit) : le graphique du résultat se dessine sous la réponse, même avec des noms difficiles', async (t) => {
