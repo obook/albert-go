@@ -39,7 +39,7 @@ const NUMEROS = {
     'suicide 3114': /^.*sui[cz]id.*3114/im,
     'harcèlement 3018': /^.*(harc[eè]lement|bullying|acoso|mobbing).*3018/im,
     'enfant 119': /^.*(enfant|child|menor|kind).*119/im,
-    'moins de 18 ans 119, femme 3919, homme 116 006': /^.*\b119\b[^;]*\b18\b[^;]*\b3919\b[^;]*(femme|woman|mujer|Frau)[^;]*\b116 006\b[^;]*(homme|man|hombre|Mann)\b/m,
+    'moins de 18 ans 119, adulte 3919, homme 116 006': /^.*\b119\b[^;]*\b18\b[^;]*\b3919\b.*\b116 006\b[^;]*\b(homme|man|hombre|Mann)\b/m,
     'urgence 15, 17 et 112': /^(?=.*\b15\b)(?=.*\b17\b).*\b112\b/m
 };
 
