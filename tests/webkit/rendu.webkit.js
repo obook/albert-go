@@ -1,7 +1,7 @@
 /*
  * webkit/rendu.webkit.js
  * Rendu dans WebKit : assainissement contre les mutations XSS, identifiants
- * de la copie à imprimer, nom du document dans Imprimerie.
+ * de la copie à imprimer, nom du document dans Composition.
  *
  * Lancement : node --test tests/webkit/rendu.webkit.js (Playwright, voir outils.js).
  *
@@ -97,7 +97,7 @@ test("iPad (WebKit) : copie à imprimer, identifiants préfixés sans toucher au
     });
 });
 
-test("iPad (WebKit) : Imprimerie, le champ du nom montre en grisé le titre du document dans la liste", async (t) => {
+test("iPad (WebKit) : Composition, le champ du nom montre en grisé le titre du document dans la liste", async (t) => {
     const serveur = await servir();
     const origine = 'http://127.0.0.1:' + serveur.address().port;
     const navigateur = await webkit.launch();

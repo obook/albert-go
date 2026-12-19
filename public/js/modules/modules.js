@@ -143,12 +143,12 @@ function afficherLangues() {
  * Met l'interface à jour pour l'outil actif : menu, titre, invite, langues.
  */
 function afficherOutil() {
-    /* Imprimerie n'a pas de bouton : c'est le titre de sa section qui porte la marque du module actif. */
-    const imprimerie = $('menu-projets').querySelector('summary');
+    /* Composition n'a pas de bouton : c'est le titre de sa section qui porte la marque du module actif. */
+    const composition = $('menu-projets').querySelector('summary');
     if (Albert.OUTILS[outilActuel].documents) {
-        imprimerie.setAttribute('aria-current', 'true');
+        composition.setAttribute('aria-current', 'true');
     } else {
-        imprimerie.removeAttribute('aria-current');
+        composition.removeAttribute('aria-current');
     }
     for (const bouton of document.querySelectorAll('[data-outil]')) {
         if (bouton.dataset.outil === outilActuel) {
@@ -171,9 +171,9 @@ function afficherOutil() {
     $('fichier').multiple = !!Albert.OUTILS[outilActuel].documents;
     /* Le CSS n'affiche la bienvenue que dans Chat. */
     $('chat').dataset.module = outilActuel;
-    /* Le volet de la bibliothèque n'existe que dans Discussion et Imprimerie. */
+    /* Le volet de la bibliothèque n'existe que dans Discussion et Composition. */
     placerBibliotheque();
-    /* La pause de la bibliothèque ne vaut pas en Imprimerie : bouton et résumé suivent le module. */
+    /* La pause de la bibliothèque ne vaut pas en Composition : bouton et résumé suivent le module. */
     afficherResumeSources();
 }
 

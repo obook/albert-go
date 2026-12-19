@@ -97,7 +97,7 @@ const Albert = {
     /** Longueur maximale du nom d'un projet. */
     NOM_PROJET_MAX: 40,
 
-    /** Nombre de versions gardées pour un document d'Imprimerie. */
+    /** Nombre de versions gardées pour un document de Composition. */
     VERSIONS_MAX: 10,
 
     /* Liste de secours des modèles, logos, top-k et modèle des images : albert/modeles.js. */
@@ -110,7 +110,7 @@ const Albert = {
     */
     /* fil : conversation envoyée, outils et recherche. sources : fichiers de la
        bibliothèque cochés, envoyés avec chaque question. documents : module
-       Imprimerie (un document en versions). complement : suite de la consigne. */
+       Composition (un document en versions). complement : suite de la consigne. */
     OUTILS: {
         discuter: { consigne: 'discuter.txt', fil: true, sources: true },
         reformuler: { consigne: 'reformuler.txt' },

@@ -25,7 +25,7 @@ Albert Go s'utilise :
 - en serveur centralisé, sur un poste du réseau : le serveur Python garde la clé API et relaie les questions vers Albert ;
 - sur une clé USB : la version autonome des [releases](https://github.com/obook/albert-go/releases) embarque ce serveur et Python.
 
-Le mode d'emploi est dans la notice : [docs/documentation.pdf](docs/documentation.pdf) (installation, discussion, Imprimerie, outils, kiosque, dépannage).
+Le mode d'emploi est dans la notice : [docs/documentation.pdf](docs/documentation.pdf) (installation, discussion, Composition, outils, kiosque, dépannage).
 
 ## Lancer le serveur
 

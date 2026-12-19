@@ -89,7 +89,7 @@ test('squelette : une ligne vague ne propose pas de notion', () => {
     }
 });
 
-test('squelette : envoyé avec la consigne de Discussion puis celle d\'Imprimerie', async (t) => {
+test('squelette : envoyé avec la consigne de Discussion puis celle de Composition', async (t) => {
     const consignes = new Set();
     const serveur = http.createServer(async (requete, reponse) => {
         let corps = '';

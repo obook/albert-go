@@ -3,7 +3,7 @@
  * outils/essais.js
  * Banc d'essai des consignes : pose les questions d'un fichier de
  * tests/essais/ à un modèle, avec la consigne de Discussion (et celle
- * d'Imprimerie pour squelette), et compte les réponses qui contiennent ce
+ * de Composition pour squelette), et compte les réponses qui contiennent ce
  * qui est attendu et rien d'interdit.
  *
  * Lancement : node outils/essais.js detresse --modele openweight-medium --fois 3

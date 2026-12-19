@@ -476,7 +476,7 @@ Object.assign(Rendu, {
     /**
      * Styles du document : Arial 11, titres en gras de 16, 14 et 12 points, page A4 aux marges de 2 cm.
      *
-     * @param {boolean} [sansGras] - Titres sans gras (Imprimerie).
+     * @param {boolean} [sansGras] - Titres sans gras (Composition).
      * @returns {string} XML de styles.xml.
      */
     stylesOdt(sansGras = false) {

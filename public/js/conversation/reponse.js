@@ -385,7 +385,7 @@ function pastilleIA() {
  *
  * "nearest" montre le bas de la bulle tant qu'elle tient à l'écran, puis
  * garde son début en haut : "end" cachait le début d'une longue réponse.
- * Imprimerie : le début du document se cale en haut.
+ * Composition : le début du document se cale en haut.
  *
  * @param {HTMLElement} element - Élément de la bulle, ou la bulle elle-même.
  */
@@ -462,7 +462,7 @@ function boutonsExport(lire, sujet) {
         return bouton;
     };
     choix.append(...['docx', 'odt'].map((format) => item(format, 'reponse.telecharger-' + format, (bouton) => Rendu.telechargerAvecAttente(bouton,
-        /* Imprimerie : document sans gras, à l'export comme à l'écran. */
+        /* Composition : document sans gras, à l'export comme à l'écran. */
         async () => Rendu[format](await lire(), !!Albert.OUTILS[outilActuel].documents), Rendu.nomFigure(new Date(), format, sujet())))),
     item('pdf', 'reponse.imprimer-pdf', async () => imprimer(await lire(), sujet())));
     menu.append(ouvrir, choix);
@@ -532,7 +532,7 @@ function copierDiscussion() {
     }
     const copie = $('fil').cloneNode(true);
     if (Albert.OUTILS[outilActuel].documents) {
-        /* Imprimerie n'affiche que la version en cours : ni les demandes, ni les versions passées. */
+        /* Composition n'affiche que la version en cours : ni les demandes, ni les versions passées. */
         copie.replaceChildren(...[...copie.querySelectorAll('li.assistant')].slice(-1));
     }
     /* Firefox ignore break-after: avoid. La question et une réserve de quelques lignes forment un bloc
@@ -627,7 +627,7 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
        ou service de l'État. Le modèle écrit parfois le lien d'une photo sans l'outil d'images, quand
        une recherche qui ne trouve pas a pris tous ses tours. */
     const imagesCherchees = avecImages(recherches);
-    /* Imprimerie : pas de Markdown brut dévoilé, le document arrive rendu et monte en fondu (conversation.css). */
+    /* Composition : pas de Markdown brut dévoilé, le document arrive rendu et monte en fondu (conversation.css). */
     const projet = !!Albert.OUTILS[outilActuel].documents;
     const pret = animer && !projet ? devoiler(contenu, texte, imagesCherchees) : Rendu.afficher(contenu, texte, imagesCherchees);
     if (projet) {
@@ -721,7 +721,7 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         carte.append(note);
         actions.append(bouton);
     }
-    /* Discussion et Imprimerie : la réponse peut rejoindre la bibliothèque, comme une source. */
+    /* Discussion et Composition : la réponse peut rejoindre la bibliothèque, comme une source. */
     if (Albert.OUTILS[outilActuel].sources) {
         const garder = boutonAction(ICONES.note, t('reponse.vers-bibliotheque'));
         garder.addEventListener('click', () => ajouterNote(texte, Rendu.questionAvant(contenu)));

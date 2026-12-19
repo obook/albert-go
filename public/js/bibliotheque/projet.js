@@ -1,8 +1,9 @@
 /*
  * projet.js
  * Bibliothèque de fichiers déposés une fois, commune à Discussion et au
- * module Imprimerie (clé interne "projet") : chaque conversation ou document
- * coche ceux qu'il utilise ; un document d'Imprimerie se construit peu à peu.
+ * module Composition (clé interne "projet", Imprimerie avant le 20/12/2026) :
+ * chaque conversation ou document coche ceux qu'il utilise ; un document de
+ * Composition se construit peu à peu.
  *
  * Garde la bibliothèque, les sources cochées et le nom du document affiché,
  * et tient leur volet à jour. La lecture des fichiers est dans
@@ -59,7 +60,7 @@ function montrerBibliotheque() {
 /**
  * Place le volet de la bibliothèque selon le module et l'écran.
  *
- * Dans Discussion et Imprimerie, sur très grand écran : colonne fermée, sauf si elle a été dépliée.
+ * Dans Discussion et Composition, sur très grand écran : colonne fermée, sauf si elle a été dépliée.
  * Ailleurs, ou sur un écran plus étroit : volet fermé, le bouton de l'en-tête l'ouvre en tiroir.
  */
 function placerBibliotheque() {
@@ -309,8 +310,8 @@ function afficherVersions() {
     /* La version affichée est la dernière de la conversation, reprise ou reçue. */
     const affichee = versions.at(-1);
     /* Discussion : des réponses, pas des versions. Premier appel avant modules.js, qui déclare outilActuel. */
-    const imprimerie = typeof outilActuel !== 'undefined' && !!Albert.OUTILS[outilActuel].documents;
-    $('versions').hidden = $('trait-versions').hidden = versions.length < 2 || !imprimerie;
+    const composition = typeof outilActuel !== 'undefined' && !!Albert.OUTILS[outilActuel].documents;
+    $('versions').hidden = $('trait-versions').hidden = versions.length < 2 || !composition;
     $('liste-versions').replaceChildren(...versions.sort((a, b) => b.numero - a.numero).map((version) => {
         const ligne = document.createElement('li');
         /* La version affichée ne se clique pas. */
@@ -379,7 +380,7 @@ function enregistrerProjet() {
 
 /**
  * Dit si un fichier de plus dépasse le contexte. Discussion cherche alors dans les sources
- * (passagesPertinents) ; Imprimerie les envoie entières, elle refuse.
+ * (passagesPertinents) ; Composition les envoie entières, elle refuse.
  *
  * @param {{nom: string, texte: string}} fichier - Fichier à cocher.
  * @returns {boolean} true si le fichier ne peut pas être coché.
@@ -524,7 +525,7 @@ function ajouterDocument(piece, note = false) {
     }
     /* Un fichier redéposé sous le même nom garde le titre qu'on lui avait donné. */
     const nouveau = { nom: piece.nom, texte: piece.texte, titre: (bibliotheque.find(d => d.nom === piece.nom) || {}).titre };
-    /* Coché pour ce document : en Imprimerie, il doit tenir dans le contexte avec les autres sources cochées. */
+    /* Coché pour ce document : en Composition, il doit tenir dans le contexte avec les autres sources cochées. */
     if (!note && tropDeSources(nouveau)) {
         etat(t('erreur.projet-plein'), true);
         return false;

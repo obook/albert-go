@@ -533,7 +533,7 @@ test('repondreAvecOutils : repli au deuxième tour, sans message d\'outil, extra
     assert.match(repli.messages[repli.messages.length - 1].content, /Mots : 5/);
 });
 
-test('repondreAvecOutils : rend les messages sans outils, résultats en texte, pour une suite d\'Imprimerie', async () => {
+test('repondreAvecOutils : rend les messages sans outils, résultats en texte, pour une suite de Composition', async () => {
     I18n.langue = 'fr';
     globalThis.Albert = require('../public/js/albert.js');
     Albert.EN_LIGNE = false;

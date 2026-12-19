@@ -129,12 +129,12 @@ function sauverConversation() {
 /**
  * Suit la conversation ouverte : titre de l'en-tête sur grand écran (la
  * conversation enregistrée, sinon le module) et invite de la saisie.
- * Imprimerie garde le module : le nom du document est déjà au-dessus du fil.
+ * Composition garde le module : le nom du document est déjà au-dessus du fil.
  */
 function afficherCourante() {
     const entree = conversations.find(c => c.id === conversationId);
     $('titre-entete').textContent = entree && !Albert.estProjet(entree) ? Albert.libelleConversation(entree) : t('module.' + outilActuel);
-    /* Imprimerie, document commencé : on demande une modification. */
+    /* Composition, document commencé : on demande une modification. */
     const commence = Albert.OUTILS[outilActuel].documents && conversation.some(m => m.role === 'assistant');
     $('saisie').placeholder = t(commence ? 'invite.modifier' : 'invite.' + outilActuel);
     /* Document sans nom : son titre dans la liste (première source, puis première demande). */

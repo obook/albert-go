@@ -1,6 +1,6 @@
 /*
  * conversation/sections.js
- * Liste "Changer" au-dessus de la saisie : section du document d'Imprimerie visée par la demande.
+ * Liste "Changer" au-dessus de la saisie : section du document de Composition visée par la demande.
  *
  * La section se choisit dans la liste, en touchant son titre dans le document, ou seule
  * d'après la demande ("Exercice 2 : ...", "Fais le corrigé"). app.js lit la cible à l'envoi.

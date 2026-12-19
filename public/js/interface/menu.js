@@ -148,7 +148,7 @@ $('menu').addEventListener('click', (e) => {
     /* Colonne du grand écran : elle ne se replie que par son bouton (demande du 21/11/2026). */
     if (GRAND_ECRAN.matches) {
         /* Retiré le 21/11/2026 : choisir un module, une nouvelle discussion, une ligne d'historique (discussions et
-           Imprimerie, Nouveau document compris), Réglages (et le résumé qui les ouvre), Partager ou À propos
+           Composition, Nouveau document compris), Réglages (et le résumé qui les ouvre), Partager ou À propos
            repliait la colonne.
         const boites = ['ouvrir-reglages', 'resume-reglages', 'ouvrir-partage', 'ouvrir-empreinte', 'ouvrir-info'];
         if (bouton && boites.includes(bouton.id)) {
