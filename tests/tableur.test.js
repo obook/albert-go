@@ -396,3 +396,38 @@ test('typer : les bas de tableau de la vie scolaire sont mis à part', () => {
     }
     assert.strictEqual(table('Élève;Maths\nMaxime;12\nMina;8')[0].lignes.length, 2);
 });
+
+/* Mise en page d'un vrai export de notes (19/12/2026), élèves et professeur fictifs : 18 lignes lues pour 9 élèves. */
+const EXPORT_NOTES = [
+    ',"M. Martin Paul\nGroupe : 1NSI-1\nTrimestre 1\nNUMERIQUE SC.INFORM.",,Moyennes,,,,"TP noté 10, 2, 16\n17/09/2026","DS sur les boucles (en classe)\n08/10/2026","DS 10/11/2026\n09/11/2026",,',
+    ',Coefficients,,,,,,1,0.1,2', ',Noté sur,,,,,,20,20,20', '',
+    ',DUPONT Zoé( 12 ),,5.4,,,,10.75,20,2', ',DURAND Léo( 11 ),,12.38,,,,10.25,16.2,13.25', ',PETIT Ana( 13 ),,15.04,,,,18,16.2,13.5',
+    ',DE SOUSA Tom( 13 ),,18.15,,,,19.25,20,17.5', ',ROUX Ida( 14 ),,6,,,,9,Abs,4.5', ',MOREL Noé( 13 ),,14.39,,,,14,16.2,14.5',
+    ',GARNIER Lou( 17 ),,17.42,,,,18.75,Abs,16.75', ',FAURE Max( 15 ),,9.27,,,,13.75,20,6.5', ',BLANC Eva( 13 ),,17.94,,,,20,16.2,17', '',
+    ',Moyenne Groupe,,12.89,,,,14.86,17.83,11.72', ',Moyenne minimale,,5.4,,,,9,16.2,2', ',Moyenne maximale,,18.15,,,,20,20,17.5',
+    ',% inférieur à 8,,22.22,,,,0,0,33.33', ',% entre 8 et 12,,11.11,,,,33.33,0,0', ',% supérieur à 12,,66.67,,,,66.67,100,66.67', '',
+    ',Edité le 15/11/2026 à 19h58'
+].join('\n');
+
+test('typer : export de notes avec coefficients, barème, moyennes, pourcentages et date d\'édition', () => {
+    const tables = table('=== Feuille : Les devoirs ===\n' + EXPORT_NOTES, 'notes.xlsx');
+    assert.strictEqual(tables[0].lignes.length, 9);
+    /* La page retrouve les moyennes du groupe écrites par l'export. */
+    const moyennes = tables[0].colonnes.filter(c => c.type === 'nombre').map(c => ({ fonction: 'moyenne', colonne: c.nom }));
+    const r = Tableur.interroger(tables, { calculs: moyennes }, 'fr');
+    assert.deepStrictEqual(r.lignes, [[12.89, 14.86, 17.83, 11.72]]);
+    assert.match(r.phrase, /"Coefficients", "Noté sur", "Moyenne Groupe"/);
+    /* Titres sur une ligne, que le modèle peut recopier ; l'en-tête du document, au-dessus des élèves, devient "Nom". */
+    assert.deepStrictEqual(tables[0].colonnes.map(c => c.nom), ['Nom', 'Moyennes', 'TP noté 10, 2, 16 17/09/2026', 'DS sur les boucles (en classe) 08/10/2026', 'DS 10/11/2026 09/11/2026']);
+    assert.doesNotMatch(Tableur.decrire(tables, 'fr'), /Martin|DUPONT|Zoé/);
+});
+
+test('typer : un élève sans note en fin de liste et des classes aux noms proches restent', () => {
+    assert.strictEqual(table('Nom;T1;T2\nZoé;12;13\nLéo;8;9\nEva;;')[0].lignes.length, 3);
+    assert.strictEqual(table('Section;Effectif\nMoyenne section;25\nNotre-Dame;12\nSource vive;8')[0].lignes.length, 3);
+});
+
+test('graphique : une liste de noms et de notes suffit', () => {
+    const r = Tableur.interroger(NOTES, { colonnes: ['Nom', 'Note'], filtres: [{ colonne: 'Note', op: 'rempli' }], limite: 2 }, 'fr');
+    assert.match(Tableur.graphique(r, { type: 'barres' }), /x-axis \["Zoé", "Ana"\]\ny-axis "Note" 0 --> 12.5\nbar \[12.5, 8\]/);
+});
