@@ -428,7 +428,15 @@ const Albert = {
             return this.texte('erreur.cle-refusee');
         }
         if (status === 429) {
-            return t('erreur.quota');
+            /* Albert nomme la limite : "input tokens per minute", "requests per day"... (voir aussi serveur/regulation.py). */
+            const limite = JSON.stringify(corps || '').toLowerCase();
+            if (/(tokens?|requests?) per day/.test(limite)) {
+                return t('erreur.quota-jour');
+            }
+            if (/tokens? per minute/.test(limite)) {
+                return t('erreur.quota', { limite: 'TPM ' });
+            }
+            return t('erreur.quota', { limite: /requests? per minute/.test(limite) ? 'RPM ' : '' });
         }
         /* Le serveur répond 502 quand Albert ne répond pas ; en ligne, le reverse proxy répond seul quand n8n est arrêté. */
         if ([502, 503, 504].includes(status)) {
