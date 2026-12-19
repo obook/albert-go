@@ -238,6 +238,8 @@ async function demanderReponse(outil, question, image, modele) {
     if (plafond && reponse.coupee) {
         reponse = await poursuivreDocument(reponse, requete, annulation.signal, neuf, modele.id);
     }
+    /* Un chiffre donné sans avoir lu le tableur coché vient de la mémoire du modèle : la réponse le dira. */
+    reponse.sansTableur = Tableur.ouvertes.length > 0 && /\d/.test(reponse.texte) && !(reponse.recherches || []).some(r => r && r.tableur);
     /* Modules à fil seulement : les autres rendent le texte de l'utilisateur, avec ses propres liens. */
     if (fil) {
         const resultats = (reponse.messagesSansOutils || []).slice(requete.messages.length).map(m => m.content);
@@ -374,6 +376,9 @@ function recevoirReponse(reponse, outil, anciennes = null) {
     let recherches = Albert.OUTILS[outil].sources && envoyees.length
         ? [...(reponse.recherches || []), sources]
         : reponse.recherches;
+    if (reponse.sansTableur) {
+        recherches = [...(recherches || []), { sansTableur: true }];
+    }
     if (reponse.liens && reponse.liens.length) {
         recherches = [...(recherches || []), { liens: reponse.liens }];
     }

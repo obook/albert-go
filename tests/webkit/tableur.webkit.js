@@ -256,3 +256,27 @@ test('iPad (WebKit) : un tableur refusé n\'est pas annoncé dans la bibliothèq
     assert.strictEqual(await page.textContent('#etat'), await page.evaluate(() => t('erreur.tableur-long')));
     assert.ok(!(await page.evaluate(() => document.body.innerText.includes(t('toast.tableur-bibliotheque', { nom: 'notes.csv' })))));
 });
+
+test('iPad (WebKit) : le rappel du tableur suit chaque question sans entrer dans la discussion, et une réponse sans lecture le dit', async (t) => {
+    const { page, requetes } = await lancer(t, [
+        appelTableur({ calculs: [{ fonction: 'compte' }] }), { content: 'Il y a 4 élèves.' },
+        { content: 'Il y a 5 élèves sous 10.' },
+        { content: 'Avec plaisir.' }
+    ]);
+    const rappel = await page.evaluate(() => t('tableur.rappel'));
+    await deposer(page, [NOTES_CSV]);
+    await demander(page, 'Combien d\'élèves ?');
+    /* Sur la question, aussi quand l'appel d'outil et son résultat la suivent ; pas sur la rédaction finale. */
+    assert.ok(requetes[0].messages.at(-1).content.endsWith(rappel));
+    assert.strictEqual(requetes[1].messages.filter(m => m.role === 'user' && m.content.includes(rappel)).length, 1);
+    assert.strictEqual(await page.locator('#fil .sans-tableur').count(), 0);
+
+    await demander(page, 'Et sous 10 ?');
+    assert.strictEqual(requetes[2].messages.filter(m => m.content && m.content.includes(rappel)).length, 1);
+    assert.ok(!JSON.stringify(await page.evaluate(() => conversation)).includes(rappel));
+    assert.ok(await page.locator('#fil .sans-tableur').isVisible());
+
+    /* Aucun chiffre : rien à signaler. */
+    await demander(page, 'Merci');
+    assert.strictEqual(await page.locator('#fil .sans-tableur').count(), 1);
+});
