@@ -67,6 +67,14 @@ test('chargement : chaque script de SCRIPTS existe', () => {
     assert.deepStrictEqual(absents, []);
 });
 
+/* Les scripts partagent leurs fonctions : la seconde du même nom remplace la première sans erreur. */
+test('chargement : aucune fonction globale déclarée par deux scripts', () => {
+    const noms = liste('SCRIPTS').filter((chemin) => chemin.startsWith('js/')).flatMap((chemin) =>
+        [...fs.readFileSync(path.join(PUBLIC, chemin), 'utf8').matchAll(/^(?:async )?function (\w+)/gm)].map((trouve) => trouve[1]));
+    assert.ok(noms.length > 0, 'aucune fonction');
+    assert.deepStrictEqual(noms.filter((nom, rang) => noms.indexOf(nom) !== rang), []);
+});
+
 /**
  * Fichiers .js d'un dossier et de ses sous-dossiers, en chemins depuis public/.
  *
