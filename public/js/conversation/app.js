@@ -97,7 +97,7 @@ function messageEchec(err) {
     if (err.name === 'TimeoutError') {
         return { texte: t('erreur.timeout'), lien: null };
     }
-    /* En Imprimerie, Albert réécrit tout le document : une demande plus courte n'y change rien. */
+    /* En Imprimerie, le message conseille de ne changer qu'une section. */
     if (err.name === 'CoupureRelais' && outilActuel === 'projet') {
         return { texte: t(Albert.cleConseil('erreur.relais-coupure-imprimerie', modeleActuel().id)), lien: null };
     }

@@ -28,6 +28,9 @@ Ce qui reste à faire, du plus simple au plus long. Le détail des failles est d
 ## Documents et exports
 
 - [ ] PDF illisible sur iPad, relevé le 14/10/2026 : `getTextContent` de pdf.js parcourt un flux par `for await`, que WebKit ne sait pas faire, donc aucun navigateur de l'iPad. `lirePdf` lit maintenant le flux à la main (`tests/pdf.test.js`). Reste à le confirmer sur l'iPad, puis à retirer l'erreur de pdf.js recopiée entre parenthèses après "Document illisible" (`lireContenu`, `piece-jointe.js`).
+- [x] Imprimerie par sections (19/12/2026) : un devoir commence par son squelette, puis chaque demande change une section, choisie dans la liste "Changer". 160 essais justes sur 160 avec Medium et Large pour remplir, retoucher, ajouter le corrigé ou changer tout le document.
+- [ ] Imprimerie : avec Large, "rédige entièrement" donne encore un squelette une fois sur deux (19/12/2026). Medium n'a pas ce défaut.
+- [ ] Imprimerie : mise en page d'un sujet (en-tête, pied de page, points à droite, annexe sur sa page, corrigé dans un autre fichier), en Word et LibreOffice d'abord.
 - [ ] Imprimerie : essayer un long document avec un vrai modèle. Le rendu du document entier n'est vérifié que sur un sujet court, avec Small et Medium.
 - [ ] Ouvrir un .docx et un .odt produits dans Microsoft Word : seul LibreOffice a servi aux essais.
 - [ ] Modèle de l'utilisateur : son propre .odt, avec son en-tête et une balise `{contenu}` où Albert Go insère le document, sur le principe d'odtPHP.

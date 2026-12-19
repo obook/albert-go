@@ -107,3 +107,17 @@ test('chaque data-t de la page a son texte en français', () => {
     const cles = [...page.replace(/<!--[\s\S]*?-->/g, '').matchAll(/data-t="([^"]+)"/g)].map(m => m[1]);
     assert.deepStrictEqual(cles.filter(c => !(c in FR)), []);
 });
+
+test('document trop long : chaque message nomme la liste des sections comme la page l\'affiche', () => {
+    for (const langue of I18n.LANGUES) {
+        const textes = I18n.TEXTES[langue];
+        const liste = '"' + textes['sections.changer'].replace(/\s*:$/, '') + '"';
+        const fin = '"' + textes['sections.fin'].replace(/ \(.*$/, '') + '"';
+        for (const cle of ['documents.longueur-alerte', 'etat.coupee-imprimerie', 'erreur.relais-coupure-imprimerie', 'erreur.document-trop-long']) {
+            for (const message of [textes[cle], textes[cle + '-large']]) {
+                assert.ok(message.includes(liste), langue + ' ' + cle);
+                assert.ok(!cle.startsWith('etat.') || message.includes(fin), langue + ' ' + cle);
+            }
+        }
+    }
+});
