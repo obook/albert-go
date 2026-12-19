@@ -32,7 +32,7 @@ async function viser(t, suite, visee) {
     const ouvert = await lancer(t, [{ contenu: DOC, fin: 'stop' }, ...suite]);
     await ouvert.page.evaluate(() => choisirOutil('projet'));
     await demander(ouvert.page, 'Un devoir.');
-    await ouvert.page.evaluate((valeur) => { cible = valeur; }, visee);
+    await ouvert.page.selectOption('#cible', String(visee));
     return ouvert;
 }
 
@@ -80,4 +80,97 @@ test('un nouveau document et la Discussion ignorent la cible', async (t) => {
     await page.evaluate(() => { choisirOutil('discuter'); cible = 1; });
     await demander(page, 'Bonjour');
     assert.deepStrictEqual(await reponses(page), ['Bonjour.']);
+});
+
+const SQUELETTE = DOC.replace('un', 'À remplir : dilution');
+
+/**
+ * Ouvre l'Imprimerie et reçoit un document.
+ *
+ * @param {Object} t - Contexte du test.
+ * @param {string} contenu - Document rendu par Albert.
+ * @param {Object[]} [suite] - Réponses suivantes.
+ * @returns {Promise<Object>} Onglet ouvert.
+ */
+async function recevoir(t, contenu, suite = []) {
+    const { page } = await lancer(t, [{ contenu: contenu, fin: 'stop' }, ...suite]);
+    await page.evaluate(() => choisirOutil('projet'));
+    await demander(page, 'Un devoir.');
+    return page;
+}
+
+const liste = (page) => page.evaluate(() => ({
+    visible: !$('choix-section').hidden,
+    textes: [...$('cible').options].map(o => o.textContent),
+    choisie: $('cible').value,
+    cible: cible
+}));
+
+test('la liste nomme les sections du document', async (t) => {
+    const page = await recevoir(t, SQUELETTE + '\n\n# Corrigé\n\n## Exercice 1\n\nC1');
+    const [tout, vide, fin] = await page.evaluate(() => [t('sections.tout'), t('sections.a-remplir', { nom: 'Exercice 1' }), t('sections.fin')]);
+    assert.deepStrictEqual(await liste(page), { visible: true, textes: [tout, vide, 'Exercice 2', 'Corrigé - Exercice 1', fin], choisie: '', cible: null });
+    await page.selectOption('#cible', '2');
+    assert.strictEqual((await liste(page)).cible, 2);
+    await page.selectOption('#cible', 'fin');
+    assert.strictEqual((await liste(page)).cible, 'fin');
+    await page.selectOption('#cible', '');
+    assert.strictEqual((await liste(page)).cible, null);
+    /* Discussion : pas de liste, et la cible ne suit pas. */
+    await page.selectOption('#cible', '1');
+    await page.evaluate(() => choisirOutil('discuter'));
+    assert.strictEqual((await liste(page)).visible, false);
+    assert.strictEqual((await liste(page)).cible, null);
+});
+
+test('la demande choisit sa section, sauf si elle l\'a été à la main', async (t) => {
+    const page = await recevoir(t, DOC);
+    await page.fill('#saisie', 'Exercice 2 : plus simple');
+    assert.strictEqual((await liste(page)).choisie, '1');
+    await page.fill('#saisie', 'Plus simple');
+    assert.strictEqual((await liste(page)).cible, null);
+    await page.fill('#saisie', 'Fais le corrigé');
+    assert.strictEqual((await liste(page)).choisie, 'fin');
+    await page.selectOption('#cible', '0');
+    await page.fill('#saisie', 'Exercice 2 : plus simple');
+    assert.strictEqual((await liste(page)).cible, 0);
+});
+
+test('toucher un titre choisit sa section, sans rien ajouter au document', async (t) => {
+    const page = await recevoir(t, DOC);
+    const avant = await page.evaluate(() => $('fil').innerHTML);
+    await page.click('#fil h2 >> nth=1');
+    assert.strictEqual((await liste(page)).choisie, '1');
+    assert.strictEqual(await page.evaluate(() => $('fil').innerHTML), avant);
+    /* Un titre dans une citation n'est pas une section : les rangs ne se suivent plus, rien n'est choisi. */
+    const autre = await recevoir(t, '# T\n\n> ## Cité\n\n## A\n\na');
+    await autre.click('#fil h2 >> nth=1');
+    assert.strictEqual((await liste(autre)).cible, null);
+});
+
+test('la cible s\'efface après un succès et reste après un échec', async (t) => {
+    const page = await recevoir(t, DOC, [
+        { contenu: '## Exercice 1 (4 points)\n\nx', fin: 'stop' },
+        { contenu: '## Exercice 2 (4 points)\n\nneuf', fin: 'stop' }
+    ]);
+    await page.selectOption('#cible', '1');
+    await demander(page, 'plus simple');
+    assert.deepStrictEqual(await reponses(page), [DOC]);
+    assert.strictEqual((await liste(page)).choisie, '1');
+    await demander(page, 'plus simple');
+    assert.strictEqual((await reponses(page)).length, 2);
+    assert.strictEqual((await liste(page)).choisie, '');
+    /* Le choix à la main ne vaut que pour une demande : la suivante choisit de nouveau seule. */
+    await page.fill('#saisie', 'Exercice 1 : plus court');
+    assert.strictEqual((await liste(page)).choisie, '0');
+    /* Ancienne version reprise : retour à tout le document. */
+    assert.strictEqual((await liste(page)).cible, 0);
+    await page.evaluate(() => $('liste-versions').querySelector('button').click());
+    assert.strictEqual((await reponses(page)).at(-1), DOC);
+    assert.strictEqual((await liste(page)).cible, null);
+});
+
+test('un document sans section n\'a pas de liste', async (t) => {
+    const page = await recevoir(t, '# Note\n\nTexte');
+    assert.strictEqual((await liste(page)).visible, false);
 });

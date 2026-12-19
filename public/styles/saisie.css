@@ -137,6 +137,30 @@
     background: var(--accent-clair);
 }
 
+/* Imprimerie : section que la demande change, sur une ligne au-dessus de la saisie. */
+.choix-section {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 0.5rem;
+    font-size: var(--taille-petite);
+    color: var(--texte-doux);
+}
+.choix-section[hidden] { display: none; }
+.choix-section label { flex: none; }
+.choix-section select {
+    min-width: 0;
+    max-width: 100%;
+    min-height: 2rem;
+    padding: 0.25rem 0.5rem;
+    border: 1px solid var(--bord);
+    border-radius: 0.5rem;
+    background: var(--surface);
+    color: var(--texte);
+    font: inherit;
+    text-overflow: ellipsis;
+}
+
 .piece-jointe {
     display: inline-flex;
     align-items: center;

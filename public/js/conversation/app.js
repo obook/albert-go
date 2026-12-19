@@ -137,6 +137,7 @@ function rappeler(sens) {
     position = nouvelle;
     champ.value = position === -1 ? brouillon : historique[position];
     champ.setSelectionRange(champ.value.length, champ.value.length);
+    viserSelonDemande();
     return true;
 }
 
@@ -639,6 +640,7 @@ function retirerEchange() {
  * Place les boutons Modifier, Régénérer et les flèches de versions sur le dernier échange de Discussion.
  */
 function boutonsEchange() {
+    afficherSections();
     afficherLongueurDocument();
     for (const ancien of $('fil').querySelectorAll('.bouton-echange, .versions-echange')) {
         ancien.remove();

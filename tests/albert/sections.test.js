@@ -92,3 +92,14 @@ test('demandeSection : la demande gardée dit sa section, une seule fois', () =>
     assert.strictEqual(Albert.demandeSection('exercice 2 : plus simple', deux), 'exercice 2 : plus simple');
     assert.strictEqual(Albert.demandeSection('plus court', corrige), 'Corrigé - Exercice 1 : plus court');
 });
+
+test('demandeCorrige : le corrigé se demande une fois, dans les quatre langues', () => {
+    const SUJET = '# T\n\n## Exercice 1\n\nun';
+    for (const question of ['Fais le corrigé', 'CORRIGÉ', 'Add the answer key', 'Añade las soluciones', 'Escribe la solución', 'Schreib die Musterlösung']) {
+        assert.strictEqual(Albert.demandeCorrige(question, SUJET), true, question);
+        assert.strictEqual(Albert.demandeCorrige(question, SUJET + '\n\n# Corrigé\n\nC1'), false, question);
+    }
+    /* Corriger les fautes n'est pas demander un corrigé. */
+    assert.strictEqual(Albert.demandeCorrige('Corrige les fautes', SUJET), false);
+    assert.strictEqual(Albert.demandeCorrige('Plus simple', SUJET), false);
+});

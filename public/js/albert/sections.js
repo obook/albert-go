@@ -21,6 +21,9 @@ Object.assign(Albert, {
     /** Début de la ligne d'une section vide (prompts/<langue>/projet.txt), écrit comme le rend texteSimple. */
     A_REMPLIR: /^(?:a remplir|to fill in|por completar|auszufullen)/,
 
+    /** Corrigé, dans les quatre langues. L'accent compte : "corrige les fautes" n'en demande pas un. */
+    MOT_CORRIGE: /(?:^|[^\p{L}])(?:corrigés?|answer key|soluci(?:ó|o)n(?:es)?|solucionario|(?:muster)?lösung(?:en)?)(?!\p{L})/iu,
+
     /**
      * Texte sans accents ni majuscules, aux espaces simples, pour comparer deux noms.
      *
@@ -202,6 +205,27 @@ Object.assign(Albert, {
     },
 
     /**
+     * Demande d'un corrigé, pour un document qui n'en a pas encore.
+     *
+     * @param {string} question - Demande de l'utilisateur.
+     * @param {string} texte - Document en cours.
+     * @returns {boolean} true si le corrigé est à ajouter.
+     */
+    demandeCorrige(question, texte) {
+        return this.MOT_CORRIGE.test(question) && !this.titresDocument(texte).some(s => this.MOT_CORRIGE.test(s.titre));
+    },
+
+    /**
+     * Nom d'une section, avec sa partie : deux sections s'appellent "Exercice 1" quand il y a un corrigé.
+     *
+     * @param {Object} section - Section du document.
+     * @returns {string} "Exercice 1" ou "Corrigé - Exercice 1".
+     */
+    nomComplet(section) {
+        return (section.partie ? section.partie + ' - ' : '') + section.nom;
+    },
+
+    /**
      * Demande gardée avec la version, précédée du nom de sa section.
      *
      * @param {string} question - Demande de l'utilisateur.
@@ -212,7 +236,7 @@ Object.assign(Albert, {
         if (this.sectionNommee(question, [section]) !== null) {
             return question;
         }
-        return (section.partie ? section.partie + ' - ' : '') + section.nom + ' : ' + question;
+        return this.nomComplet(section) + ' : ' + question;
     },
 
     /**
