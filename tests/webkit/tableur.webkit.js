@@ -267,7 +267,7 @@ test('iPad (WebKit) : le rappel du tableur suit chaque question sans entrer dans
     await deposer(page, [NOTES_CSV]);
     await demander(page, 'Combien d\'élèves ?');
     /* Sur la question, aussi quand l'appel d'outil et son résultat la suivent ; pas sur la rédaction finale. */
-    assert.ok(requetes[0].messages.at(-1).content.endsWith(rappel));
+    assert.ok(requetes[0].messages.at(-1).content.includes(rappel));
     assert.strictEqual(requetes[1].messages.filter(m => m.role === 'user' && m.content.includes(rappel)).length, 1);
     assert.strictEqual(await page.locator('#fil .sans-tableur').count(), 0);
 

@@ -165,12 +165,8 @@ function avecRappel(messages, cherche) {
     const mois = new Date().toLocaleDateString(I18n.langue, { month: 'long', year: 'numeric' });
     const rappel = [cherche ? t('recherche.rappel', { source: source }) : '',
         t(internet ? 'images.rappel' : 'images.absent'),
-        internet ? t('services.rappel', { mois: mois }) : '',
-        /* Sans lui, le modèle reprenait une heure déjà donnée et se trompait de jour. */
-        reglages.calendrier ? t('calendrier.rappel') : '',
-        /* Sans lui, le modèle moyen n'appelait l'outil qu'une fois sur sept (mesuré le 13/10/2026). */
-        reglages.calcul ? t('calcul.rappel') : ''].filter(Boolean).join('\n');
-    const suite = avecRappelTableur(messages);
+        internet ? t('services.rappel', { mois: mois }) : ''].filter(Boolean).join('\n');
+    const suite = avecRappelsQuestion(messages);
     if (suite[0] && suite[0].role === 'system') {
         return [{ role: 'system', content: suite[0].content + '\n' + rappel }, ...suite.slice(1)];
     }
@@ -178,24 +174,27 @@ function avecRappel(messages, cherche) {
 }
 
 /**
- * Ajoute à la dernière question le rappel d'interroger le tableur, s'il y en a un d'ouvert.
+ * Ajoute à la dernière question les rappels d'appeler la calculatrice, le calendrier et le tableur ouvert.
  *
- * Dans la consigne, il ne suffit pas : à partir de la troisième question, Medium imitait ses réponses
+ * Dans la consigne, ils ne suffisent pas : à partir de la troisième question, Medium imitait ses réponses
  * précédentes, qui ne montrent pas l'appel, et inventait les chiffres (0 appel sur 12, contre 12 sur 12
  * avec le rappel dans la question ; tool_choice n'y change rien). Mesuré le 19/12/2026.
+ * Entre crochets et nommés comme des consignes : "Traduis ce texte" ne doit pas les traduire.
  *
  * @param {Array<Object>} messages - Messages de la demande.
- * @returns {Array<Object>} Copie avec le rappel, ou les messages tels quels.
+ * @returns {Array<Object>} Copie avec les rappels, ou les messages tels quels.
  */
-function avecRappelTableur(messages) {
+function avecRappelsQuestion(messages) {
     const rang = messages.findLastIndex(m => m.role === 'user');
-    if (rang < 0 || !reglages.tableur || typeof Tableur === 'undefined' || !Tableur.ouvertes.length) {
+    const tableur = reglages.tableur && typeof Tableur !== 'undefined' && Tableur.ouvertes.length > 0;
+    const rappels = [reglages.calcul ? t('calcul.rappel') : '', reglages.calendrier ? t('calendrier.rappel') : '', tableur ? t('tableur.rappel') : ''].filter(Boolean);
+    if (rang < 0 || !rappels.length) {
         return messages;
     }
     const question = messages[rang];
-    const rappel = t('tableur.rappel');
+    const bloc = '[' + t('outils.rappels', { rappels: rappels.join('\n') }) + ']';
     /* Question avec une image : son contenu est une liste de parties. */
-    const content = typeof question.content === 'string' ? question.content + '\n\n' + rappel : [...question.content, { type: 'text', text: rappel }];
+    const content = typeof question.content === 'string' ? question.content + '\n\n' + bloc : [...question.content, { type: 'text', text: bloc }];
     return messages.map((m, i) => (i === rang ? { ...m, content } : m));
 }
 

@@ -420,14 +420,28 @@ test('tableau rendu par l\'outil calcul : ajouté par la page sous la réponse, 
     assert.strictEqual(avecTableaux(recopie, faites), recopie);
 });
 
-test('rappel : l\'outil calcul, sans lequel un modèle moyen calcule de tête', () => {
+/* Dans la consigne, Medium ne suit plus ces rappels à partir de la troisième question (mesuré le 19/12/2026). */
+test('rappel : calculatrice et calendrier dans la dernière question, à part de son texte', () => {
     I18n.langue = 'fr';
     const { avecRappel } = require('../public/js/tools/recherche/outils-modele.js');
-    const question = [{ role: 'user', content: 'Résous x² - 4 > 0.' }];
+    const messages = [{ role: 'system', content: 'S' }, { role: 'user', content: 'Avant' }, { role: 'assistant', content: 'Oui' }, { role: 'user', content: 'Résous x² - 4 > 0.' },
+        { role: 'assistant', content: null, tool_calls: [] }, { role: 'tool', content: 'r' }];
+    const reperes = [t('calcul.rappel'), t('calendrier.rappel')];
+    const envoyer = (outils) => {
+        globalThis.reglages = { fournisseurs: [], recherche: false, ...outils };
+        return avecRappel(messages, false);
+    };
+    const suite = envoyer({ calcul: true, calendrier: true });
+    assert.deepStrictEqual(suite.map(m => reperes.filter(r => (m.content || '').includes(r)).length), [0, 0, 0, 2, 0, 0]);
+    assert.ok(suite[3].content.startsWith('Résous x² - 4 > 0.\n\n[') && suite[3].content.endsWith(']'));
+    /* La demande d'origine reste intacte : elle sert à la rédaction finale et à l'historique. */
+    assert.strictEqual(messages[3].content, 'Résous x² - 4 > 0.');
+    assert.ok(!envoyer({ calcul: false, calendrier: true })[3].content.includes(reperes[0]));
+    assert.strictEqual(envoyer({})[3].content, 'Résous x² - 4 > 0.');
+    const image = avecRappel([{ role: 'user', content: [{ type: 'text', text: 'q' }, { type: 'image_url' }] }], false);
+    assert.strictEqual(image.at(-1).content.length, 2);
     globalThis.reglages = { fournisseurs: [], recherche: false, calcul: true };
-    assert.ok(avecRappel(question, false)[0].content.includes('appelle l\'outil calcul à chaque fois'));
-    globalThis.reglages = { fournisseurs: [], recherche: false, calcul: false };
-    assert.ok(!avecRappel(question, false)[0].content.includes('outil calcul'));
+    assert.strictEqual(avecRappel([{ role: 'user', content: [{ type: 'text', text: 'q' }, { type: 'image_url' }] }], false).at(-1).content.length, 3);
 });
 
 /* Recherche en échec : le modèle répondait de mémoire (mairie de Marseille, 16/10/2026). */

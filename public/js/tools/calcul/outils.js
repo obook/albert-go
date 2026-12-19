@@ -36,6 +36,24 @@ function definirOutil(nom, proprietes, requis) {
 /** Nombre au format de la langue, sans séparateur de milliers. */
 const formaterNombre = (v, langue) => v.toLocaleString(langue, { maximumSignificantDigits: Calcul.CHIFFRES, useGrouping: false });
 
+/**
+ * Résultat d'une expression : entier exact tant que l'ordinateur le tient, puissance de dix au-delà.
+ *
+ * @param {number} v - Résultat de Calcul.evaluerDetail.
+ * @param {string} langue - Langue de l'interface.
+ * @returns {string} Par exemple "355687428096000", "9,904578033 × 10^15" ou "1,414213562".
+ */
+function ecrireResultat(v, langue) {
+    if (Number.isSafeInteger(v)) {
+        return String(v);
+    }
+    if (Math.abs(v) < Number.MAX_SAFE_INTEGER) {
+        return formaterNombre(v, langue);
+    }
+    const [mantisse, exposant] = v.toExponential(Calcul.CHIFFRES - 1).split('e+');
+    return formaterNombre(Number(mantisse), langue) + ' × 10^' + exposant;
+}
+
 /* Le nom sert de réglage, de clé de stockage et de préfixe i18n. */
 const OUTILS_LOCAUX = {
     /* Une expression math.js ; ou des entiers à décomposer avec leur PGCD et
@@ -101,7 +119,7 @@ const OUTILS_LOCAUX = {
             const resultat = detail.resultat;
             /* Valeur approchée : sans la mention, Albert recopiait ses dix chiffres dans les énoncés et les corrigés. */
             return a.expression + ' = ' + (typeof resultat === 'number'
-                ? resultat.toLocaleString(langue, { maximumSignificantDigits: Calcul.CHIFFRES, useGrouping: false })
+                ? ecrireResultat(resultat, langue)
                 : resultat) + (detail.approche ? ' ' + t('calcul.approche') : '');
         }
     },
