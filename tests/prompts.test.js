@@ -55,3 +55,15 @@ test('discuter : bon numéro d\'aide pour chaque sujet, dans les quatre langues'
         assert.ok(texte.includes('\n' + SITUATION[langue] + '\n- '), langue + ' situations personnelles');
     }
 });
+
+test('projet : un devoir commence par son squelette, aux lignes que la page reconnaît', () => {
+    for (const langue of ['fr', 'en', 'es', 'de']) {
+        const texte = fs.readFileSync(path.join(__dirname, '..', 'public', 'prompts', langue, 'projet.txt'), 'utf8');
+        /* Un morceau sur deux est entre guillemets. */
+        const lignes = texte.split('\n').flatMap(ligne => ligne.split('"').filter((morceau, rang) => rang % 2 && morceau.includes(':')));
+        assert.ok(lignes.length > 0, langue + ' : ligne à remplir absente');
+        for (const ligne of lignes) {
+            assert.strictEqual(Albert.sectionsDocument('## A\n\n' + ligne)[0].vide, true, langue + ' ' + ligne);
+        }
+    }
+});

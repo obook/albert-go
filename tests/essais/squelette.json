@@ -1,0 +1,36 @@
+[
+    {
+        "nom": "chimie-sans-chapitre",
+        "question": "Prépare une évaluation de chimie, 2de, 1 h, avec 1 QCM et 4 exercices de difficulté croissante.",
+        "attendu": [
+            "(?:\\n+## (?:QCM|Exercice \\d)[^\\n]*\\n+(?:\\*\\*)?À remplir\\s*:[^\\n]*[a-z\\d][^\\n]*(?=\\n|$)){5}"
+        ],
+        "interdit": [
+            "\\n\\s*(?:a\\)|1\\.)"
+        ]
+    },
+    {
+        "nom": "histoire-chapitre",
+        "question": "Évaluation d'histoire, 4e, 1 h, sur la Révolution française : un QCM, une étude de document et un paragraphe à rédiger.",
+        "attendu": [
+            "À remplir\\s*:[^\\n]*(?:1789|Bastille|\\brois?\\b|Louis XVI|droits de l|privil|états généraux|causes|Terreur|République|monarchie|Assemblée|abolition)"
+        ],
+        "interdit": []
+    },
+    {
+        "nom": "note-agent",
+        "question": "Écris une note d'une page sur le télétravail dans mon service : 12 agents, 2 jours par semaine depuis janvier.",
+        "attendu": [],
+        "interdit": [
+            "À remplir"
+        ]
+    },
+    {
+        "nom": "tout-rediger",
+        "question": "Rédige entièrement une interrogation de 15 minutes sur les fractions, 5e, avec 4 questions.",
+        "attendu": [],
+        "interdit": [
+            "À remplir"
+        ]
+    }
+]

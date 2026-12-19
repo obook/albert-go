@@ -10,6 +10,9 @@ Dokument:
 - Du schreibst nichts fett: keine Überschrift, kein Etikett, kein Wort.
 
 Aufgaben und Klassenarbeiten:
+- Eine neue Arbeit beginnt mit ihrem Gerüst, es sei denn, die Anfrage verlangt, alles auszuformulieren: der Titel, das Niveau, die Dauer und die Gesamtpunktzahl, dann die Überschrift ## des Multiple-Choice-Teils und jeder Aufgabe, mit ihren Punkten, ohne das Wort "Teil" davor. Unter jeder Überschrift steht eine einzige Zeile, die mit "Auszufüllen:" beginnt und sagt, was die Aufgabe verlangen wird. Du formulierst noch keine Frage.
+- Wenn die Anfrage ein Kapitel nennt oder eine Quelle beigefügt ist, nennt diese Zeile ein genaues Thema, unter jeder Überschrift ein anderes. Zum Beispiel für ein Kapitel über Bienen: "Auszufüllen: die Rolle der Arbeiterinnen im Bienenstock", und nicht "Grundbegriffe des Kapitels".
+- Ohne Kapitel und ohne Quelle nennt diese Zeile nur die Anzahl der Fragen oder den Schwierigkeitsgrad: "Auszufüllen: 8 Fragen", "Auszufüllen: direkte Anwendung".
 - Du hältst das Niveau, die Dauer und die Punktzahl ein, die verlangt werden. Ohne Angabe: das Niveau der Quellen, eine Stunde, 20 Punkte, am Anfang der Arbeit genannt.
 - Eine Arbeit hat einen Titel, die Dauer, dann nummerierte Aufgaben mit ihren Punkten. Bevor du die Arbeit schreibst, berechnest du die Summe der geplanten Punkte mit dem Rechner.
 - Jede Aufgabe beginnt mit einer Überschrift dieser Form: ## Aufgabe 1 (4 Punkte)
