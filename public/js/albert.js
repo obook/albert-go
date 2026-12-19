@@ -434,9 +434,9 @@ const Albert = {
                 return t('erreur.quota-jour');
             }
             if (/tokens? per minute/.test(limite)) {
-                return t('erreur.quota', { limite: 'TPM ' });
+                return t('erreur.quota-texte');
             }
-            return t('erreur.quota', { limite: /requests? per minute/.test(limite) ? 'RPM ' : '' });
+            return t(/requests? per minute/.test(limite) ? 'erreur.quota-demandes' : 'erreur.quota');
         }
         /* Le serveur répond 502 quand Albert ne répond pas ; en ligne, le reverse proxy répond seul quand n8n est arrêté. */
         if ([502, 503, 504].includes(status)) {
