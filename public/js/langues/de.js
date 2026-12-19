@@ -44,7 +44,6 @@ I18n.TEXTES.de = {
     'kiosque.deconnexion': 'Sitzung verlassen',
     'kiosque.fin': 'Sitzung endet um {heure}',
     'kiosque.terminee': 'Die Sitzung ist beendet.',
-    'menu.historique': 'Gesprächsverlauf',
     'menu.reglages': 'Einstellungen',
     'menu.partager': 'Teilen',
     'menu.apropos': 'Über',

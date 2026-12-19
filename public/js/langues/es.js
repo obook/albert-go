@@ -44,7 +44,6 @@ I18n.TEXTES.es = {
     'kiosque.deconnexion': 'Salir de la sesión',
     'kiosque.fin': 'La sesión termina a las {heure}',
     'kiosque.terminee': 'La sesión ha terminado.',
-    'menu.historique': 'Historial de conversaciones',
     'menu.reglages': 'Ajustes',
     'menu.partager': 'Compartir',
     'menu.apropos': 'Acerca de',

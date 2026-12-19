@@ -44,7 +44,6 @@ I18n.TEXTES.fr = {
     'kiosque.deconnexion': 'Quitter la session',
     'kiosque.fin': 'Fin de session à {heure}',
     'kiosque.terminee': 'La session est terminée.',
-    'menu.historique': 'Historique des discussions',
     'menu.reglages': 'Réglages',
     'menu.partager': 'Partager',
     'menu.apropos': 'À propos',

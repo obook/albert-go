@@ -40,10 +40,17 @@
                  role="group"
                  data-t-attr="aria-label:menu.outils"
                  hidden>
-                <button type="button" class="entree" data-outil="discuter">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
-                    <span></span>
-                </button>
+                <!-- Discussion déplie ses discussions passées, comme Composition ses documents (modules.js, historique.js).
+                     Même name : ouvrir une liste referme l'autre (avant Safari 17.2, les deux restent ouvertes). -->
+                <details id="menu-historique" class="historique" name="listes-menu" hidden>
+                    <summary class="entree" data-outil="discuter">
+                        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg>
+                        <span></span>
+                    </summary>
+                    <input type="search" id="recherche-historique" class="recherche-historique" data-t-attr="placeholder:historique.rechercher;aria-label:historique.rechercher">
+                    <ol id="liste-historique" class="liste-historique"></ol>
+                    <p id="historique-vide" class="note"></p>
+                </details>
                 <!-- Correction masqué : Discussion corrige elle-même ("Corrige ce texte : ..."). Le module reste pour l'historique.
                 <button type="button" class="entree" data-outil="corriger">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h12M4 12h8M4 17h5"/><path d="M14 19l3 3 5-7"/></svg>
@@ -70,24 +77,16 @@
                 -->
             </div>
             <!-- Projets : en créer un, en rouvrir un, le supprimer, comme l'historique (projet.js, historique.js). -->
-            <details id="menu-projets" class="historique" hidden>
+            <details id="menu-projets" class="historique" name="listes-menu" hidden>
                 <summary class="entree">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
                     <span data-t="menu.projets"></span>
                 </summary>
-                <button type="button" id="nouveau-projet" class="titre-conversation nouveau-projet" data-t="projets.nouveau"></button>
+                <button type="button" id="nouveau-projet" class="titre-conversation nouveau-projet">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+                    <span data-t="projets.nouveau"></span>
+                </button>
                 <ol id="liste-projets" class="liste-historique"></ol>
-            </details>
-            <!-- L'historique à part, entre deux traits ; masqué sans clé comme lui (afficher). -->
-            <hr id="trait-historique" hidden>
-            <details id="menu-historique" class="historique" hidden>
-                <summary class="entree">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5M12 7v5l3 3"/></svg>
-                    <span data-t="menu.historique"></span>
-                </summary>
-                <input type="search" id="recherche-historique" class="recherche-historique" data-t-attr="placeholder:historique.rechercher;aria-label:historique.rechercher">
-                <ol id="liste-historique" class="liste-historique"></ol>
-                <p id="historique-vide" class="note"></p>
             </details>
             <hr>
             <button type="button"

@@ -15,7 +15,7 @@
 const { test } = require('node:test');
 const assert = require('node:assert');
 const { webkit, devices } = require('playwright');
-const { servir, ouvrir, recharger } = require('./outils.js');
+const { servir, ouvrir, recharger, lancer, demander } = require('./outils.js');
 
 test("Grand écran (WebKit) : le menu s'ouvre au lancement et reste ouvert après un clic au centre", async (t) => {
     const serveur = await servir();
@@ -63,11 +63,11 @@ test("Grand écran (WebKit) : le menu s'ouvre au lancement et reste ouvert aprè
         assert.ok(await page.evaluate(() => $('menu').open), 'menu replié par ' + choix);
         await page.evaluate(() => $('reglages').open && $('reglages').close());
     }
-    /* Ouvert comme replié, son bouton montre l'icône du volet. */
-    assert.ok(await page.isVisible('#ouvrir-menu .icone-volet'), 'pas d\'icône du volet sur le menu ouvert');
+    /* Ouvert, son bouton montre une flèche vers la gauche ; replié, l'icône du volet. */
+    assert.ok(await page.isVisible('#ouvrir-menu .icone-replier') && !await page.isVisible('#ouvrir-menu .icone-volet'), 'pas de flèche sur le menu ouvert');
     await page.click('#ouvrir-menu');
     assert.ok(!await page.evaluate(() => $('menu').open), 'menu non replié par son bouton');
-    assert.ok(await page.isVisible('#ouvrir-menu .icone-volet'), 'pas d\'icône du volet sur le menu replié');
+    assert.ok(await page.isVisible('#ouvrir-menu .icone-volet') && !await page.isVisible('#ouvrir-menu .icone-replier'), 'pas d\'icône du volet sur le menu replié');
     await page.click('#ouvrir-menu');
 
     /* Bibliothèque en colonne (80rem) : sa flèche vers la droite la replie et s'en souvient. */
@@ -144,4 +144,43 @@ test("iPad (WebKit) : 'Autoriser la synthèse vocale en ligne' est dans Outils, 
     assert.ok(!await page.evaluate(() => $('recherche-reglage').checked), 'Internet resté activé');
     assert.deepStrictEqual(await page.evaluate(() => [...$('moteurs').querySelectorAll('input:checked')].map(c => c.value)), ['wikipedia']);
     assert.deepStrictEqual(erreurs, []);
+});
+
+test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses documents", async (t) => {
+    const { page } = await lancer(t, [{ contenu: 'Bonjour.', fin: 'stop' }]);
+    /* Titre plus long que le volet : il se coupe, il n'élargit pas la liste. */
+    await demander(page, 'Ma question sur une sortie au musée avec deux classes de quatrième');
+    await page.click('#ouvrir-menu');
+    const summary = '#menu-historique > summary';
+    /* Nouvelle discussion reste au-dessus, la liste est repliée. */
+    assert.ok(await page.evaluate(() => Boolean($('nouvelle').compareDocumentPosition($('menu-historique')) & Node.DOCUMENT_POSITION_FOLLOWING)));
+    assert.strictEqual(await page.isVisible('#liste-historique'), false);
+    await page.click(summary);
+    assert.ok(await page.isVisible('#liste-historique >> text=Ma question'));
+    assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé en dépliant la liste');
+    assert.strictEqual(await page.getAttribute(summary, 'aria-current'), 'true');
+    await page.click(summary);
+    assert.strictEqual(await page.isVisible('#liste-historique'), false);
+
+    /* Une seule liste ouverte à la fois, et Discussion ramène à la discussion laissée. */
+    const ouvertes = () => page.evaluate(() => [$('menu-historique').open, $('menu-projets').open]);
+    await page.click(summary);
+    await page.click('#menu-projets > summary');
+    assert.deepStrictEqual(await ouvertes(), [false, true]);
+    await page.evaluate(() => choisirOutil('projet'));
+    assert.strictEqual(await page.getAttribute(summary, 'aria-current'), null);
+    await page.click(summary);
+    assert.deepStrictEqual(await ouvertes(), [true, false]);
+    assert.deepStrictEqual(await page.evaluate(() => [outilActuel, conversation.length]), ['discuter', 2]);
+
+    /* Rien ne déborde du volet, et les trois points suppriment la discussion. */
+    const depasse = await page.evaluate(() => {
+        const droite = document.querySelector('.volet-contenu').getBoundingClientRect().right;
+        return [...document.querySelectorAll('#recherche-historique, .supprimer-conversation')].filter(e => e.getBoundingClientRect().right > droite).length;
+    });
+    assert.strictEqual(depasse, 0, 'liste plus large que le volet');
+    await page.click('#liste-historique .supprimer-conversation');
+    await page.click('#confirmer-suppression button[value=oui]');
+    assert.strictEqual(await page.locator('#liste-historique li').count(), 0);
+    assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé par la suppression');
 });
