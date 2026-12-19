@@ -238,3 +238,30 @@ test('interroger : entre deux bornes, comprises', () => {
     assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Le', op: 'entre', valeur: ['2026-02-03', '2026-02-04'] }] }), ['Tom', 'Ida']);
     assert.throws(() => noms({ filtres: [{ colonne: 'Note', op: 'entre', valeur: 8 }] }), /\[/);
 });
+
+test('graphique : valeurs du résultat, barres depuis zéro, noms sans guillemets ni retour à la ligne', () => {
+    const resultat = { entetes: ['Classe', 'moyenne "Note"'], lignes: [['3"A"', 12.5], ['3B\n[x]', 1 / 3], ['3C', null]] };
+    assert.strictEqual(Tableur.graphique(resultat, { type: 'barres', titre: 'Le "bilan"' }),
+        '```mermaid\nxychart-beta\ntitle "Le \'bilan\'"\nx-axis ["3\'A\'", "3B [x]"]\ny-axis "moyenne \'Note\'" 0 --> 12.5\nbar [12.5, 0.3333333333]\n```');
+    /* Deux groupes : une étiquette par couple. Une courbe garde l'échelle de Mermaid. */
+    assert.strictEqual(Tableur.graphique({ entetes: ['Classe', 'Le (mois)', 'compte'], lignes: [['3A', '2026-01', 2]] }, { type: 'ligne' }),
+        '```mermaid\nxychart-beta\nx-axis ["3A 2026-01"]\ny-axis "compte"\nline [2]\n```');
+    assert.strictEqual(Tableur.graphique({ entetes: ['Nom'], lignes: [['Zoé']] }, { type: 'barres' }), null);
+    assert.strictEqual(Tableur.graphique({ entetes: ['Classe', 'compte'], lignes: [] }, { type: 'barres' }), null);
+});
+
+test('outil tableur : le graphique demandé suit le tableau, ou le modèle sait qu\'il n\'y en a pas', () => {
+    const { OUTILS_LOCAUX } = require('../public/js/tools/calcul/calcul.js');
+    const { avecTableaux } = require('../public/js/tools/recherche/outils-modele.js');
+    Tableur.ouvertes = NOTES;
+    const rendu = OUTILS_LOCAUX.tableur.executer({ groupes: ['Classe'], graphique: { type: 'barres', titre: 'Effectifs' } }, 'fr');
+    assert.match(rendu, /\| 3B \| 3 \|[\s\S]*```mermaid\nxychart-beta\ntitle "Effectifs"[\s\S]*bar \[2, 3\]\n```$/);
+    assert.ok(OUTILS_LOCAUX.tableur.executer({ colonnes: ['Nom'], graphique: { type: 'barres' } }, 'fr').endsWith(t('tableur.sans-graphique')));
+    Tableur.ouvertes = [];
+    /* La page ajoute le graphique calculé et retire celui que le modèle a dessiné lui-même. */
+    const bloc = /```mermaid[\s\S]*```$/.exec(rendu)[0];
+    const autre = '```mermaid\nflowchart TD\nA --> B\n```';
+    const texte = avecTableaux('Voici.\n\n```mermaid\nxychart-beta\nbar [9, 9]\n```\n\n' + autre, [{ tableur: rendu }]);
+    assert.strictEqual(texte, 'Voici.\n\n' + autre + '\n\n' + bloc);
+    assert.strictEqual(avecTableaux('Un xychart de mémoire.\n\n' + bloc, []), 'Un xychart de mémoire.\n\n' + bloc);
+});

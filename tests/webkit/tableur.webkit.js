@@ -194,3 +194,14 @@ test('iPad (WebKit) : un tableur joint à la question va dans la bibliothèque, 
     await page.waitForFunction(() => pieceJointe);
     assert.match(await page.evaluate(() => pieceJointe.texte), /Trimestre 1/);
 });
+
+test('iPad (WebKit) : le graphique du résultat se dessine sous la réponse, même avec des noms difficiles', async (t) => {
+    const { page } = await lancer(t, [
+        appelTableur({ groupes: [{ colonne: 'Classe' }], calculs: [{ fonction: 'moyenne', colonne: 'Note "T1" [sur 20]' }], graphique: { type: 'barres', titre: 'Moyennes; "bilan" (T1)' } }),
+        { content: 'Voici les moyennes.' }
+    ]);
+    await deposer(page, [{ name: 'n.csv', mimeType: 'text/csv', buffer: Buffer.from('Classe;"Note ""T1"" [sur 20]"\n"3""A"" <b>";12\n3B (latin), <i>;8\n3B (latin), <i>;9\n') }]);
+    await demander(page, 'Trace les moyennes par classe.');
+    await page.waitForSelector('#conversation svg[aria-roledescription=xychart], #fil svg[aria-roledescription=xychart], main svg[aria-roledescription=xychart]', { timeout: 10000 });
+    assert.strictEqual(await page.locator('.erreur-diagramme').count(), 0);
+});

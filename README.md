@@ -62,7 +62,7 @@ En ligne : Navigateur -> relais n8n -> API Albert
 - `public/js/modules/` : modules du menu (Discuter, Reformuler, Rédiger...).
 - `public/js/kiosque/` : page de connexion du kiosque et mode partagé.
 - `public/js/rendu/` : le rendu des réponses (schémas, courbes, images) et leur export : `export.js` parcourt la réponse affichée, `docx.js` et `odt.js` écrivent le fichier.
-- `public/js/tools/` : les outils proposés au modèle (calculs, jours ouvrés, recherche web, images de Commons, services de l'État).
+- `public/js/tools/` : les outils proposés au modèle (calculs, tableurs, jours ouvrés, recherche web, images de Commons, services de l'État).
 - `n8n/albert-proxy.json` : le relais n8n de la version en ligne, installation dans `n8n/README.md`.
 
 Albert Go est un harnais agentique limité : dans Discussion, le modèle choisit un outil, la page l'exécute et lui rend le résultat, deux tours au plus (`public/js/tools/recherche/outils-modele.js`). Les outils, activés dans Réglages, lisent ou calculent sans rien modifier.

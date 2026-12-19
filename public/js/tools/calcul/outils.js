@@ -123,13 +123,19 @@ const OUTILS_LOCAUX = {
                 calculs: liste({ fonction: { type: 'string', enum: ['compte', 'somme', 'moyenne', 'mediane', 'min', 'max', 'distincts'] }, colonne, valeur: { type: 'string' } }, ['fonction']),
                 colonnes: { type: 'array', items: { type: 'string' } },
                 tri: liste({ colonne, decroissant: { type: 'boolean' } }, ['colonne']),
-                limite: { type: 'integer' }
+                limite: { type: 'integer' },
+                graphique: { type: 'object', properties: { type: { type: 'string', enum: ['barres', 'ligne'] }, titre: { type: 'string' } }, required: ['type'] }
             }, []);
         },
         executer: (a, langue) => {
             try {
                 const resultat = Tableur.interroger(Tableur.ouvertes, a, langue);
-                return resultat.phrase + '\n\n' + Tableur.enMarkdown(resultat, langue);
+                const rendu = [resultat.phrase, Tableur.enMarkdown(resultat, langue)];
+                if (a.graphique) {
+                    const graphique = Tableur.graphique(resultat, a.graphique);
+                    rendu.push(graphique ? t('tableur.graphique-affiche') + '\n' + graphique : t('tableur.sans-graphique'));
+                }
+                return rendu.join('\n\n');
             } catch (err) {
                 /* Le message nomme les colonnes ou les mots valables : le modèle corrige au tour suivant. */
                 return err.message;

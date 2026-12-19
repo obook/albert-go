@@ -381,6 +381,29 @@ Object.assign(Tableur, {
     },
 
     /**
+     * Graphique d'un résultat, en bloc Mermaid : ses valeurs viennent du calcul, jamais du modèle.
+     *
+     * @param {{entetes: string[], lignes: Array[]}} resultat - Résultat de interroger.
+     * @param {{type: string, titre?: string}} voulu - "barres" ou "ligne".
+     * @returns {?string} null sans groupe suivi d'un nombre, ou sans valeur.
+     */
+    graphique({ entetes, lignes }, { type, titre }) {
+        const y = entetes.findIndex((_, i) => i > 0 && lignes.some(l => typeof l[i] === 'number') && lignes.every(l => l[i] === null || typeof l[i] === 'number'));
+        if (y < 0) {
+            return null;
+        }
+        const texte = x => '"' + String(x ?? '').replace(/"/g, '\'').replace(/\s+/g, ' ').trim() + '"';
+        const points = lignes.filter(l => l[y] !== null);
+        const valeurs = points.map(l => Number(l[y].toPrecision(10)));
+        /* Sans bornes, Mermaid part de la plus petite valeur : sa barre serait vide. */
+        const bornes = type === 'ligne' ? '' : ' ' + Math.min(0, ...valeurs) + ' --> ' + Math.max(0, ...valeurs);
+        return ['```mermaid', 'xychart-beta', ...(titre ? ['title ' + texte(titre)] : []),
+            'x-axis [' + points.map(l => texte(l.slice(0, y).map(c => c ?? '').join(' '))).join(', ') + ']',
+            'y-axis ' + texte(entetes[y]) + bornes,
+            (type === 'ligne' ? 'line' : 'bar') + ' [' + valeurs.join(', ') + ']', '```'].join('\n');
+    },
+
+    /**
      * Description des tables pour la consigne : colonnes, types, bornes et valeurs courantes.
      *
      * Aucune ligne n'est montrée. Les valeurs d'un texte ne sont citées que si elles se

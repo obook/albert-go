@@ -119,7 +119,8 @@ async function chercherImagesOutil(appel, signal, faites) {
 
 /**
  * Ajoute sous la réponse les tableaux rendus par l'outil calcul (bloc $$...$$
- * de sa ligne). Les modèles les recopient mal : la page les affiche elle-même.
+ * de sa ligne) et les graphiques de l'outil tableur (bloc Mermaid). Les modèles
+ * les recopient mal : la page les affiche elle-même, à la place de leur version.
  *
  * @param {string} texte - Réponse du modèle.
  * @param {Array<Object>} faites - Appels d'outils de cette réponse.
@@ -129,7 +130,9 @@ function avecTableaux(texte, faites) {
     const serre = s => s.replace(/\s+/g, '');
     const tableaux = faites.map(f => (/\$\$[\s\S]+\$\$/.exec(f.calcul || '') || [])[0])
         .filter(tableau => tableau && !serre(texte).includes(serre(tableau).slice(2, -2)));
-    return [texte, ...new Set(tableaux)].join('\n\n');
+    const graphiques = faites.map(f => (/```mermaid\n[\s\S]+\n```$/.exec(f.tableur || '') || [])[0]).filter(Boolean);
+    const net = graphiques.length ? texte.replace(/```mermaid\s*\n\s*xychart-beta[\s\S]*?```\s*/g, '').trimEnd() : texte;
+    return [net, ...new Set(tableaux), ...new Set(graphiques)].join('\n\n');
 }
 
 /**
