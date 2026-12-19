@@ -86,3 +86,87 @@ test('formatDate : dates et heures d\'un .xlsx, pas les nombres', () => {
     assert.strictEqual(Tableur.formatDate(164, '[Red]0.0\\ \\d'), false);
     assert.strictEqual(Tableur.formatDate(164, 'General'), false);
 });
+
+const NOTES = Tableur.tables([{ nom: 'notes.csv', texte: 'Nom;Classe;Note;Le\nZoé;3A;12,5;05/01/2026\nLéo;3a;Abs;12/01/2026\nAna;3B;8;02/02/2026\nTom;3B;15;03/02/2026\nIda;3B;10;04/02/2026 08:30' }]);
+const noms = requete => Tableur.interroger(NOTES, { colonnes: ['Nom'], ...requete }, 'fr').lignes.map(l => l[0]);
+
+test('interroger : moyenne par classe, absents ignorés et annoncés', () => {
+    const r = Tableur.interroger(NOTES, { groupes: [{ colonne: 'classe' }], calculs: [{ fonction: 'moyenne', colonne: 'note' }, { fonction: 'compte' }],
+        tri: [{ colonne: 'moyenne Note', decroissant: true }] }, 'fr');
+    assert.deepStrictEqual(r.entetes, ['Classe', 'moyenne Note', 'compte']);
+    assert.deepStrictEqual(r.lignes, [['3A', 12.5, 2], ['3B', 11, 3]]);
+    assert.match(r.phrase, /notes/);
+    assert.match(r.phrase, /Abs/);
+});
+
+test('interroger : tous les calculs, sans groupe', () => {
+    const calculs = ['compte', 'somme', 'moyenne', 'mediane', 'min', 'max', 'distincts'].map(fonction => ({ fonction, colonne: 'Note' }));
+    assert.deepStrictEqual(Tableur.interroger(NOTES, { calculs }, 'fr').lignes, [[4, 45.5, 11.375, 11.25, 8, 15, 4]]);
+    /* Aucune ligne retenue : un compte nul, pas de moyenne. */
+    assert.deepStrictEqual(Tableur.interroger(NOTES, { filtres: [{ colonne: 'Note', op: '>', valeur: 20 }], calculs: calculs.slice(0, 3) }, 'fr').lignes, [[0, null, null]]);
+    assert.deepStrictEqual(Tableur.interroger(NOTES, { calculs: [{ fonction: 'max', colonne: 'Le' }] }, 'fr').lignes, [['2026-02-04 08:30']]);
+});
+
+test('interroger : filtres sur les nombres, les textes, les dates et les vides', () => {
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Note', op: '>=', valeur: '10' }] }), ['Zoé', 'Tom', 'Ida']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Note', op: '=', valeur: '12,5' }] }), ['Zoé']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'nom', op: 'parmi', valeur: ['zoe', 'TOM'] }] }), ['Zoé', 'Tom']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Nom', op: 'contient', valeur: 'é' }] }), ['Zoé', 'Léo']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Note', op: 'vide' }] }), ['Léo']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Classe', op: '!=', valeur: '3B' }, { colonne: 'Note', op: 'rempli' }] }), ['Zoé']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Le', op: '<=', valeur: '04/02/2026' }, { colonne: 'Le', op: '>', valeur: '2026-01' }] }), ['Ana', 'Tom', 'Ida']);
+});
+
+test('interroger : périodes, tri par une colonne non rendue, limite annoncée', () => {
+    const mois = Tableur.interroger(NOTES, { groupes: [{ colonne: 'Le', periode: 'mois' }] }, 'fr');
+    assert.deepStrictEqual([mois.entetes, mois.lignes], [['Le (mois)', 'compte'], [['2026-01', 2], ['2026-02', 3]]]);
+    assert.deepStrictEqual(Tableur.interroger(NOTES, { groupes: [{ colonne: 'Le', periode: 'trimestre' }] }, 'fr').lignes, [['2026-T1', 5]]);
+    /* Les cases vides restent en dernier dans les deux sens. */
+    assert.deepStrictEqual(noms({ tri: [{ colonne: 'Note', decroissant: true }] }), ['Tom', 'Zoé', 'Ida', 'Ana', 'Léo']);
+    assert.deepStrictEqual(noms({ tri: [{ colonne: 'Note' }] }).at(-1), 'Léo');
+    const coupe = Tableur.interroger(NOTES, { limite: 2 }, 'fr');
+    assert.strictEqual(coupe.lignes.length, 2);
+    assert.match(coupe.phrase, /2 .*5/);
+});
+
+test('interroger : formes approchées des modèles, acceptées', () => {
+    assert.deepStrictEqual(Tableur.interroger(NOTES, { table: 'notes.csv', groupes: 'Classe', calculs: { fonction: 'Moyenne', colonne: 'Note' }, tri: 'Note' }, 'fr').lignes,
+        [['3B', 11], ['3A', 12.5]]);
+    assert.deepStrictEqual(noms({ filtres: '[{"colonne":"Note","op":"==","valeur":8}]' }), ['Ana']);
+});
+
+test('interroger : une erreur dit quoi corriger', () => {
+    const erreur = (requete, motif) => assert.throws(() => Tableur.interroger(NOTES, requete, 'fr'), motif);
+    erreur({ colonnes: ['Prénom'] }, /Prénom[\s\S]*Nom[\s\S]*Classe[\s\S]*Note/);
+    erreur({ calculs: [{ fonction: 'somme', colonne: 'Nom' }] }, /Nom/);
+    erreur({ calculs: [{ fonction: 'variance', colonne: 'Note' }] }, /variance[\s\S]*moyenne/);
+    erreur({ filtres: [{ colonne: 'Note', op: '>', valeur: 'dix' }] }, /dix/);
+    erreur({ filtres: [{ colonne: 'Le', op: '>', valeur: 'janvier' }] }, /janvier/);
+    erreur({ groupes: [{ colonne: 'Nom', periode: 'mois' }] }, /Nom/);
+    const deux = Tableur.tables([{ nom: 'a.csv', texte: 'A;B\n1;2' }, { nom: 'b.csv', texte: 'A;B\n1;2' }]);
+    assert.throws(() => Tableur.interroger(deux, { colonnes: ['A'] }, 'fr'), /"a"[\s\S]*"b"/);
+});
+
+test('enMarkdown : nombres à la française, SIRET entier, barres et lignes échappées', () => {
+    assert.strictEqual(Tableur.enMarkdown({ entetes: ['A|B', 'n'], lignes: [['x|y\nz', 11.375], [null, 13002526500014], ['t', 1 / 3]] }, 'fr'),
+        '| A\\|B | n |\n|---|---|\n| x\\|y z | 11,375 |\n|  | 13002526500014 |\n| t | 0,3333333333 |');
+});
+
+test('decrire : colonnes, bornes et valeurs courantes, aucun nom d\'élève', () => {
+    const texte = Tableur.decrire(NOTES, 'fr');
+    assert.match(texte, /"notes"[\s\S]*5/);
+    assert.match(texte, /"Classe".*"3A".*"3B"/);
+    assert.match(texte, /"Note".*8.*15.*Abs/);
+    assert.match(texte, /"Le".*2026-01-05.*2026-02-04/);
+    assert.doesNotMatch(texte, /Zoé|Léo|Ana|Tom|Ida/);
+});
+
+test('decrire : une colonne remplie une fois par ligne ne montre pas ses valeurs', () => {
+    const texte = Tableur.decrire(Tableur.tables([{ nom: 'a.csv', texte: 'Nom;Groupe\nZoé;1\nLéo;1' }]), 'fr');
+    assert.doesNotMatch(texte, /Zoé|Léo/);
+});
+
+test('interroger : un code postal ne se confond pas avec le nombre sans zéro', () => {
+    const villes = Tableur.tables([{ nom: 'v.csv', texte: 'Ville;CP\nBourg;01000\nAutre;1000A\nUn;1000' }]);
+    assert.deepStrictEqual(Tableur.interroger(villes, { filtres: [{ colonne: 'CP', op: '=', valeur: '1000' }], colonnes: ['Ville'] }, 'fr').lignes, [['Un']]);
+});

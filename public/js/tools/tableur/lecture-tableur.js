@@ -442,5 +442,8 @@ const Tableur = {
 
 /* Export pour les tests Node ; ignoré dans le navigateur. */
 if (typeof module !== 'undefined') {
+    const { Statistiques } = require('../calcul/nombres.js');
+    Object.assign(globalThis, { Tableur, Statistiques, simplifier, NOMBRES });
+    require('./tableur.js');
     module.exports = Tableur;
 }
