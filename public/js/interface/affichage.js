@@ -42,6 +42,8 @@ const ICONES = {
         + '<path d="M8 7h8M8.5 12h.01M12 12h.01M15.5 12h.01M8.5 16h.01M12 16h.01M15.5 16h.01"/></svg>',
     calendrier: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/>'
         + '<path d="M4 10h16M8 3v4M16 3v4"/></svg>',
+    /* Lucide : table. */
+    tableur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v18"/><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18"/></svg>',
     compteur: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 4 8 20M16 4l-2 16M4.5 9h15M4 15h15"/></svg>',
     /* timer de Lucide : jetons et durées d'une réponse (chronometre.js). */
     chronometre: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 2h4M12 14l3-3"/><circle cx="12" cy="14" r="8"/></svg>',

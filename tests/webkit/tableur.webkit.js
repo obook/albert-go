@@ -126,3 +126,71 @@ test('iPad (WebKit) : un tableur trop long ou illisible est refusé avec la bonn
     assert.ok((await page.textContent('#etat')).startsWith(await page.evaluate(() => t('erreur.document-illisible'))));
     assert.strictEqual(await page.evaluate(() => bibliotheque.length), 0);
 });
+
+/** Appel de l'outil tableur, tel que le rend Albert. */
+const appelTableur = (requete) => ({ content: null, tool_calls: [{ id: 'a1', type: 'function', function: { name: 'tableur', arguments: JSON.stringify(requete) } }] });
+
+const NOTES_CSV = { name: 'notes.csv', mimeType: 'text/csv', buffer: Buffer.from('Nom;Classe;Note\nZoé;3A;12,5\nLéo;3A;Abs\nAna;3B;8\nTom;3B;15\n') };
+
+/** Pose une question et attend la réponse. */
+async function demander(page, question) {
+    await page.evaluate(() => $('bibliotheque').open && $('bibliotheque').close());
+    await page.evaluate((q) => { $('saisie').value = q; return envoyer(); }, question);
+}
+
+test('iPad (WebKit) : Albert interroge le tableur coché sans recevoir ses lignes, et cite le PDF coché à côté', async (t) => {
+    const { page, requetes, guides } = await lancer(t, [
+        appelTableur({ groupes: [{ colonne: 'Classe' }], calculs: [{ fonction: 'moyenne', colonne: 'Note' }] }),
+        { content: 'La 3B a 11,5 de moyenne. Le programme en parle [P1].' }
+    ]);
+    await deposer(page, [NOTES_CSV]);
+    await deposer(page, [path.join(FIXTURES, 'programme.pdf')]);
+    await demander(page, 'Quelle est la moyenne par classe ?');
+
+    assert.strictEqual(requetes.length, 2);
+    const [premiere, seconde] = requetes.map(r => JSON.stringify(r));
+    assert.ok(requetes[0].tools.some(o => o.function.name === 'tableur'));
+    assert.match(requetes[0].messages[0].content, /"notes"/);
+    assert.ok(seconde.includes('11,5'));
+    /* Ni la question ni la fiche de lecture n'envoient de nom d'élève. */
+    for (const envoi of [premiere, seconde, ...guides.map(g => JSON.stringify(g))]) {
+        assert.doesNotMatch(envoi, /Zoé|Léo|Tom/);
+    }
+    const etat = await page.evaluate(() => {
+        const recherches = conversation.at(-1).recherches;
+        const premier = Albert.passagesSources([bibliotheque.find(d => d.nom === 'programme.pdf')])[0];
+        const notes = [...document.querySelectorAll('.calculs')].map(n => n.textContent);
+        return { passages: recherches.find(r => r.passages).passages, source: premier.nom, trace: notes.find(n => n.includes('notes')) };
+    });
+    assert.deepStrictEqual(etat.passages, ['programme.pdf']);
+    assert.strictEqual(etat.source, 'programme.pdf');
+    /* La trace dit ce qui a été lu, sans recopier le tableau. */
+    assert.ok(etat.trace && !etat.trace.includes('|'), etat.trace);
+});
+
+test('iPad (WebKit) : sans tableur coché, ou outil éteint, l\'outil ne part pas', async (t) => {
+    const { page, requetes } = await lancer(t, [{ content: 'a' }, { content: 'b' }]);
+    const noms = r => (r.tools || []).map(o => o.function.name);
+    await demander(page, 'Bonjour');
+    assert.ok(!noms(requetes[0]).includes('tableur'));
+    await deposer(page, [NOTES_CSV]);
+    await page.evaluate(() => { reglages.tableur = false; });
+    await demander(page, 'Quelle est la moyenne ?');
+    assert.ok(!noms(requetes[1]).includes('tableur'));
+    /* Outil éteint : le fichier part en texte, comme les autres sources. */
+    assert.match(JSON.stringify(requetes[1]), /Zoé/);
+});
+
+test('iPad (WebKit) : un tableur joint à la question va dans la bibliothèque, remise en marche si elle était en pause', async (t) => {
+    const { page } = await lancer(t);
+    await page.evaluate(() => mettreEnPause(true));
+    await page.setInputFiles('#fichier', [NOTES_CSV]);
+    await page.waitForFunction(() => !depotEnCours && bibliotheque.length === 1);
+    assert.deepStrictEqual(await page.evaluate(() => ({ piece: pieceJointe, coches: sourcesProjet, envoyees: sourcesEnvoyees().length })),
+        { piece: null, coches: ['notes.csv'], envoyees: 1 });
+    /* Reformuler n'a pas de bibliothèque : le texte est joint à la demande. */
+    await page.evaluate(() => choisirOutil('reformuler'));
+    await page.setInputFiles('#fichier', [path.join(FIXTURES, 'notes.ods')]);
+    await page.waitForFunction(() => pieceJointe);
+    assert.match(await page.evaluate(() => pieceJointe.texte), /Trimestre 1/);
+});

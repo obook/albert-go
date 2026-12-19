@@ -183,6 +183,7 @@ if (typeof module !== 'undefined') {
     const Compteur = require('./compteur.js');
     const Tirage = require('./tirage.js');
     const { Facteurs, Statistiques } = require('./nombres.js');
+    require('../tableur/lecture-tableur.js');
     Object.assign(globalThis, { Calcul, Formel, Calendrier, Compteur, Controle, Tirage, Statistiques, Facteurs });
     const { OUTILS_LOCAUX, definirOutil } = require('./outils.js');
     module.exports = { Calcul, Formel, Calendrier, Compteur, Controle, Tirage, Statistiques, Facteurs, OUTILS_LOCAUX, definirOutil };

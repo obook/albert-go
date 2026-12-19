@@ -101,7 +101,7 @@ test('interroger : moyenne par classe, absents ignorés et annoncés', () => {
 
 test('interroger : tous les calculs, sans groupe', () => {
     const calculs = ['compte', 'somme', 'moyenne', 'mediane', 'min', 'max', 'distincts'].map(fonction => ({ fonction, colonne: 'Note' }));
-    assert.deepStrictEqual(Tableur.interroger(NOTES, { calculs }, 'fr').lignes, [[4, 45.5, 11.375, 11.25, 8, 15, 4]]);
+    assert.deepStrictEqual(Tableur.interroger(NOTES, { calculs }, 'fr').lignes, [[4, 45.5, 11.38, 11.25, 8, 15, 4]]);
     /* Aucune ligne retenue : un compte nul, pas de moyenne. */
     assert.deepStrictEqual(Tableur.interroger(NOTES, { filtres: [{ colonne: 'Note', op: '>', valeur: 20 }], calculs: calculs.slice(0, 3) }, 'fr').lignes, [[0, null, null]]);
     assert.deepStrictEqual(Tableur.interroger(NOTES, { calculs: [{ fonction: 'max', colonne: 'Le' }] }, 'fr').lignes, [['2026-02-04 08:30']]);
@@ -169,4 +169,72 @@ test('decrire : une colonne remplie une fois par ligne ne montre pas ses valeurs
 test('interroger : un code postal ne se confond pas avec le nombre sans zéro', () => {
     const villes = Tableur.tables([{ nom: 'v.csv', texte: 'Ville;CP\nBourg;01000\nAutre;1000A\nUn;1000' }]);
     assert.deepStrictEqual(Tableur.interroger(villes, { filtres: [{ colonne: 'CP', op: '=', valeur: '1000' }], colonnes: ['Ville'] }, 'fr').lignes, [['Un']]);
+});
+
+test('separer : les tableurs à part, sauf si l\'outil est éteint', () => {
+    const sources = [{ nom: 'a.csv', texte: 'A;B\n1;2' }, { nom: 'b.pdf', texte: 'x' }];
+    globalThis.reglages = { tableur: true };
+    assert.deepStrictEqual(Tableur.separer(sources), { tableurs: [sources[0]], autres: [sources[1]] });
+    /* Place occupée : celle de la description, pas celle des lignes. */
+    assert.deepStrictEqual(Tableur.allegees(sources).map(d => d.texte), [Tableur.decrire(Tableur.tables([sources[0]]), 'fr'), 'x']);
+    globalThis.reglages = { tableur: false };
+    assert.deepStrictEqual(Tableur.separer(sources), { tableurs: [], autres: sources });
+    assert.deepStrictEqual(Tableur.allegees(sources), sources);
+    delete globalThis.reglages;
+});
+
+test('outil tableur : proposé avec un tableur ouvert, une erreur revient en texte au modèle', () => {
+    const { OUTILS_LOCAUX } = require('../public/js/tools/calcul/calcul.js');
+    const outil = OUTILS_LOCAUX.tableur;
+    assert.strictEqual(outil.disponible(), false);
+    Tableur.ouvertes = NOTES;
+    assert.strictEqual(outil.disponible(), true);
+    assert.match(outil.executer({ colonnes: ['Prénom'] }, 'fr'), /"Prénom"[\s\S]*"Nom"/);
+    const rendu = outil.executer({ calculs: [{ fonction: 'moyenne', colonne: 'Note' }] }, 'fr');
+    assert.match(rendu, /^Table notes[^\n]*\n\n\| moyenne Note \|\n\|---\|\n\| 11,38 \|$/);
+    Tableur.ouvertes = [];
+});
+
+test('interroger : moyenne au centième, trois chiffres sous 1, notes rendues telles quelles', () => {
+    const t1 = Tableur.tables([{ nom: 'a.csv', texte: 'A;B\n0,001234;48,85661\n0,002;2,35\n0,002;1' }]);
+    assert.deepStrictEqual(Tableur.interroger(t1, { calculs: [{ fonction: 'moyenne', colonne: 'A' }, { fonction: 'moyenne', colonne: 'B' }] }, 'fr').lignes, [[0.00174, 17.4]]);
+    assert.strictEqual(Tableur.interroger(t1, { colonnes: ['B'] }, 'fr').lignes[0][0], 48.85661);
+});
+
+test('interroger : "Abs" dans un filtre de notes vise les cases vides', () => {
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Note', op: '!=', valeur: 'Abs' }] }), ['Zoé', 'Ana', 'Tom', 'Ida']);
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Note', op: '=', valeur: 'absent' }] }), ['Léo']);
+});
+
+test('interroger : compter une valeur, et un compte de cases remplies qui dit son nom', () => {
+    const r = Tableur.interroger(NOTES, { calculs: [{ fonction: 'compte', colonne: 'Classe', valeur: '3B' }, { fonction: 'compte', colonne: 'Note' }, { fonction: 'compte' }] }, 'fr');
+    assert.deepStrictEqual(r.entetes, ['compte Classe = 3B', 'compte Note (cases remplies)', 'compte']);
+    assert.deepStrictEqual(r.lignes, [[3, 4, 5]]);
+    const tri = { groupes: ['Classe'], calculs: [{ fonction: 'compte', colonne: 'Note' }], tri: [{ colonne: 'compte Note' }] };
+    assert.deepStrictEqual(Tableur.interroger(NOTES, tri, 'fr').lignes, [['3A', 1], ['3B', 3]]);
+});
+
+test('interroger : les ex aequo du dernier rendu ne sont pas coupés', () => {
+    const t1 = Tableur.tables([{ nom: 'a.csv', texte: 'Nom;Note\nA;12\nB;17\nC;17\nD;9' }]);
+    const r = Tableur.interroger(t1, { colonnes: ['Nom'], tri: [{ colonne: 'Note', decroissant: true }], limite: 1 }, 'fr');
+    assert.deepStrictEqual(r.lignes, [['B'], ['C']]);
+    assert.match(r.phrase, /2 .*4/);
+    /* Sans tri, la limite coupe où elle est demandée. */
+    assert.strictEqual(Tableur.interroger(t1, { limite: 1 }, 'fr').lignes.length, 1);
+});
+
+test('interroger : compter les lignes par n\'importe quelle colonne', () => {
+    const compter = (requete) => { const r = Tableur.interroger(NOTES, requete, 'fr'); return [r.entetes, r.lignes]; };
+    /* Cases toutes vides : on compte les absents, pas zéro case remplie. */
+    assert.deepStrictEqual(compter({ filtres: [{ colonne: 'Note', op: 'vide' }], calculs: [{ fonction: 'compte', colonne: 'Note' }] }), [['compte'], [[1]]]);
+    assert.deepStrictEqual(compter({ calculs: [{ fonction: 'compte', colonne: '*' }, { fonction: 'compte', colonne: 'Nom' }] }), [['compte'], [[5]]]);
+    assert.deepStrictEqual(compter({ groupes: ['Classe'], calculs: [{ fonction: 'compte', colonne: 'Nom' }], tri: [{ colonne: 'compte Nom', decroissant: true }] }),
+        [['Classe', 'compte'], [['3B', 3], ['3A', 2]]]);
+});
+
+test('interroger : entre deux bornes, comprises', () => {
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Note', op: 'entre', valeur: [8, '12,5'] }] }), ['Zoé', 'Ana', 'Ida']);
+    /* La borne du 04/02 garde une case du 04/02 à 08:30. */
+    assert.deepStrictEqual(noms({ filtres: [{ colonne: 'Le', op: 'entre', valeur: ['2026-02-03', '2026-02-04'] }] }), ['Tom', 'Ida']);
+    assert.throws(() => noms({ filtres: [{ colonne: 'Note', op: 'entre', valeur: 8 }] }), /\[/);
 });

@@ -25,11 +25,15 @@ const PERIODES = {
     mois: date => date.slice(0, 7)
 };
 
+/** Moyenne au centième, ou à trois chiffres sous 1 : le modèle recopie toutes les décimales qu'il reçoit. */
+const arrondir = v => Number(Math.abs(v) >= 1 ? v.toFixed(2) : v.toPrecision(3));
+
 /** Calculs sur les cases remplies d'une colonne ; numerique : seulement sur des nombres. */
 const FONCTIONS = {
-    compte: { calculer: v => v.length },
+    /* Compte des lignes, des cases remplies ou d'une valeur : voir grouper. */
+    compte: {},
     somme: { numerique: true, calculer: v => v.reduce((a, b) => a + b, 0) },
-    moyenne: { numerique: true, calculer: v => v.reduce((a, b) => a + b, 0) / v.length },
+    moyenne: { numerique: true, calculer: v => arrondir(v.reduce((a, b) => a + b, 0) / v.length) },
     mediane: { numerique: true, calculer: v => Statistiques.calculer(v).mediane },
     min: { calculer: v => v.reduce((a, b) => (comparer(b, a) < 0 ? b : a)) },
     max: { calculer: v => v.reduce((a, b) => (comparer(b, a) > 0 ? b : a)) },
@@ -44,6 +48,7 @@ const OPERATEURS = {
     '>=': (c, v) => comparer(c, v) >= 0,
     '<': (c, v) => comparer(c, v) < 0,
     '<=': (c, v) => comparer(c, v) <= 0,
+    entre: null,
     parmi: null,
     contient: null,
     vide: null,
@@ -51,6 +56,31 @@ const OPERATEURS = {
 };
 
 Object.assign(Tableur, {
+    /** Tables que le modèle peut interroger pendant la demande en cours, posées par demanderReponse (app.js). */
+    ouvertes: [],
+
+    /**
+     * Met à part les tableurs que l'outil interroge ; les autres sources partent en texte.
+     *
+     * @param {{nom: string, texte: string}[]} sources - Sources cochées, sans les skills.
+     * @returns {{tableurs: Object[], autres: Object[]}} Tout dans autres si l'outil est éteint dans Réglages.
+     */
+    separer(sources) {
+        const tableurs = reglages.tableur ? sources.filter(d => this.estTableur(d.nom)) : [];
+        return { tableurs, autres: sources.filter(d => !tableurs.includes(d)) };
+    },
+
+    /**
+     * Sources au poids de ce qui part : la description d'un tableur à la place de ses lignes.
+     *
+     * @param {{nom: string, texte: string}[]} sources - Sources cochées.
+     * @returns {Object[]} Copies, dans le même ordre.
+     */
+    allegees(sources) {
+        const { tableurs } = this.separer(sources);
+        return sources.map(d => (tableurs.includes(d) ? { ...d, texte: this.decrire(this.tables([d]), I18n.langue) } : d));
+    },
+
     /** Lignes rendues au plus au modèle. */
     LIMITE: 50,
 
@@ -141,7 +171,11 @@ Object.assign(Tableur, {
     filtre({ colonne, op = '=', valeur }, table) {
         const rang = this.trouver(colonne, table.colonnes.map(c => c.nom), 'tableur.colonne-inconnue');
         const { type } = table.colonnes[rang];
-        const nom = Object.keys(OPERATEURS)[this.trouver(op === '==' ? '=' : op, Object.keys(OPERATEURS), 'tableur.mot-inconnu')];
+        let nom = Object.keys(OPERATEURS)[this.trouver(op === '==' ? '=' : op, Object.keys(OPERATEURS), 'tableur.mot-inconnu')];
+        /* "Abs" face à des notes : les cases sans valeur. */
+        if (type === 'nombre' && ['=', '!='].includes(nom) && sansValeur(String(valeur ?? ''))) {
+            nom = nom === '=' ? 'vide' : 'rempli';
+        }
         if (nom === 'vide' || nom === 'rempli') {
             return ligne => (ligne[rang] === null) === (nom === 'vide');
         }
@@ -153,6 +187,13 @@ Object.assign(Tableur, {
         /* Une date se compare sur la précision demandée : le jour, même si la case a une heure. */
         const lue = (c, v) => (type === 'date' ? c.slice(0, v.length) : type === 'texte' ? simplifier(c) : c);
         const egale = OPERATEURS['='];
+        if (nom === 'entre') {
+            if (voulues.length !== 2) {
+                throw new Error(t('tableur.deux-bornes', { colonne: colonne }));
+            }
+            return ligne => ligne[rang] !== null && comparer(lue(ligne[rang], voulues[0]), voulues[0]) >= 0
+                && comparer(lue(ligne[rang], voulues[1]), voulues[1]) <= 0;
+        }
         return (ligne) => {
             const c = ligne[rang];
             if (c === null) {
@@ -207,17 +248,33 @@ Object.assign(Tableur, {
             return { rang, entete: noms[rang] + ' (' + nom + ')', cle: PERIODES[nom] };
         });
         const demandes = this.enListe(requete.calculs);
-        const calculs = (demandes.length ? demandes : [{ fonction: 'compte' }]).map(({ fonction, colonne }) => {
+        const calculs = (demandes.length ? demandes : [{ fonction: 'compte' }]).map(({ fonction, colonne, valeur }) => {
             const nom = Object.keys(FONCTIONS)[this.trouver(fonction, Object.keys(FONCTIONS), 'tableur.mot-inconnu')];
-            if (!colonne && nom === 'compte') {
-                return { entete: nom, rang: null, calculer: FONCTIONS.compte.calculer };
+            const lignes = { entete: nom, rang: null, calculer: membres => membres.length };
+            if (nom === 'compte' && (!colonne || colonne === '*')) {
+                return lignes;
             }
             const rang = this.trouver(colonne, noms, 'tableur.colonne-inconnue');
+            if (nom === 'compte') {
+                /* Nombre de lignes qui ont cette valeur ; sans valeur, les cases remplies, et l'en-tête le dit. */
+                const voulu = (valeur ?? '') !== '';
+                /* Toutes remplies ou toutes vides (filtre "vide") : c'est le nombre de lignes qui est demandé. */
+                const remplies = retenues.filter(ligne => ligne[rang] !== null).length;
+                if (!voulu && (remplies === 0 || remplies === retenues.length)) {
+                    return lignes;
+                }
+                const garde = voulu ? this.filtre({ colonne, op: '=', valeur }, table) : ligne => ligne[rang] !== null;
+                return {
+                    entete: nom + ' ' + noms[rang] + (voulu ? ' = ' + valeur : ' (' + t('tableur.remplies') + ')'),
+                    rang: null,
+                    calculer: membres => membres.filter(garde).length
+                };
+            }
             if (FONCTIONS[nom].numerique && table.colonnes[rang].type !== 'nombre') {
                 throw new Error(t('tableur.colonne-nombre', { colonne: noms[rang], fonction: nom }));
             }
             return { entete: nom + ' ' + noms[rang], rang, calculer: FONCTIONS[nom].calculer };
-        });
+        }).filter((c, i, tous) => tous.findIndex(x => x.entete === c.entete) === i);
         const paquets = new Map(groupes.length ? [] : [['', { cles: [], lignes: retenues }]]);
         for (const ligne of groupes.length ? retenues : []) {
             const cles = groupes.map(g => (ligne[g.rang] === null ? null : g.cle(ligne[g.rang])));
@@ -230,13 +287,18 @@ Object.assign(Tableur, {
         }
         const lignes = [...paquets.values()].map(({ cles, lignes: membres }) => [...cles, ...calculs.map(({ rang, calculer }) => {
             const valeurs = rang === null ? membres : membres.map(l => l[rang]).filter(v => v !== null);
-            return valeurs.length || calculer === FONCTIONS.compte.calculer ? calculer(valeurs) : null;
+            return rang === null || valeurs.length ? calculer(valeurs) : null;
         })]);
         return {
             entetes: [...groupes, ...calculs].map(x => x.entete),
             lignes: this.trier(lignes, groupes.map((_, rang) => ({ rang, decroissant: false }))),
             ignorees: [...new Set(calculs.flatMap(c => (c.rang === null ? [] : table.colonnes[c.rang].ignorees)))]
         };
+    },
+
+    /** Nombre de lignes à rendre : celui du modèle, entre 1 et LIMITE. */
+    limite(voulue) {
+        return Math.min(Math.max(Math.trunc(Number(voulue)) || this.LIMITE, 1), this.LIMITE);
     },
 
     /**
@@ -259,8 +321,10 @@ Object.assign(Tableur, {
             resultat = this.grouper(table, retenues, requete);
             const cles = tris.map(({ colonne, decroissant }) => {
                 /* "Note" vise "moyenne Note" s'il n'y a pas d'autre colonne de ce nom. */
-                const proche = resultat.entetes.findIndex(e => simplifier(e).endsWith(' ' + simplifier(colonne ?? '')));
-                const exact = resultat.entetes.some(e => simplifier(e) === simplifier(colonne ?? ''));
+                const voulu = simplifier(colonne ?? '');
+                const proche = resultat.entetes.findIndex(e => simplifier(e).endsWith(' ' + voulu) || simplifier(e).startsWith(voulu + ' (')
+                    || voulu.startsWith(simplifier(e) + ' '));
+                const exact = resultat.entetes.some(e => simplifier(e) === voulu);
                 return { rang: !exact && proche >= 0 ? proche : this.trouver(colonne, resultat.entetes, 'tableur.colonne-inconnue'), decroissant };
             });
             resultat.lignes = this.trier(resultat.lignes, cles);
@@ -268,9 +332,17 @@ Object.assign(Tableur, {
             const cles = tris.map(({ colonne, decroissant }) => ({ rang: this.trouver(colonne, noms, 'tableur.colonne-inconnue'), decroissant }));
             const voulues = this.enListe(requete.colonnes).map(({ colonne }) => this.trouver(colonne, noms, 'tableur.colonne-inconnue'));
             const rangs = voulues.length ? voulues : noms.map((_, i) => i);
-            resultat = { entetes: rangs.map(i => noms[i]), lignes: this.trier(retenues, cles).map(l => rangs.map(i => l[i])), ignorees: [] };
+            const triees = this.trier(retenues, cles);
+            /* Le meilleur et ses ex aequo : couper entre deux lignes de même rang en cacherait un. */
+            const borne = this.limite(requete.limite);
+            const pareil = ligne => cles.length > 0 && cles.every(({ rang }) => ligne[rang] === triees[borne - 1][rang]);
+            let fin = borne;
+            while (fin < Math.min(triees.length, this.LIMITE) && pareil(triees[fin])) {
+                fin++;
+            }
+            resultat = { entetes: rangs.map(i => noms[i]), lignes: triees.map(l => rangs.map(i => l[i])), ignorees: [], limite: fin };
         }
-        const limite = Math.min(Math.max(Math.trunc(Number(requete.limite)) || this.LIMITE, 1), this.LIMITE);
+        const limite = resultat.limite ?? this.limite(requete.limite);
         const nombre = n => n.toLocaleString(langue);
         const phrase = [t('tableur.phrase', { table: table.nom, retenues: nombre(retenues.length), total: nombre(table.lignes.length) })];
         if (resultat.ignorees.length) {

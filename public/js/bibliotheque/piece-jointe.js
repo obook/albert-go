@@ -603,6 +603,10 @@ async function joindreFichier(fichier, versBibliotheque) {
             return false;
         }
         lecturePiece = null;
+        /* Joint à la question, un tableur part en entier : la limite est celle d'un texte. */
+        if (!versBibliotheque && Tableur.estTableur(fichier.name) && piece.texte.length > TEXTE_MAX) {
+            throw new Error(t('erreur.document-long'));
+        }
         if (versBibliotheque) {
             retirerPiece();
             lu = ajouterDocument(piece);
@@ -639,6 +643,18 @@ async function joindreFichier(fichier, versBibliotheque) {
  * @returns {Promise<void>}
  */
 async function joindreFichiers(fichiers, versBibliotheque = !!Albert.OUTILS[outilActuel].documents) {
+    /* Tableur joint à la question : il rejoint la bibliothèque, où l'outil l'interroge. Dans la conversation,
+       ses lignes partiraient en texte et le modèle compterait de tête. */
+    if (!versBibliotheque && fichiers.length && Tableur.estTableur(fichiers[0].name) && Albert.OUTILS[outilActuel].sources && reglages.tableur) {
+        const { name } = fichiers[0];
+        await joindreFichiers(fichiers.slice(0, 1), true);
+        if (documentsProjet.some(d => d.nom === name)) {
+            /* En pause, la question partirait sans le fichier qu'on vient d'y joindre. */
+            mettreEnPause(false);
+            toast(t('toast.tableur-bibliotheque', { nom: name }));
+        }
+        return;
+    }
     /* Bibliothèque : un dépôt pendant un autre abandonnerait la lecture en cours et le reste du lot. */
     if (versBibliotheque && depotEnCours) {
         etat(t('etat.attendre-lecture'));

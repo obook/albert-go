@@ -200,7 +200,7 @@ async function repondreAvecOutils(requete, signal) {
        moteur coché peut répondre), images Wikimedia et services de l'État. */
     const internet = reglages.recherche && globeActif;
     const cherche = internet && moteursActifs().length > 0;
-    const outils = Object.keys(OUTILS_LOCAUX).filter(nom => reglages[nom]).map(nom => OUTILS_LOCAUX[nom].outil());
+    const outils = Object.keys(OUTILS_LOCAUX).filter(nom => reglages[nom] && (!OUTILS_LOCAUX[nom].disponible || OUTILS_LOCAUX[nom].disponible())).map(nom => OUTILS_LOCAUX[nom].outil());
     if (internet) {
         outils.unshift(Recherche.outilImages(), ...Services.outils());
     }

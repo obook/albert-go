@@ -48,6 +48,9 @@ const CHIFFRES_MAX = 15;
 /** Texte comparable : sans casse, ni accents, ni espaces autour. */
 const simplifier = (texte) => String(texte).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
 
+/** Case qui remplace une note (Abs, Disp, -) ou erreur de formule. */
+const sansValeur = c => SANS_VALEUR.has(simplifier(c).replace(/\.$/, '')) || ERREUR_FORMULE.test(c);
+
 const Tableur = {
     /** Taille maximale du texte d'un tableur, en caractères : rien ne part au modèle, seul le stockage compte. */
     TEXTE_MAX: 1000000,
@@ -176,14 +179,13 @@ const Tableur = {
      * @returns {{type: string, ignorees: string[], valeurs: Array<number|string|null>}}
      */
     typerColonne(cases) {
-        const absente = c => SANS_VALEUR.has(simplifier(c).replace(/\.$/, '')) || ERREUR_FORMULE.test(c);
-        const notes = cases.filter(c => c && !absente(c));
+        const notes = cases.filter(c => c && !sansValeur(c));
         for (const motif of notes.length ? NOMBRES : []) {
             if (notes.every(c => this.lireNombre(c, motif) !== null)) {
                 return {
                     type: 'nombre',
-                    ignorees: [...new Set(cases.filter(c => c && absente(c)))],
-                    valeurs: cases.map(c => (c && !absente(c) ? this.lireNombre(c, motif) : null))
+                    ignorees: [...new Set(cases.filter(c => c && sansValeur(c)))],
+                    valeurs: cases.map(c => (c && !sansValeur(c) ? this.lireNombre(c, motif) : null))
                 };
             }
         }
@@ -239,6 +241,32 @@ const Tableur = {
         return libre;
     },
 
+    /** Feuilles déjà lues : { texte, feuilles } par document. La jauge et chaque question les relisent. */
+    lues: new WeakMap(),
+
+    /**
+     * Feuilles remplies d'un tableur, gardées tant que son texte ne change pas.
+     *
+     * @param {{nom: string, texte: string}} doc - Tableur de la bibliothèque.
+     * @returns {Object[]} Tables de typer.
+     */
+    feuilles(doc) {
+        const gardees = this.lues.get(doc);
+        if (gardees && gardees.texte === doc.texte) {
+            return gardees.feuilles;
+        }
+        const base = doc.nom.replace(/\.[^.]+$/, '');
+        /* Classeur : [avant la première feuille, nom, texte, nom, texte...]. */
+        const [seul, ...suite] = doc.texte.split(/^=== Feuille : (.*) ===$/m);
+        const parties = suite.length ? [] : [[base, this.lireCsv(seul)]];
+        for (let i = 0; i < suite.length; i += 2) {
+            parties.push([suite.length > 2 ? base + ' (' + suite[i] + ')' : base, this.lireCsv(suite[i + 1], ',')]);
+        }
+        const feuilles = parties.map(([nom, lignes]) => this.typer(nom, lignes)).filter(Boolean);
+        this.lues.set(doc, { texte: doc.texte, feuilles: feuilles });
+        return feuilles;
+    },
+
     /**
      * Tables de plusieurs tableurs : une par CSV, une par feuille d'un classeur.
      *
@@ -247,20 +275,8 @@ const Tableur = {
      */
     tables(documents) {
         const tables = [];
-        for (const { nom, texte } of documents) {
-            const base = nom.replace(/\.[^.]+$/, '');
-            /* Classeur : [avant la première feuille, nom, texte, nom, texte...]. */
-            const [seul, ...feuilles] = texte.split(/^=== Feuille : (.*) ===$/m);
-            const parties = feuilles.length ? [] : [[base, this.lireCsv(seul)]];
-            for (let i = 0; i < feuilles.length; i += 2) {
-                parties.push([feuilles.length > 2 ? base + ' (' + feuilles[i] + ')' : base, this.lireCsv(feuilles[i + 1], ',')]);
-            }
-            for (const [voulu, lignes] of parties) {
-                const table = this.typer(this.nomLibre(voulu, tables.map(x => x.nom)), lignes);
-                if (table) {
-                    tables.push(table);
-                }
-            }
+        for (const table of documents.flatMap(d => this.feuilles(d))) {
+            tables.push({ ...table, nom: this.nomLibre(table.nom, tables.map(x => x.nom)) });
         }
         return tables;
     },
@@ -443,7 +459,7 @@ const Tableur = {
 /* Export pour les tests Node ; ignoré dans le navigateur. */
 if (typeof module !== 'undefined') {
     const { Statistiques } = require('../calcul/nombres.js');
-    Object.assign(globalThis, { Tableur, Statistiques, simplifier, NOMBRES });
+    Object.assign(globalThis, { Tableur, Statistiques, simplifier, sansValeur, NOMBRES });
     require('./tableur.js');
     module.exports = Tableur;
 }

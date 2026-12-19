@@ -202,7 +202,7 @@ function afficherResumeSources() {
     */
     bouton.setAttribute('aria-label', libelle);
     bouton.title = libelle;
-    const part = Albert.partDocuments(envoyees, modeleActuel().contexte);
+    const part = Albert.partDocuments(Tableur.allegees(envoyees), modeleActuel().contexte);
     /* Retiré le 21/11/2026 : une seule ligne, "Utilisés : 1 sur 2 - 19 % du contexte".
     $('resume-documents').textContent = t(part === null ? 'documents.resume' : 'documents.resume-part',
         { coches: documentsProjet.length, nombre: bibliotheque.length, pourcent: part });
@@ -385,7 +385,8 @@ function enregistrerProjet() {
  * @returns {boolean} true si le fichier ne peut pas être coché.
  */
 function tropDeSources(fichier) {
-    return !!Albert.OUTILS[outilActuel].documents && !Albert.avecDocument(documentsProjet, fichier, modeleActuel().contexte);
+    const [leger] = Tableur.allegees([fichier]);
+    return !!Albert.OUTILS[outilActuel].documents && !Albert.avecDocument(Tableur.allegees(documentsProjet), leger, modeleActuel().contexte);
 }
 
 /**
@@ -493,8 +494,8 @@ async function passagesPertinents(question, passages, signal) {
     etat(t('etat.recherche-sources'));
     try {
         const vecteurs = [];
-        /* Mêmes documents que les passages (app.js) : un skill part avec la consigne, pas en passages. */
-        for (const doc of Albert.separerSkills(documentsProjet).sources) {
+        /* Mêmes documents que les passages (app.js) : ni les skills ni les tableurs ne partent en passages. */
+        for (const doc of Tableur.separer(Albert.separerSkills(documentsProjet).sources).autres) {
             vecteurs.push(...await vecteursSource(doc, signal));
         }
         const [demande] = await Albert.vecteurs([question], signal);
@@ -717,9 +718,12 @@ $('dialogue-coller').addEventListener('close', () => {
  */
 function redigerGuide(nom) {
     if (!guidesEnCours.has(nom)) {
-        const texte = bibliotheque.find(d => d.nom === nom).texte;
+        const source = bibliotheque.find(d => d.nom === nom);
+        const texte = source.texte;
+        /* Un tableur n'envoie que ses colonnes : ses lignes sont souvent des personnes. */
+        const lu = Tableur.estTableur(nom) ? Tableur.decrire(Tableur.tables([source]), I18n.langue) : texte;
         const promesse = fileGuides
-            .then(() => Albert.repondre(Albert.demandeGuide(modeleActuel().id, nom, texte), new AbortController().signal))
+            .then(() => Albert.repondre(Albert.demandeGuide(modeleActuel().id, nom, lu), new AbortController().signal))
             .then((reponse) => {
                 const guide = Albert.lireGuide(reponse.texte);
                 if (!guide) {

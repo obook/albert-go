@@ -105,6 +105,37 @@ const OUTILS_LOCAUX = {
                 : resultat) + (detail.approche ? ' ' + t('calcul.approche') : '');
         }
     },
+    /* Requête sur un tableur coché dans la bibliothèque : le modèle n'a que ses colonnes, la page calcule. */
+    tableur: {
+        icone: 'tableur',
+        disponible: () => Tableur.ouvertes.length > 0,
+        outil: () => {
+            const colonne = { type: 'string' };
+            const liste = (properties, required) => ({ type: 'array', items: { type: 'object', properties, required } });
+            return definirOutil('tableur', {
+                table: { type: 'string' },
+                filtres: liste({
+                    colonne,
+                    op: { type: 'string', enum: ['=', '!=', '>', '>=', '<', '<=', 'entre', 'parmi', 'contient', 'vide', 'rempli'] },
+                    valeur: { type: ['string', 'number', 'array'], items: { type: ['string', 'number'] } }
+                }, ['colonne', 'op']),
+                groupes: liste({ colonne, periode: { type: 'string', enum: ['annee', 'trimestre', 'mois'] } }, ['colonne']),
+                calculs: liste({ fonction: { type: 'string', enum: ['compte', 'somme', 'moyenne', 'mediane', 'min', 'max', 'distincts'] }, colonne, valeur: { type: 'string' } }, ['fonction']),
+                colonnes: { type: 'array', items: { type: 'string' } },
+                tri: liste({ colonne, decroissant: { type: 'boolean' } }, ['colonne']),
+                limite: { type: 'integer' }
+            }, []);
+        },
+        executer: (a, langue) => {
+            try {
+                const resultat = Tableur.interroger(Tableur.ouvertes, a, langue);
+                return resultat.phrase + '\n\n' + Tableur.enMarkdown(resultat, langue);
+            } catch (err) {
+                /* Le message nomme les colonnes ou les mots valables : le modèle corrige au tour suivant. */
+                return err.message;
+            }
+        }
+    },
     tirage: {
         icone: 'de',
         outil: () => definirOutil('tirage', {

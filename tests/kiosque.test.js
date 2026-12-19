@@ -14,10 +14,10 @@ const assert = require('node:assert');
 const { reglagesProf, reglagesAppliques, reglagesChanges, valeurStockee, adresseDeSortie, heureDeFin } = require('../public/js/kiosque/kiosque.js');
 
 test('reglagesProf : seulement les réglages partagés', () => {
-    const r = { modele: 'm', temperature: 0.2, topK: 40, echanges: 11, recherche: true, calcul: true,
+    const r = { modele: 'm', temperature: 0.2, topK: 40, echanges: 11, recherche: true, calcul: true, tableur: true,
         tirage: false, calendrier: true, compteur: true, ecritureSoignee: false, styleDirect: true, sansRedite: true, fournisseurs: ['wikipedia'], nom: 'Mythos', voixEnLigne: true, cleRecherche: 'x' };
     assert.deepStrictEqual(Object.keys(reglagesProf(r)).sort(),
-        ['calcul', 'calendrier', 'compteur', 'echanges', 'ecritureSoignee', 'fournisseurs', 'modele', 'nom', 'recherche', 'sansRedite', 'styleDirect', 'temperature', 'tirage', 'topK']);
+        ['calcul', 'calendrier', 'compteur', 'echanges', 'ecritureSoignee', 'fournisseurs', 'modele', 'nom', 'recherche', 'sansRedite', 'styleDirect', 'tableur', 'temperature', 'tirage', 'topK']);
 });
 
 test('reglagesAppliques : moteurs inconnus retirés, réglages absents ignorés', () => {
