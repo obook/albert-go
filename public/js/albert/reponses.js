@@ -1,7 +1,8 @@
 /*
  * albert/reponses.js
  * Lecture des réponses du modèle : variantes de Reformuler, langue de la réponse
- * pour la lecture à voix haute, trace de la calculatrice, schémas Mermaid à corriger.
+ * pour la lecture à voix haute, trace de la calculatrice, schémas Mermaid à corriger,
+ * liens écrits de mémoire.
  *
  * reponse.js affiche les réponses avec ces fonctions, lecture.js choisit la voix et
  * rendu/diagrammes.js fait corriger un schéma refusé.
@@ -54,6 +55,123 @@ Object.assign(Albert, {
     codeMermaid(texte) {
         const bloc = texte.match(/```[a-z]*\n([\s\S]*?)```/i);
         return (bloc ? bloc[1] : texte).trim();
+    },
+
+    /** Page d'accueil d'un site de l'État : domaine réservé, sans page précise à inventer. */
+    ACCUEIL_ETAT: /^https?:\/\/([^/]+\.)?(gouv|service-public|education)\.fr\/?$/i,
+
+    /**
+     * Adresses http(s) d'un texte en Markdown, dans l'ordre.
+     *
+     * @param {string} texte - Texte où chercher.
+     * @returns {string[]} Adresses, sans la ponctuation ni la parenthèse qui les ferment.
+     */
+    liens(texte) {
+        return (texte.match(/https?:\/\/[^\s<>"`\]]+/gi) || []).map((brut) => {
+            /* "[a](https://a.fr/x),[b](...)" : l'adresse s'arrête à la parenthèse qu'elle n'a pas ouverte. */
+            let ouvertes = 0;
+            let fin = 0;
+            while (fin < brut.length && (brut[fin] !== ')' || ouvertes > 0)) {
+                ouvertes += { '(': 1, ')': -1 }[brut[fin]] || 0;
+                fin++;
+            }
+            return brut.slice(0, fin).replace(/[.,;:!?*_~|'\u2019]+$/, '');
+        });
+    },
+
+    /** Texte où comparer des adresses : en minuscules, "%C3%89" lu "é". */
+    texteLisible(texte) {
+        return texte.replace(/(?:%[0-9a-f]{2})+/gi, (code) => {
+            try {
+                return decodeURIComponent(code);
+            } catch (err) {
+                /* Encodage coupé : comparé tel quel. */
+                return code;
+            }
+        }).toLowerCase();
+    },
+
+    /**
+     * Forme d'une adresse pour la comparer : sans protocole, www, ancre ni barre finale.
+     *
+     * @param {string} adresse - Adresse, avec ou sans protocole.
+     * @returns {string}
+     */
+    formeLien(adresse) {
+        return this.texteLisible(adresse).replace(/^https?:\/\//, '').replace(/^www\./, '').replace(/#.*$/, '').replace(/\/+$/, '');
+    },
+
+    /**
+     * Indique si un texte contient une adresse entière, avec ou sans protocole : un annuaire ou
+     * un utilisateur écrit souvent "www.lycee-x.fr".
+     *
+     * Recherche directe : une expression régulière des domaines prenait deux minutes sur une grosse source.
+     *
+     * @param {string} texte - Texte passé par texteLisible.
+     * @param {string} forme - Adresse passée par formeLien.
+     * @returns {boolean} false si elle n'y est que le début d'une autre adresse ou la fin d'un autre domaine.
+     */
+    contientAdresse(texte, forme) {
+        for (let i = texte.indexOf(forme); i >= 0; i = texte.indexOf(forme, i + 1)) {
+            const debut = texte.slice(Math.max(0, i - 4), i) === 'www.' ? i - 4 : i;
+            const apres = texte.slice(i + forme.length, i + forme.length + 10).replace(/^\/+/, '');
+            if (!/[a-z0-9.@-]/.test(texte[debut - 1] || '') && /^($|[\s<>"'`\])|*#\u2019]|[.,;:!?_~]+($|[^a-z0-9]))/.test(apres)) {
+                return true;
+            }
+        }
+        return false;
+    },
+
+    /**
+     * Adresses d'une réponse que rien n'a fournies : le modèle les a écrites de mémoire.
+     *
+     * Le code est ignoré, comme les images de Commons, contrôlées à part (rendu/images.js),
+     * et les pages d'accueil de l'État.
+     *
+     * @param {string} texte - Réponse en Markdown.
+     * @param {string[]} connus - Textes qui font foi : consigne, sources, questions, résultats d'outils.
+     * @returns {string[]} Adresses sans doublon, telles que le modèle les a écrites.
+     */
+    liensInconnus(texte, connus) {
+        const prose = texte.replace(/```[\s\S]*?(```|$)/g, ' ').replace(/`[^`\n]*`/g, ' ');
+        const vus = new Map();
+        for (const lien of this.liens(prose)) {
+            const image = /^https:\/\/commons\.wikimedia\.org\/wiki\/File:/i.test(lien);
+            if (!image && !this.ACCUEIL_ETAT.test(lien) && !vus.has(this.formeLien(lien))) {
+                vus.set(this.formeLien(lien), lien);
+            }
+        }
+        if (!vus.size) {
+            return [];
+        }
+        const textes = connus.map(c => this.texteLisible(c));
+        for (const forme of [...vus.keys()]) {
+            if (textes.some(x => this.contientAdresse(x, forme))) {
+                vus.delete(forme);
+            }
+        }
+        return [...vus.values()];
+    },
+
+    /**
+     * Liens à signaler sous une réponse.
+     *
+     * Les réponses précédentes font foi, sauf pour les liens déjà signalés : répétés, ils
+     * restent inventés, tant que l'utilisateur ou un outil ne les a pas donnés.
+     *
+     * @param {string} texte - Réponse en Markdown.
+     * @param {Object[]} envoyes - Messages de la demande, résultats des outils compris.
+     * @param {Object[]} conversation - Messages de la conversation, avec leurs traces (recherches).
+     * @returns {string[]} Adresses, les nouvelles d'abord.
+     */
+    liensNonVerifies(texte, envoyes, conversation) {
+        const texteDe = m => (typeof m.content === 'string' ? m.content : (m.content || []).map(p => p.text || '').join('\n'));
+        const messages = [...envoyes, ...conversation];
+        const surs = messages.filter(m => m.role !== 'assistant').map(texteDe);
+        const reponses = messages.filter(m => m.role === 'assistant').map(texteDe);
+        const signales = new Set(conversation.flatMap(m => m.recherches || []).flatMap(r => (r && r.liens) || []).map(l => this.formeLien(l)));
+        return [...this.liensInconnus(texte, [...surs, ...reponses]),
+            ...(signales.size ? this.liensInconnus(texte, surs).filter(l => signales.has(this.formeLien(l))) : [])];
     },
 
     /**

@@ -607,6 +607,14 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         actions.append(boutonLire(contenu, langue));
     }
     carte.append(contenu);
+    /* Liens écrits de mémoire : nommés sans clic, et sans les rendre cliquables une seconde fois. */
+    const inconnus = (recherches || []).find(r => r && r.liens);
+    if (inconnus) {
+        const note = document.createElement('p');
+        note.className = 'note liens-inconnus';
+        note.textContent = t('reponse.liens-inconnus', { liens: inconnus.liens.join(' ; ') });
+        carte.append(note);
+    }
     /* Discussion : les numéros de passages cités s'ouvrent sous la réponse. Une source supprimée laisse les numéros en texte. */
     const cites = (recherches || []).find(r => r && r.passages);
     if (cites) {
@@ -654,7 +662,7 @@ function bulleReponse(texte, titre, langue, animer = false, recherches = null) {
         carte.append(note);
         actions.append(boutonTrace(note, ICONES.bibliotheque, t('reponse.bibliotheque')));
     }
-    const cherchees = (recherches || []).filter(r => r && !r.image_commons && !r.bibliotheque && !r.mesure
+    const cherchees = (recherches || []).filter(r => r && !r.image_commons && !r.bibliotheque && !r.mesure && !r.liens
         && !Object.keys(OUTILS_LOCAUX).some(nom => r[nom]));
     if (cherchees.length) {
         const note = elementRecherches(cherchees);

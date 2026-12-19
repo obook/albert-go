@@ -238,6 +238,10 @@ async function demanderReponse(outil, question, image, modele) {
     if (plafond && reponse.coupee) {
         reponse = await poursuivreDocument(reponse, requete, annulation.signal, neuf, modele.id);
     }
+    /* Modules à fil seulement : les autres rendent le texte de l'utilisateur, avec ses propres liens. */
+    if (fil) {
+        reponse.liens = Albert.liensNonVerifies(reponse.texte, reponse.messagesSansOutils || requete.messages, conversation);
+    }
     reponse.mesure = Albert.mesurer({
         caracteres: caracteres,
         appels: reponse.appels || [{ usage: reponse.usage, duree: reponse.duree }],
@@ -360,6 +364,9 @@ function recevoirReponse(reponse, outil, anciennes = null) {
     let recherches = Albert.OUTILS[outil].sources && envoyees.length
         ? [...(reponse.recherches || []), sources]
         : reponse.recherches;
+    if (reponse.liens && reponse.liens.length) {
+        recherches = [...(recherches || []), { liens: reponse.liens }];
+    }
     /* Jetons et durées de la réponse : gardés avec elle, comme ses traces, et relus avec l'historique. */
     if (reponse.mesure) {
         recherches = [...(recherches || []), { mesure: reponse.mesure }];
