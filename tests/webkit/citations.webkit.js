@@ -84,7 +84,10 @@ test("iPad (WebKit) : les citations donnent la page, une plage ouvre tous ses pa
         await navigateur.close();
         serveur.close();
     });
-    const page = await (await navigateur.newContext({ ...devices['iPad (gen 7)'], locale: 'fr-FR', serviceWorkers: 'block' })).newPage();
+    const contexte = await navigateur.newContext({ ...devices['iPad (gen 7)'], locale: 'fr-FR', serviceWorkers: 'block' });
+    /* Sans cette route, la page appelle le vrai relais n8n, qui refuse l'adresse du test. */
+    await contexte.route((url) => url.hostname !== '127.0.0.1', refuser);
+    const page = await contexte.newPage();
     const erreurs = [];
     page.on('pageerror', (err) => erreurs.push(String(err)));
     await ouvrir(page, 'http://127.0.0.1:' + serveur.address().port + '/');
