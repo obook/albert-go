@@ -568,6 +568,7 @@ I18n.TEXTES.fr = {
     'toast.adresse-copiee': 'Adresse copiée.',
     'toast.reponse-copiee': 'Réponse copiée.',
     'toast.tableur-bibliotheque': '{nom} est dans la bibliothèque, coché : Albert peut l\'interroger.',
+    'toast.tableur-pause': '{nom} est dans la bibliothèque, qui est désactivée : réactivez-la pour qu\'Albert puisse l\'interroger.',
     'toast.note-ajoutee': 'Ajoutée à la bibliothèque : {nom}',
     'toast.code-copie': 'Code copié.',
     'toast.copie-refusee': 'Copie refusée par le navigateur.',

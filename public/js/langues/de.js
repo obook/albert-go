@@ -568,6 +568,7 @@ I18n.TEXTES.de = {
     'toast.adresse-copiee': 'Adresse kopiert.',
     'toast.reponse-copiee': 'Antwort kopiert.',
     'toast.tableur-bibliotheque': '{nom} ist in der Bibliothek, angekreuzt: Albert kann die Datei abfragen.',
+    'toast.tableur-pause': '{nom} ist in der Bibliothek, die deaktiviert ist: Aktivieren Sie sie wieder, damit Albert die Datei abfragen kann.',
     'toast.note-ajoutee': 'Zur Bibliothek hinzugefügt: {nom}',
     'toast.code-copie': 'Code kopiert.',
     'toast.copie-refusee': 'Der Browser hat das Kopieren abgelehnt.',

@@ -156,7 +156,8 @@ const OUTILS_LOCAUX = {
                 return rendu.join('\n\n');
             } catch (err) {
                 /* Le message nomme les colonnes ou les mots valables : le modèle corrige au tour suivant. */
-                return err.message;
+                err.pourModele = true;
+                throw err;
             }
         }
     },

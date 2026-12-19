@@ -568,6 +568,7 @@ I18n.TEXTES.en = {
     'toast.adresse-copiee': 'Address copied.',
     'toast.reponse-copiee': 'Answer copied.',
     'toast.tableur-bibliotheque': '{nom} is in the library, ticked: Albert can query it.',
+    'toast.tableur-pause': '{nom} is in the library, which is off: turn it back on so that Albert can query it.',
     'toast.note-ajoutee': 'Added to the library: {nom}',
     'toast.code-copie': 'Code copied.',
     'toast.copie-refusee': 'The browser refused the copy.',

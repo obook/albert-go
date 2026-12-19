@@ -568,6 +568,7 @@ I18n.TEXTES.es = {
     'toast.adresse-copiee': 'Dirección copiada.',
     'toast.reponse-copiee': 'Respuesta copiada.',
     'toast.tableur-bibliotheque': '{nom} está en la biblioteca, marcado: Albert puede consultarlo.',
+    'toast.tableur-pause': '{nom} está en la biblioteca, que está desactivada: reactívela para que Albert pueda consultarlo.',
     'toast.note-ajoutee': 'Añadida a la biblioteca: {nom}',
     'toast.code-copie': 'Código copiado.',
     'toast.copie-refusee': 'El navegador ha rechazado la copia.',

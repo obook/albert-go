@@ -61,7 +61,8 @@ async function executerOutil(appel, signal, faites) {
             faites.push({ [appel.function.name]: ligne });
             return ligne;
         } catch (err) {
-            return t(appel.function.name + '.invalide');
+            /* Hors de faites : un échec n'est pas une lecture, et la réponse doit pouvoir le dire (sansTableur, app.js). */
+            return err.pourModele ? err.message : t(appel.function.name + '.invalide');
         }
     }
     const mots = motsDemandes(appel);
@@ -135,9 +136,11 @@ function avecTableaux(texte, faites, avant = '') {
     /* Copie d'un graphique tracé ici : mêmes étiquettes, ou aucune. Les autres graphiques d'un document restent. */
     const axe = bloc => serre((/^\s*x-axis.*$/m.exec(bloc) || [''])[0]);
     const axes = new Set(graphiques.map(axe));
-    const copie = bloc => (!axe(bloc) || axes.has(axe(bloc))) && !serre(avant).includes(serre(bloc));
+    /* Recopié à l'identique : il reste à sa place, et n'est pas ajouté une seconde fois. */
+    const dejaLa = new Set(graphiques.filter(bloc => serre(texte).includes(serre(bloc))).map(serre));
+    const copie = bloc => (!axe(bloc) || axes.has(axe(bloc))) && !serre(avant).includes(serre(bloc)) && !dejaLa.has(serre(bloc));
     const net = graphiques.length ? texte.replace(/```mermaid\s*\n\s*xychart-beta[\s\S]*?```\s*/g, bloc => (copie(bloc) ? '' : bloc)).trimEnd() : texte;
-    return [net, ...new Set(tableaux), ...new Set(graphiques)].join('\n\n');
+    return [net, ...new Set(tableaux), ...new Set(graphiques.filter(bloc => !dejaLa.has(serre(bloc))))].join('\n\n');
 }
 
 /** Textes des messages d'une demande, sans les images. */
