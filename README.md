@@ -19,28 +19,19 @@ Chatbot minimal pour [Albert](https://ia.numerique.gouv.fr/outils-ia/albert-api/
 ><p align="center"><img src="media/albert-go.png" width="500" alt="Albert Go : une réponse d'Albert avec le schéma du parcours d'une loi et une photo du palais de l'Élysée"></p>
 > <p align="center"><i>sur téléphone ou tablette, ajoutez-le à votre marque-pages !</i></p>
 
-Albert Go s'utilise :
+## Utiliser Albert Go
 
-- en ligne, sur [Pages](https://obook.github.io/albert-go/) : chacun saisit sa clé API, gardée dans le navigateur ; le relais n8n de l'incubateur de l'Éducation nationale transmet les questions à Albert ;
-- en serveur centralisé, sur un poste du réseau : le serveur Python garde la clé API et relaie les questions vers Albert ;
-- sur une clé USB : la version autonome des [releases](https://github.com/obook/albert-go/releases) embarque ce serveur et Python.
+<p align="center">
+<a href="docs/CLE-USB.md"><img src="media/bouton-cle-usb.svg" alt="Clé USB : formation à l'IA en groupe"></a>
+<a href="docs/EN-LIGNE.md"><img src="media/bouton-en-ligne.svg" alt="En ligne : rien à installer"></a>
+<a href="docs/INTRANET.md"><img src="media/bouton-intranet.svg" alt="Serveur intranet : pour un établissement"></a>
+</p>
+
+- Clé USB : Albert Go démarre sans installation en mode kiosque ; une seule clé API suffit à tout un groupe pour se former à l'IA sans attendre.
+- En ligne : rien à installer ni à héberger ; chacun ouvre la page avec sa propre clé API, que son navigateur garde, sur un site externe (GitHub Pages ou ForgeÉdu).
+- Serveur intranet : un poste du réseau (PC, Raspberry Pi, etc.) sert tout l'établissement ; il garde une clé API commune ou, en mode kiosque, demande un accès par clé individuelle.
 
 Le mode d'emploi est dans la notice : [docs/documentation.pdf](docs/documentation.pdf) (installation, discussion, Composition, outils, kiosque, dépannage).
-
-## Lancer le serveur
-
-```bash
-./local.sh                # http://localhost:8913, ouvre le navigateur
-./local.sh --no-browser   # sans ouvrir le navigateur
-./local.sh --ssl          # HTTPS, certificat auto-signé
-./local.sh --kiosque      # kiosque : un poste maître, des postes invités (ALBERT_KIOSQUE=oui dans .env)
-```
-
-```bash
-cp .env-exemple .env      # puis coller la clé API après ALBERT_API_KEY=
-```
-
-`.env` reste dans le dossier du dépôt, ignoré par git ; le terminal affiche au lancement le fichier utilisé. Installation d'un serveur centralisé, avec démarrage automatique et mise à jour : [docs/DEPLOIEMENT.md](docs/DEPLOIEMENT.md). Pour créer une clé : [page d'Albert API](https://ia.numerique.gouv.fr/outils-ia/albert-api/).
 
 ## Fonctionnement
 
@@ -80,6 +71,10 @@ outils/images-lancement.sh    # refait les images de lancement iOS (nouvel écra
 
 GitHub lance ces tests à chaque pull request (`.github/workflows/tests.yml`). Un manque relevé sur un vrai iPad s'ajoute à `SAFARI_ANCIEN` dans `tests/webkit/outils.js` : le WebKit de Playwright est plus récent que Safari sur un iPad pas à jour.
 
+### Versions autonomes
+
+La CI fabrique les paquets sur un tag `vX.Y.Z` (jobs `paquet-linux`, `paquet-windows` et `paquet-mac`, ce dernier dans `macos.yml`). Avant le tag, changer `\version` dans `docs/documentation.tex` et recompiler le PDF (commande en tête du fichier) : la CI refuse une notice qui annonce une autre version. En local : `standalone/construire-linux.sh` fabrique l'AppImage et, sous Windows, `standalone\construire-windows.bat` le dossier et l'archive, tous deux dans `standalone/dist/`. Dans `standalone/`, `npm start` lance l'application depuis le dépôt.
+
 ### Traductions
 
 - `public/js/langues/<langue>.js` : tout le texte visible, un fichier par langue, plus les phrases envoyées au modèle (demandes des outils, description de l'outil de recherche). Dans `index.html` et `public/pages/`, un texte porte `data-t`, `data-t-html` (texte avec un lien) ou `data-t-attr` (`aria-label`, `title`, `placeholder`...), relus par `I18n.appliquer()` (`public/js/socle/i18n.js`). `tests/i18n.test.js` vérifie qu'aucune langue n'oublie de clé.
@@ -114,7 +109,7 @@ Le serveur et le kiosque viennent de L'Atelier d'Albert, écrit par Romain P., L
 | [PDF.js](https://mozilla.github.io/pdf.js/), [math.js](https://mathjs.org/) | Apache 2.0 |
 | [highlight.js](https://highlightjs.org/) | BSD 3-Clause |
 | [Giac](https://www-fourier.univ-grenoble-alpes.fr/~parisse/giac_fr.html), le moteur de calcul formel de Xcas | GPL 3.0 ou ultérieure, texte dans `public/vendor/giac/LICENSE` |
-| Icônes des titres des Réglages et de la boîte Empreinte, de [Lucide](https://lucide.dev/) | ISC |
+| Icônes des titres des Réglages et des boîtes Empreinte et Obtenir Albert Go, de [Lucide](https://lucide.dev/) | ISC |
 | Logos des éditeurs de modèles (`public/images/editeurs/`) | Marques de leurs éditeurs, reprises de la [page des modèles d'Albert API](https://ia.numerique.gouv.fr/outils-ia/albert-api/mod%C3%A8les/) |
 | Logos des moteurs de recherche (`public/images/moteurs/`) | Marques de leurs éditeurs, reprises de leurs sites ; OpenAlex depuis [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:OpenAlex_logo_icon.svg) (MIT) ; Wiktionnaire depuis [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Wiktionary-logo.svg), par Smurrayinchester (CC BY-SA 3.0) |
 

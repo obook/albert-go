@@ -84,7 +84,8 @@ main {
 /* Bouton compact : il ne doit pas écraser le mot "Clé" à côté.
    Orange de l'application, comme Envoyer.
    Trait, graisse et soulignement fixés : "Demander" est un lien, que Pico ne met pas en bouton. */
-.accueil .etapes .bouton-principal {
+/* Aussi les liens de la boîte Obtenir Albert Go (pages/menu/obtenir.html). */
+.accueil .etapes .bouton-principal, .usages .bouton-principal {
     width: auto;
     margin: 0;
     padding: 0.25rem 1rem;
@@ -96,13 +97,13 @@ main {
     font-weight: 400;
     text-decoration: none;
 }
-.accueil .etapes .bouton-principal:hover {
+.accueil .etapes .bouton-principal:hover, .usages .bouton-principal:hover {
     border-color: var(--accent-survol);
     background: var(--accent-survol);
 }
 /* Focus : contour net au clavier, rien après un clic (aucun bouton ne paraît choisi). */
-.accueil .etapes .bouton-principal:focus { box-shadow: none; }
-.accueil .etapes .bouton-principal:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
+.accueil .etapes .bouton-principal:focus, .usages .bouton-principal:focus { box-shadow: none; }
+.accueil .etapes .bouton-principal:focus-visible, .usages .bouton-principal:focus-visible { outline: 2px solid var(--texte); outline-offset: 2px; }
 
 /* Boîte de la clé : champ, message, interrupteur, puis Annuler et OK. */
 #dialogue-cle input[type="password"] { margin-bottom: 0; }

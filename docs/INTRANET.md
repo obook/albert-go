@@ -1,6 +1,8 @@
-# Déploiement
+# Albert Go sur un serveur intranet
 
-Albert Go en serveur centralisé sur un poste du réseau (Raspberry Pi, Ubuntu) ou sur une [clé USB](#clé-usb).
+Un poste du réseau (PC, Raspberry Pi, etc.) sert tout l'établissement : les appareils du réseau ouvrent son adresse dans leur navigateur. Il garde une clé API commune, que la page ne voit jamais, ou, en mode kiosque, demande un accès par clé individuelle : le poste maître ouvre une session avec sa clé et les postes invités la rejoignent avec un code.
+
+Autres usages : sur [clé USB](CLE-USB.md) ou [en ligne](EN-LIGNE.md).
 
 ## Prérequis
 
@@ -33,7 +35,10 @@ Ne modifier aucun autre fichier du dépôt.
 ## Essai
 
 ```bash
-./local.sh --no-browser
+./local.sh                # http://localhost:8913, ouvre le navigateur
+./local.sh --no-browser   # sans ouvrir le navigateur
+./local.sh --ssl          # HTTPS, certificat auto-signé
+./local.sh --kiosque      # kiosque (ALBERT_KIOSQUE=oui dans .env)
 ```
 
 Le terminal affiche les adresses à ouvrir depuis un autre appareil (`Réseau : http://...:8913`). Ctrl+C arrête le serveur.
@@ -76,18 +81,6 @@ sudo nmcli connection modify "Nom_du_WiFi" wifi-sec.psk-flags 0 wifi-sec.psk "MO
 ```
 
 `/etc/NetworkManager/system-connections/Nom_du_WiFi.nmconnection` doit contenir `psk-flags=0`.
-
-## Clé USB
-
-Les [releases](https://github.com/obook/albert-go/releases) fournissent Albert Go avec son serveur et Python, sans installation :
-
-- Linux : décompresser l'archive, puis lancer l'AppImage (`--kiosque` pour le kiosque).
-- Windows : décompresser l'archive, puis lancer `Albert-Go.exe`.
-- macOS (puce Apple) : décompresser l'archive, puis lancer `Albert Go` ; l'application n'est pas notariée, l'autoriser dans Réglages Système, Confidentialité et sécurité.
-
-La configuration est le `.env` à côté de l'application, créé au premier lancement s'il manque (réglages ci-dessus, sauf `ALBERT_MISE_A_JOUR`). Sur Mac, il est dans `~/Library/Application Support/albert-go/` et s'ouvre par le menu Albert Go. Les archives Linux et Windows contiennent aussi le modèle `.env-exemple`, à copier en `.env` pour régler avant le premier lancement. La clé sert dès qu'elle est enregistrée ; kiosque, port et HTTPS demandent de relancer l'application. La notice d'utilisation, `docs/documentation.pdf`, est dans chaque archive et en lien sur chaque release.
-
-La CI fabrique les paquets sur un tag `vX.Y.Z` (jobs `paquet-linux`, `paquet-windows` et `paquet-mac`, ce dernier dans `macos.yml`). Avant le tag, changer `\version` dans `docs/documentation.tex` et recompiler le PDF (commande en tête du fichier) : la CI refuse une notice qui annonce une autre version. En local : `standalone/construire-linux.sh` fabrique l'AppImage et, sous Windows, `standalone\construire-windows.bat` le dossier et l'archive, tous deux dans `standalone/dist/`. Dans `standalone/`, `npm start` lance l'application depuis le dépôt.
 
 ## Dépannage
 
