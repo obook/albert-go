@@ -410,7 +410,7 @@ I18n.TEXTES.es = {
     'obtenir.titre': 'Obtener Albert Go',
     'obtenir.intro': 'Elija cómo usar Albert Go en ordenador, tableta o teléfono:',
     'obtenir.en-ligne': 'En línea: cada persona abre la página con su propia clave API.',
-    'obtenir.intranet': 'En un servidor de intranet: un equipo de la red guarda una sola clave API y da servicio a todo el centro.',
+    'obtenir.intranet': 'En un servidor de intranet: un equipo de la red, con o sin clave API.',
     'obtenir.cle-usb': 'En una memoria USB: Albert Go como servidor quiosco sin instalación, para la formación y la educación en IA en grupo.',
     'obtenir.bouton.en-ligne': 'En línea',
     'obtenir.bouton.intranet': 'Intranet',
