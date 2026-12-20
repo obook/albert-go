@@ -75,15 +75,17 @@
             </div>
             <!-- Projets : en créer un, en rouvrir un, le supprimer, comme l'historique (projet.js, historique.js). -->
             <details id="menu-projets" class="historique" name="listes-menu" hidden>
-                <summary class="entree">
+                <summary class="entree" data-outil="projet">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2Z"/></svg>
-                    <span data-t="menu.projets"></span>
+                    <span></span>
                 </summary>
                 <button type="button" id="nouveau-projet" class="titre-conversation nouveau">
                     <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
                     <span data-t="projets.nouveau"></span>
                 </button>
+                <input type="search" id="recherche-projets" class="recherche-historique" data-t-attr="placeholder:projets.rechercher;aria-label:projets.rechercher">
                 <ol id="liste-projets" class="liste-historique"></ol>
+                <p id="projets-vide" class="note" data-t="projets.aucun"></p>
             </details>
             <hr>
             <button type="button"

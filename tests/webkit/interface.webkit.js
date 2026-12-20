@@ -167,8 +167,8 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     await page.click(summary);
     await page.click('#menu-projets > summary');
     assert.deepStrictEqual(await ouvertes(), [false, true]);
-    await page.evaluate(() => choisirOutil('projet'));
-    assert.strictEqual(await page.getAttribute(summary, 'aria-current'), null);
+    assert.strictEqual(await page.evaluate(() => outilActuel), 'projet');
+    assert.deepStrictEqual(await page.evaluate(() => [...document.querySelectorAll('#menu summary[aria-current]')].map(s => s.dataset.outil)), ['projet']);
     await page.click(summary);
     assert.deepStrictEqual(await ouvertes(), [true, false]);
     assert.deepStrictEqual(await page.evaluate(() => [outilActuel, conversation.length]), ['discuter', 2]);
@@ -185,4 +185,28 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé par la suppression');
     await page.click('#nouvelle');
     assert.deepStrictEqual(await page.evaluate(() => [conversation.length, $('menu').open]), [0, false]);
+});
+
+test("iPad (WebKit) : la recherche de Composition filtre les documents", async (t) => {
+    const { page } = await lancer(t, [{ contenu: '# Salon', fin: 'stop' }, { contenu: '# Volcans', fin: 'stop' }]);
+    await page.evaluate(() => choisirOutil('projet'));
+    /* Aucun document : ni champ ni message. */
+    await page.click('#ouvrir-menu');
+    await page.click('#menu-projets > summary');
+    assert.strictEqual(await page.isVisible('#recherche-projets') || await page.isVisible('#projets-vide'), false);
+    await page.click('#nouveau-projet');
+    await demander(page, 'Compte rendu du salon');
+    await page.evaluate(() => $('nouveau-projet').click());
+    await demander(page, 'Exposé');
+    await page.click('#ouvrir-menu');
+    const titres = () => page.locator('#liste-projets .titre-conversation').allTextContents();
+    assert.deepStrictEqual(await titres(), ['Exposé', 'Compte rendu du salon']);
+    await page.fill('#recherche-projets', 'SALON');
+    assert.deepStrictEqual(await titres(), ['Compte rendu du salon']);
+    await page.fill('#recherche-projets', 'introuvable');
+    assert.strictEqual(await page.textContent('#projets-vide'), await page.evaluate(() => t('projets.aucun')));
+    /* Menu rouvert : la recherche est vidée. */
+    await page.click('.fermer-menu');
+    await page.click('#ouvrir-menu');
+    assert.strictEqual((await titres()).length, 2);
 });

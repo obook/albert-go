@@ -116,8 +116,9 @@ I18n.TEXTES.en = {
     */
     'documents.place-libre': 'Free',
     'documents.place': '{libre}%',
-    'menu.projets': 'Composition',
     'projets.nouveau': 'New document',
+    'projets.rechercher': 'Search documents',
+    'projets.aucun': 'No document found.',
     'projets.supprimer-aria': 'Delete the document: {titre}',
     'confirmer-suppression.projet': 'Delete this document? Its sources stay in the library.',
     'documents.nom': 'Document name',

@@ -65,6 +65,7 @@ $('ouvrir-menu').addEventListener('click', () => {
         return;
     }
     $('recherche-historique').value = '';
+    $('recherche-projets').value = '';
     afficherHistorique();
     $('menu').showModal();
     $('ouvrir-menu').setAttribute('aria-expanded', 'true');

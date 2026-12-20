@@ -116,8 +116,9 @@ I18n.TEXTES.fr = {
     */
     'documents.place-libre': 'Libre',
     'documents.place': '{libre} %',
-    'menu.projets': 'Composition',
     'projets.nouveau': 'Nouveau document',
+    'projets.rechercher': 'Rechercher un document',
+    'projets.aucun': 'Aucun document trouvé.',
     'projets.supprimer-aria': 'Supprimer le document : {titre}',
     'confirmer-suppression.projet': 'Supprimer ce document ? Ses sources restent dans la bibliothèque.',
     'documents.nom': 'Nom du document',

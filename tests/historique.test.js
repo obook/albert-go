@@ -86,6 +86,11 @@ test('filtrerConversations : ni majuscules ni accents ne comptent', () => {
     assert.deepStrictEqual(filtrerConversations(archives, 'CREPES').map(c => c.id), ['a']);
 });
 
+test('filtrerConversations : cherche aussi dans le nom donné à un document', () => {
+    const document = { id: 'd', titre: 'Fais un compte rendu', nom: 'Salon de l\'étudiant', messages: [] };
+    assert.deepStrictEqual(filtrerConversations([document], 'etudiant'), [document]);
+});
+
 test('filtrerConversations : cherche aussi dans les messages', () => {
     assert.deepStrictEqual(filtrerConversations(archives, 'elysee').map(c => c.id), ['b']);
     assert.deepStrictEqual(filtrerConversations(archives, 'résume').map(c => c.id), ['b']);
