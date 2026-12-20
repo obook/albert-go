@@ -193,7 +193,7 @@ I18n.TEXTES.de = {
     'langue.la': 'Latein',
 
     /* Schlüsselbildschirm. */
-    'cle.intro': 'Die KI des französischen Staates zum Chatten, Korrigieren, Umformulieren, Übersetzen und Schreiben. Zugang nur für Beschäftigte im öffentlichen Dienst.',
+    'cle.intro': 'Die KI des französischen Staates zum Chatten, Korrigieren, Umformulieren, Übersetzen und Schreiben.<br>Zugang nur für Beschäftigte im öffentlichen Dienst.',
     'cle.etape-acces': 'Noch kein Schlüssel?',
     'cle.etape-saisie': 'Ich habe einen Schlüssel',
     'cle.exemple': 'sk-...',

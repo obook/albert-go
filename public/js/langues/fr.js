@@ -193,7 +193,7 @@ I18n.TEXTES.fr = {
     'langue.la': 'Latin',
 
     /* Écran de la clé. */
-    'cle.intro': 'L\'IA de l\'État pour discuter, corriger, reformuler, traduire et rédiger. Accès réservé aux agents publics.',
+    'cle.intro': 'L\'IA de l\'État pour discuter, corriger, reformuler, traduire et rédiger.<br>Accès réservé aux agents publics.',
     'cle.etape-acces': 'Pas encore de clé ?',
     'cle.etape-saisie': 'J\'ai une clé',
     'cle.exemple': 'sk-...',

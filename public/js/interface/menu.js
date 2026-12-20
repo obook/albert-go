@@ -126,7 +126,7 @@ function sansGlissement(action) {
 
 /**
  * Ouvre le volet en colonne sur grand écran, le referme sinon.
- * Sans clé, l'accueil s'affiche volet fermé.
+ * Sans clé aussi : l'accueil s'affiche volet ouvert (demande du 20/12/2026).
  * Sans glissement : chargement, changement de format.
  */
 function placerVolet() {
@@ -134,7 +134,7 @@ function placerVolet() {
         if ($('menu').open) {
             $('menu').close();
         }
-        if (GRAND_ECRAN.matches && Albert.pret() && lire('volet', null) !== 'replie') {
+        if (GRAND_ECRAN.matches && lire('volet', null) !== 'replie') {
             montrerVolet();
         }
         rangerBouton();
