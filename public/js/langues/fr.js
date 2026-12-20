@@ -411,7 +411,7 @@ I18n.TEXTES.fr = {
     'obtenir.intro': 'Choisissez comment l\'utiliser sur ordinateur, tablette ou téléphone :',
     'obtenir.en-ligne': 'En ligne : chacun ouvre la page avec sa propre clé API, nécessite un serveur web externe (PAGES).',
     'obtenir.intranet': 'Sur un serveur intranet : un poste du réseau avec ou sans clé API.',
-    'obtenir.cle-usb': 'Sur une clé USB : Albert Go démarre sans installation en serveur kiosque ; une seule clé API suffit à tout un groupe pour la formation et l\'éducation à l\'IA.',
+    'obtenir.cle-usb': 'Sur une clé USB : Albert Go démarre sans installation en serveur kiosque ; une seule clé API suffit à tout un groupe pour se former à l\'IA sans attendre.',
     'obtenir.bouton.en-ligne': 'En ligne',
     'obtenir.bouton.intranet': 'Intranet',
     'obtenir.bouton.cle-usb': 'Clé USB',
