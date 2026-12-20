@@ -1,6 +1,6 @@
 # Albert Go en ligne
 
-Rien à installer : ouvrez [obook.github.io/albert-go](https://obook.github.io/albert-go/) dans un navigateur récent, sur ordinateur, tablette ou téléphone.
+Rien à installer : ouvrez [obook.github.io/albert-go](https://obook.github.io/albert-go/) dans un navigateur récent, sur ordinateur, tablette ou téléphone. La même version est aussi publiée sur la ForgeÉdu : [booklageolivier.forge.apps.education.fr/albert-go](https://booklageolivier.forge.apps.education.fr/albert-go/).
 
 <p align="center"><a href="https://obook.github.io/albert-go/"><img src="../media/qrcode.svg" width="120" alt="QR code de la version en ligne"></a></p>
 
