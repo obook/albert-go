@@ -155,7 +155,7 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     /* Repliée, la section cache aussi Nouvelle discussion ; dépliée, ce bouton est au-dessus de l'historique. */
     assert.strictEqual(await page.isVisible('#liste-historique') || await page.isVisible('#nouvelle'), false);
     await page.click(summary);
-    assert.ok((await page.locator('#nouvelle').boundingBox()).y < (await page.locator('#recherche-historique').boundingBox()).y);
+    assert.ok((await page.locator('#nouvelle').boundingBox()).y < (await page.locator('#liste-historique').boundingBox()).y);
     assert.ok(await page.isVisible('#liste-historique >> text=Ma question'));
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé en dépliant la liste');
     assert.strictEqual(await page.getAttribute(summary, 'aria-current'), 'true');
@@ -173,16 +173,19 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     assert.deepStrictEqual(await ouvertes(), [true, false]);
     assert.deepStrictEqual(await page.evaluate(() => [outilActuel, conversation.length]), ['discuter', 2]);
 
+    await page.click('#loupe-historique');
     /* Rien ne déborde du volet, et les trois points suppriment la discussion. */
     const depasse = await page.evaluate(() => {
         const droite = document.querySelector('.volet-contenu').getBoundingClientRect().right;
-        return [...document.querySelectorAll('#recherche-historique, .supprimer-conversation')].filter(e => e.getBoundingClientRect().right > droite).length;
+        return [...document.querySelectorAll('#recherche-historique, #loupe-historique, #liste-historique .supprimer-conversation')].filter(e => e.getBoundingClientRect().right > droite).length;
     });
     assert.strictEqual(depasse, 0, 'liste plus large que le volet');
     await page.click('#liste-historique .supprimer-conversation');
     await page.click('#confirmer-suppression button[value=oui]');
     /* La boîte supprime à son événement close, après le clic. */
     await page.waitForFunction(() => !$('liste-historique').children.length);
+    /* Plus rien à chercher : ni loupe ni champ. */
+    assert.strictEqual(await page.isVisible('#loupe-historique') || await page.isVisible('#recherche-historique'), false);
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé par la suppression');
     await page.click('#nouvelle');
     assert.deepStrictEqual(await page.evaluate(() => [conversation.length, $('menu').open]), [0, false]);
@@ -191,10 +194,10 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
 test("iPad (WebKit) : la recherche de Composition filtre les documents", async (t) => {
     const { page } = await lancer(t, [{ contenu: '# Salon', fin: 'stop' }, { contenu: '# Volcans', fin: 'stop' }]);
     await page.evaluate(() => choisirOutil('projet'));
-    /* Aucun document : ni champ ni message. */
+    /* Aucun document : ni loupe, ni champ, ni message. */
     await page.click('#ouvrir-menu');
     await page.click('#menu-projets > summary');
-    assert.strictEqual(await page.isVisible('#recherche-projets') || await page.isVisible('#projets-vide'), false);
+    assert.strictEqual(await page.isVisible('#loupe-projets') || await page.isVisible('#recherche-projets') || await page.isVisible('#projets-vide'), false);
     await page.click('#nouveau-projet');
     await demander(page, 'Compte rendu du salon');
     await page.evaluate(() => $('nouveau-projet').click());
@@ -202,14 +205,29 @@ test("iPad (WebKit) : la recherche de Composition filtre les documents", async (
     await page.click('#ouvrir-menu');
     const titres = () => page.locator('#liste-projets .titre-conversation').allTextContents();
     assert.deepStrictEqual(await titres(), ['Exposé', 'Compte rendu du salon']);
+    /* Champ caché jusqu'à un appui sur la loupe, qui garde le menu ouvert et place le curseur. */
+    const etat = () => page.evaluate(() => [$('menu').open, !$('recherche-projets').hidden, $('loupe-projets').getAttribute('aria-expanded'), document.activeElement.id]);
+    assert.strictEqual(await page.isVisible('#recherche-projets'), false);
+    await page.click('#loupe-projets');
+    assert.deepStrictEqual(await etat(), [true, true, 'true', 'recherche-projets']);
     await page.fill('#recherche-projets', 'SALON');
     assert.deepStrictEqual(await titres(), ['Compte rendu du salon']);
     await page.fill('#recherche-projets', 'introuvable');
     assert.strictEqual(await page.textContent('#projets-vide'), await page.evaluate(() => t('projets.aucun')));
-    /* Menu rouvert : la recherche est vidée. */
+    /* Échap ferme la recherche, pas le menu, et rend la liste entière ; la loupe fait de même. */
+    await page.press('#recherche-projets', 'Escape');
+    assert.deepStrictEqual(await etat(), [true, false, 'false', 'loupe-projets']);
+    assert.strictEqual((await titres()).length, 2);
+    await page.click('#loupe-projets');
+    await page.fill('#recherche-projets', 'SALON');
+    await page.click('#loupe-projets');
+    assert.deepStrictEqual([await page.isVisible('#recherche-projets'), (await titres()).length], [false, 2]);
+    /* Menu rouvert : la recherche est fermée et vidée. */
+    await page.click('#loupe-projets');
+    await page.fill('#recherche-projets', 'SALON');
     await page.click('.fermer-menu');
     await page.click('#ouvrir-menu');
-    assert.strictEqual((await titres()).length, 2);
+    assert.deepStrictEqual([await page.isVisible('#recherche-projets'), (await titres()).length], [false, 2]);
 });
 
 test("iPad (WebKit) : la discussion ou le document ouvert est marqué dans sa liste", async (t) => {
@@ -230,6 +248,7 @@ test("iPad (WebKit) : la discussion ou le document ouvert est marqué dans sa li
     assert.deepStrictEqual(await marques(), ['Compte rendu du salon']);
     /* La recherche refait la liste : la marque reste. */
     await page.click('#ouvrir-menu');
+    await page.click('#loupe-projets');
     await page.fill('#recherche-projets', 'salon');
     assert.deepStrictEqual(await marques(), ['Compte rendu du salon']);
 });

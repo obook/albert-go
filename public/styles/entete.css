@@ -329,6 +329,8 @@ input.recherche-historique {
     padding: 0.375rem 0.75rem;
     font-size: var(--taille-petite);
 }
+/* Curseur dans le champ : le bord passe en orange, sans second contour. */
+input.recherche-historique:focus-visible { outline: none; border-color: var(--accent); }
 .liste-historique {
     max-height: 18rem;
     overflow-y: auto;
@@ -357,11 +359,12 @@ input.recherche-historique {
     text-overflow: ellipsis;
 }
 /* "Nouvelle discussion" et "Nouveau document" : alignés sur les lignes de la liste, qui sont en retrait. */
-.nouveau { display: flex; align-items: center; gap: 0.5rem; width: calc(100% - 2.5rem); margin-left: 2.5rem; }
+.ligne-nouveau { display: flex; align-items: center; gap: 0.25rem; padding-left: 2.5rem; }
+.nouveau { display: flex; align-items: center; gap: 0.5rem; }
 .nouveau svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
-/* Même taille que les boutons à icône (base.css), au-delà des 24 px du RGAA 12.11. */
-.supprimer-conversation {
+/* Même taille que les boutons à icône (base.css), au-delà des 24 px du RGAA 12.11. La loupe s'aligne sur les trois points. */
+.supprimer-conversation, .loupe {
     flex: none;
     display: grid;
     place-items: center;
@@ -377,8 +380,12 @@ input.recherche-historique {
 @media (hover: hover) {
     .titre-conversation:hover { background: var(--bulle); }
     .supprimer-conversation:hover { background: var(--bulle); color: var(--rouge); }
+    .loupe:hover { background: var(--bulle); }
 }
-.supprimer-conversation svg {
+.loupe[hidden] { display: none; }
+/* Recherche ouverte : la loupe en orange, comme le globe actif (saisie.css). */
+.loupe[aria-expanded="true"] { color: var(--accent); }
+.supprimer-conversation svg, .loupe svg {
     width: 1.25rem;
     height: 1.25rem;
     fill: none;

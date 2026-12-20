@@ -64,9 +64,8 @@ $('ouvrir-menu').addEventListener('click', () => {
         rangerBouton();
         return;
     }
-    $('recherche-historique').value = '';
-    $('recherche-projets').value = '';
-    afficherHistorique();
+    montrerRecherche('historique', false);
+    montrerRecherche('projets', false);
     $('menu').showModal();
     $('ouvrir-menu').setAttribute('aria-expanded', 'true');
 });
@@ -78,10 +77,10 @@ $('menu').addEventListener('close', () => {
 /*
 Phase de capture : le menu se ferme avant l'action.
 Sinon, en se fermant, il reprendrait le focus à la boîte qui s'ouvre.
-Le thème et la suppression d'une conversation le laissent ouvert, pour
+Le thème, la loupe et la suppression d'une conversation le laissent ouvert, pour
 enchaîner les clics ; leur boîte s'ouvre par-dessus le volet.
 */
-const GARDENT_LE_VOLET = ['theme', 'supprimer-conversation'];
+const GARDENT_LE_VOLET = ['theme', 'supprimer-conversation', 'loupe'];
 
 /* Grand écran : le volet reste ouvert à gauche, sans fond (entete.css). */
 const GRAND_ECRAN = matchMedia('(min-width: 64rem)');
