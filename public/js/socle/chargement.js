@@ -97,6 +97,7 @@ const MORCEAUX = [
     'menu/partage',
     'menu/a-propos',
     'menu/empreinte',
+    'menu/obtenir',
     'bibliotheque/volet',
     'bibliotheque/aide',
     'bibliotheque/coller',

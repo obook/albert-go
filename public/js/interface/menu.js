@@ -273,6 +273,8 @@ $('ouvrir-info').addEventListener('click', () => {
     $('info').showModal();
 });
 
+$('ouvrir-obtenir').addEventListener('click', () => $('obtenir').showModal());
+
 $('ouvrir-empreinte').addEventListener('click', () => {
     const { kwh, kgco2, appels, renseignes, lus, ecrits, depuis } = Albert.empreinte;
     $('empreinte-depuis').textContent = tn('empreinte.depuis', appels, { heure: I18n.heure(depuis), n: appels });
