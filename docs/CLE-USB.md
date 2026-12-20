@@ -1,6 +1,6 @@
 # Albert Go sur clé USB
 
-Pour la formation et l'éducation à l'IA en groupe, Albert Go tourne en serveur kiosque depuis une clé USB, sans installation, sous Linux et sous Windows. Il embarque son serveur et Python ; l'ordinateur n'a besoin que d'un accès à Internet.
+Albert Go démarre sans installation en mode kiosque depuis une clé USB, sous Linux et sous Windows ; une seule clé API suffit à tout un groupe pour se former à l'IA sans attendre. L'application embarque son serveur et Python : l'ordinateur n'a besoin que d'un accès à Internet.
 
 <p align="center"><a href="https://github.com/obook/albert-go/releases/latest"><b>Télécharger la version autonome</b></a></p>
 

@@ -1,6 +1,6 @@
 # Albert Go sur un serveur intranet
 
-Pour un établissement ou un service : un poste du réseau (Raspberry Pi, Ubuntu) fait tourner le serveur d'Albert Go et garde une seule clé API, que la page ne voit jamais. Les appareils du réseau ouvrent son adresse dans leur navigateur, sans clé API. En kiosque, un poste maître ouvre une session avec sa clé et les postes invités la rejoignent avec un code.
+Un poste du réseau (PC, Raspberry Pi, etc.) sert tout l'établissement : les appareils du réseau ouvrent son adresse dans leur navigateur. Il garde une clé API commune, que la page ne voit jamais, ou, en mode kiosque, demande un accès par clé individuelle : le poste maître ouvre une session avec sa clé et les postes invités la rejoignent avec un code.
 
 Autres usages : sur [clé USB](CLE-USB.md) ou [en ligne](EN-LIGNE.md).
 
