@@ -363,20 +363,57 @@ function afficherHistorique() {
     const discussions = conversations.filter(c => !Albert.estProjet(c));
     const trouvees = filtrerConversations(discussions, $('recherche-historique').value);
     $('liste-historique').replaceChildren(...trouvees.map(ligneHistorique));
-    $('recherche-historique').hidden = discussions.length === 0;
     $('historique-vide').hidden = trouvees.length > 0;
     $('historique-vide').textContent = t(discussions.length > 0 ? 'historique.aucune' : 'historique.vide');
     const documents = conversations.filter(c => Albert.estProjet(c));
     const documentsTrouves = filtrerConversations(documents, $('recherche-projets').value);
     $('liste-projets').replaceChildren(...documentsTrouves.map(ligneHistorique));
-    $('recherche-projets').hidden = documents.length === 0;
     $('projets-vide').hidden = documents.length === 0 || documentsTrouves.length > 0;
+    /* Liste vide : rien à chercher. */
+    for (const [nom, liste] of [['historique', discussions], ['projets', documents]]) {
+        $('loupe-' + nom).hidden = liste.length === 0;
+        if (!liste.length && !$('recherche-' + nom).hidden) {
+            montrerRecherche(nom, false);
+        }
+    }
+}
+
+/**
+ * Montre ou cache le champ de recherche d'une liste du menu ; caché, il est vidé et la liste revient entière.
+ *
+ * @param {string} nom - "historique" (discussions) ou "projets" (documents).
+ * @param {boolean} montrer - true pour montrer le champ.
+ */
+function montrerRecherche(nom, montrer) {
+    const champ = $('recherche-' + nom);
+    champ.hidden = !montrer;
+    $('loupe-' + nom).setAttribute('aria-expanded', String(montrer));
+    if (!montrer) {
+        champ.value = '';
+        afficherHistorique();
+    }
 }
 
 /* Sauté sous Node. */
 if (typeof document !== 'undefined') {
-    $('recherche-historique').addEventListener('input', afficherHistorique);
-    $('recherche-projets').addEventListener('input', afficherHistorique);
+    for (const nom of ['historique', 'projets']) {
+        const champ = $('recherche-' + nom);
+        champ.addEventListener('input', afficherHistorique);
+        champ.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') {
+                /* Sinon Échap fermerait aussi le menu. */
+                e.preventDefault();
+                montrerRecherche(nom, false);
+                $('loupe-' + nom).focus();
+            }
+        });
+        $('loupe-' + nom).addEventListener('click', () => {
+            montrerRecherche(nom, champ.hidden);
+            if (!champ.hidden) {
+                champ.focus();
+            }
+        });
+    }
 }
 
 /**
