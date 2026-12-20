@@ -8,7 +8,7 @@
 ![Windows](badges/windows.svg)
 ![macOS](badges/macos.svg)
 
-Chatbot minimal pour [Albert](https://ia.numerique.gouv.fr/outils-ia/albert-api/), l'IA de l'État portée par la DINUM.
+Chatbot pour [Albert](https://ia.numerique.gouv.fr/outils-ia/albert-api/), l'IA de l'État portée par la DINUM, destiné aux agents publics et à l'éducation. Sur une clé USB, il démarre sans installation. Ses outils calculent, lisent les tableurs et cherchent sur le web et dans les données de l'État ; des compétences ajoutées à la bibliothèque lui donnent vos règles.
 
 > [!IMPORTANT]
 > **Utilisez Albert Go en ligne** → [obook.github.io/albert-go](https://obook.github.io/albert-go/)
