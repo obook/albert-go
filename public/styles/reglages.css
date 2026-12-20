@@ -187,7 +187,7 @@ label.interrupteur {
 }
 /* Liens de la couleur du texte, le soulignement suffit à les repérer. */
 .info a, .info a:hover { color: inherit; text-decoration: underline; }
-.usages { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+.usages { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.75rem; }
 /* Plus précis que .info a:hover, sinon le texte des boutons prend la couleur du texte. */
 .info .usages a, .info .usages a:hover { color: var(--sur-accent); text-decoration: none; }
 .usages a { display: inline-flex; align-items: center; gap: 0.5rem; }
