@@ -210,3 +210,25 @@ test("iPad (WebKit) : la recherche de Composition filtre les documents", async (
     await page.click('#ouvrir-menu');
     assert.strictEqual((await titres()).length, 2);
 });
+
+test("iPad (WebKit) : la discussion ou le document ouvert est marqué dans sa liste", async (t) => {
+    const { page } = await lancer(t, [{ contenu: 'Oui.', fin: 'stop' }, { contenu: '# Salon', fin: 'stop' }, { contenu: '# Volcans', fin: 'stop' }]);
+    const marques = () => page.evaluate(() => [...document.querySelectorAll('.liste-historique [aria-current]')].map(b => b.textContent));
+    await demander(page, 'Une question');
+    assert.deepStrictEqual(await marques(), ['Une question']);
+    await page.evaluate(() => choisirOutil('projet'));
+    /* Document neuf, pas encore enregistré : rien n'est marqué. */
+    assert.deepStrictEqual(await marques(), []);
+    await demander(page, 'Compte rendu du salon');
+    await page.evaluate(() => $('nouveau-projet').click());
+    await demander(page, 'Exposé');
+    assert.deepStrictEqual(await marques(), ['Exposé']);
+    await page.click('#ouvrir-menu');
+    await page.click('#menu-projets > summary');
+    await page.click('#liste-projets >> text=Compte rendu du salon');
+    assert.deepStrictEqual(await marques(), ['Compte rendu du salon']);
+    /* La recherche refait la liste : la marque reste. */
+    await page.click('#ouvrir-menu');
+    await page.fill('#recherche-projets', 'salon');
+    assert.deepStrictEqual(await marques(), ['Compte rendu du salon']);
+});

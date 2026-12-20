@@ -316,7 +316,7 @@ colonne au-delà du volet et décale tout le menu vers la droite. */
 /* Retiré le 21/11/2026 : essai sans fond, la couleur du texte suffit.
 .entree[aria-current="true"] { background: var(--accent-clair); color: var(--accent); }
 */
-.entree[aria-current="true"] { color: var(--accent); }
+.entree[aria-current="true"], .titre-conversation[aria-current="true"] { color: var(--accent); }
 /* minmax(0, 1fr), comme .volet-contenu : sinon la liste des discussions dépasse du volet. */
 .outils { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
 summary.entree { list-style: none; }

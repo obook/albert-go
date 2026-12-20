@@ -130,6 +130,7 @@ function sauverConversation() {
  * Suit la conversation ouverte : titre de l'en-tête sur grand écran (la
  * conversation enregistrée, sinon le module) et invite de la saisie.
  * Composition garde le module : le nom du document est déjà au-dessus du fil.
+ * Dans le menu, sa ligne est marquée comme le module actif.
  */
 function afficherCourante() {
     const entree = conversations.find(c => c.id === conversationId);
@@ -139,6 +140,22 @@ function afficherCourante() {
     $('saisie').placeholder = t(commence ? 'invite.modifier' : 'invite.' + outilActuel);
     /* Document sans nom : son titre dans la liste (première source, puis première demande). */
     $('nom-projet').placeholder = entree && Albert.estProjet(entree) ? entree.titre : t('documents.nom');
+    for (const ligne of document.querySelectorAll('.liste-historique .titre-conversation')) {
+        marquerLigne(ligne);
+    }
+}
+
+/**
+ * Marque une ligne du menu si sa conversation est celle qui est ouverte.
+ *
+ * @param {HTMLButtonElement} ligne - Bouton du titre (ligneHistorique).
+ */
+function marquerLigne(ligne) {
+    if (ligne.dataset.id === conversationId) {
+        ligne.setAttribute('aria-current', 'true');
+    } else {
+        ligne.removeAttribute('aria-current');
+    }
 }
 
 /**
@@ -373,6 +390,8 @@ function ligneHistorique(entree) {
     const bouton = document.createElement('button');
     bouton.type = 'button';
     bouton.className = 'titre-conversation';
+    bouton.dataset.id = entree.id;
+    marquerLigne(bouton);
     bouton.textContent = libelle;
     bouton.title = libelle + '\n' + I18n.dateHeure(entree.date);
     bouton.addEventListener('click', () => {
