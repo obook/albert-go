@@ -1,10 +1,11 @@
     <!-- Aide d'une section du volet de droite : titre et texte posés par projet.js. -->
     <dialog id="aide" class="reglages pico" aria-labelledby="titre-aide" aria-describedby="texte-aide">
         <form method="dialog">
-            <h2 id="titre-aide"></h2>
+            <!-- autofocus sur le titre : sur un petit écran, le focus sur "Fermer" ouvrait la boîte défilée en bas. -->
+            <h2 id="titre-aide" tabindex="-1" autofocus></h2>
             <p id="texte-aide"></p>
             <div class="boutons-dialogue">
-                <button type="submit" class="bouton-principal" autofocus data-t="dialogue.fermer"></button>
+                <button type="submit" class="bouton-principal" data-t="dialogue.fermer"></button>
             </div>
         </form>
     </dialog>
