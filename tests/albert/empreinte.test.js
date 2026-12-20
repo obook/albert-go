@@ -75,6 +75,11 @@ test('petiteUnite : l\'unité, son millième sous 1, son millier au-dessus de 99
     assert.strictEqual(unite(0.9996, 'Wh', 'fr'), '1 Wh');
 });
 
+test('eau : litres par kWh, en millilitres pour une session', () => {
+    assert.ok(Math.abs(Albert.EAU_L_PAR_KWH - 5.1737) < 1e-9);
+    assert.strictEqual(Albert.petiteUnite(0.004 * Albert.EAU_L_PAR_KWH, 'L', 'fr').replace(/\s/g, ' '), '21 mL');
+});
+
 test('recharge : part d\'une recharge de téléphone, en pourcentage sous une recharge', () => {
     const avant = I18n.langue;
     /* Intl sépare nombre et unité par une espace insécable. */

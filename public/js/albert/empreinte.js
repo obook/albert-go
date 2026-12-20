@@ -59,6 +59,11 @@ Object.assign(Albert, {
     /* Énergie d'une batterie de smartphone, en Wh : 4 000 mAh à 3,85 V. */
     TELEPHONE_WH: 15,
 
+    /* Eau par kWh, qu'Albert ne donne pas. Formule d'EcoLogits avec ses valeurs pour Albert : 1,8 L/kWh
+       sur place, divisés par le PUE de 1,2 que les kWh reçus comptent déjà, et 3,6737 L/kWh pour
+       l'électricité française. Même calcul que dans PDF4Teachers. */
+    EAU_L_PAR_KWH: 1.8 / 1.2 + 3.6737,
+
     /**
      * Ajoute l'empreinte d'un appel au cumul (valeur haute si Albert donne une fourchette).
      *

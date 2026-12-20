@@ -181,7 +181,8 @@ test("iPad (WebKit) : Discussion déplie son historique, comme Composition ses d
     assert.strictEqual(depasse, 0, 'liste plus large que le volet');
     await page.click('#liste-historique .supprimer-conversation');
     await page.click('#confirmer-suppression button[value=oui]');
-    assert.strictEqual(await page.locator('#liste-historique li').count(), 0);
+    /* La boîte supprime à son événement close, après le clic. */
+    await page.waitForFunction(() => !$('liste-historique').children.length);
     assert.ok(await page.evaluate(() => $('menu').open), 'menu fermé par la suppression');
     await page.click('#nouvelle');
     assert.deepStrictEqual(await page.evaluate(() => [conversation.length, $('menu').open]), [0, false]);
@@ -231,4 +232,16 @@ test("iPad (WebKit) : la discussion ou le document ouvert est marqué dans sa li
     await page.click('#ouvrir-menu');
     await page.fill('#recherche-projets', 'salon');
     assert.deepStrictEqual(await marques(), ['Compte rendu du salon']);
+});
+
+test("iPad (WebKit) : Empreinte montre l'eau, seulement si Albert donne l'énergie", async (t) => {
+    const { page } = await lancer(t, [
+        { contenu: 'Un.', fin: 'stop' },
+        { contenu: 'Deux.', fin: 'stop', usage: { prompt_tokens: 10, completion_tokens: 5, impacts: { kWh: 0.004, kgCO2eq: 0.0002 } } }
+    ]);
+    const eau = () => page.evaluate(() => { $('ouvrir-empreinte').click(); const vue = $('empreinte-eau').checkVisibility(); $('empreinte').close(); return vue ? $('empreinte-eau').textContent : null; });
+    await demander(page, 'Bonjour');
+    assert.strictEqual(await eau(), null);
+    await demander(page, 'Encore');
+    assert.match(await eau(), /^21\smL /);
 });
