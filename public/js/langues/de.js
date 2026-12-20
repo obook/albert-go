@@ -409,7 +409,7 @@ I18n.TEXTES.de = {
     'menu.empreinte': 'Fußabdruck',
     'obtenir.titre': 'Albert Go erhalten',
     'obtenir.intro': 'Wählen Sie, wie Sie Albert Go auf Computer, Tablet oder Smartphone nutzen:',
-    'obtenir.en-ligne': 'Online: Jede Person öffnet die Seite mit ihrem eigenen API-Schlüssel.',
+    'obtenir.en-ligne': 'Online: Jede Person öffnet die Seite mit ihrem eigenen API-Schlüssel; erfordert einen externen Webserver (Pages).',
     'obtenir.intranet': 'Auf einem Intranet-Server: ein Rechner im Netzwerk, mit oder ohne API-Schlüssel.',
     'obtenir.cle-usb': 'Auf einem USB-Stick: Albert Go als Kiosk-Server ohne Installation, für KI-Schulungen und KI-Bildung in der Gruppe.',
     'obtenir.bouton.en-ligne': 'Online',

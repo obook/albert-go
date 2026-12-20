@@ -409,7 +409,7 @@ I18n.TEXTES.fr = {
     'menu.empreinte': 'Empreinte',
     'obtenir.titre': 'Obtenir Albert Go',
     'obtenir.intro': 'Choisissez comment utiliser Albert Go sur ordinateur, tablette ou téléphone :',
-    'obtenir.en-ligne': 'En ligne : chacun ouvre la page avec sa propre clé API.',
+    'obtenir.en-ligne': 'En ligne : chacun ouvre la page avec sa propre clé API, nécessite un serveur web externe (PAGES).',
     'obtenir.intranet': 'Sur un serveur intranet : un poste du réseau avec ou sans clé API.',
     'obtenir.cle-usb': 'Sur une clé USB : Albert Go en serveur kiosque sans installation, pour la formation et l\'éducation à l\'IA en groupe.',
     'obtenir.bouton.en-ligne': 'En ligne',
