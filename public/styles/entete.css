@@ -88,10 +88,7 @@
 .titre .marque { display: flex; flex-wrap: wrap; align-items: baseline; column-gap: 0.5em; }
 
 .burger { flex: none; }
-/* Retiré le 21/11/2026 : plus d'icône .icone-replier.
 .burger .icone-volet, .burger .icone-replier { display: none; }
-*/
-.burger .icone-volet { display: none; }
 
 /* Choix de la langue, à droite du titre du volet, avant le bouton de fermeture. */
 .choix-langue {
@@ -319,8 +316,9 @@ colonne au-delà du volet et décale tout le menu vers la droite. */
 /* Retiré le 21/11/2026 : essai sans fond, la couleur du texte suffit.
 .entree[aria-current="true"] { background: var(--accent-clair); color: var(--accent); }
 */
-.entree[aria-current="true"] { color: var(--accent); }
-.outils { display: grid; gap: 0.125rem; }
+.entree[aria-current="true"], .titre-conversation[aria-current="true"] { color: var(--accent); }
+/* minmax(0, 1fr), comme .volet-contenu : sinon la liste des discussions dépasse du volet. */
+.outils { display: grid; grid-template-columns: minmax(0, 1fr); gap: 0.125rem; }
 summary.entree { list-style: none; }
 summary.entree::-webkit-details-marker { display: none; }
 
@@ -358,8 +356,9 @@ input.recherche-historique {
     overflow: hidden;
     text-overflow: ellipsis;
 }
-/* "Nouveau projet" : aligné sur les lignes de la liste, qui sont en retrait. */
-.nouveau-projet { display: block; width: calc(100% - 2.5rem); margin-left: 2.5rem; }
+/* "Nouvelle discussion" et "Nouveau document" : alignés sur les lignes de la liste, qui sont en retrait. */
+.nouveau { display: flex; align-items: center; gap: 0.5rem; width: calc(100% - 2.5rem); margin-left: 2.5rem; }
+.nouveau svg { flex: none; width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 
 /* Même taille que les boutons à icône (base.css), au-delà des 24 px du RGAA 12.11. */
 .supprimer-conversation {
@@ -437,10 +436,9 @@ input.recherche-historique {
     .volet-titre, .resume { grid-column: 2; }
     .fermer-menu, .burger .icone-burger { display: none; }
     .burger .icone-volet { display: block; }
-    /* Retiré le 21/11/2026 : retour à l'icône du volet, menu ouvert comme replié.
+    /* Menu ouvert : flèche vers la gauche, symétrique de celle de la bibliothèque. */
     .volet-contenu > .burger .icone-volet { display: none; }
     .volet-contenu > .burger .icone-replier { display: block; }
-    */
     /* Masqué sans clé (afficher) : l'accueil n'a pas de conversation. */
     .titre-entete:not([hidden]) { display: block; }
     /* La marque est dans le volet, le h1 reste pour les lecteurs d'écran. */

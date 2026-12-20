@@ -16,7 +16,7 @@
 /** Outil actif : clé de Albert.OUTILS. */
 let outilActuel = lire('outil', 'discuter');
 /* Module inconnu ou retiré du menu (bouton en commentaire dans index.html) : retour à Discussion. L'historique le rouvre encore. */
-if (!Albert.OUTILS[outilActuel] || !(Albert.OUTILS[outilActuel].documents || document.querySelector('[data-outil="' + outilActuel + '"]'))) {
+if (!Albert.OUTILS[outilActuel] || !document.querySelector('[data-outil="' + outilActuel + '"]')) {
     outilActuel = 'discuter';
 }
 
@@ -143,13 +143,6 @@ function afficherLangues() {
  * Met l'interface à jour pour l'outil actif : menu, titre, invite, langues.
  */
 function afficherOutil() {
-    /* Composition n'a pas de bouton : c'est le titre de sa section qui porte la marque du module actif. */
-    const composition = $('menu-projets').querySelector('summary');
-    if (Albert.OUTILS[outilActuel].documents) {
-        composition.setAttribute('aria-current', 'true');
-    } else {
-        composition.removeAttribute('aria-current');
-    }
     for (const bouton of document.querySelectorAll('[data-outil]')) {
         if (bouton.dataset.outil === outilActuel) {
             bouton.setAttribute('aria-current', 'true');

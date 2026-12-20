@@ -44,7 +44,6 @@ I18n.TEXTES.de = {
     'kiosque.deconnexion': 'Sitzung verlassen',
     'kiosque.fin': 'Sitzung endet um {heure}',
     'kiosque.terminee': 'Die Sitzung ist beendet.',
-    'menu.historique': 'Gesprächsverlauf',
     'menu.reglages': 'Einstellungen',
     'menu.partager': 'Teilen',
     'menu.apropos': 'Über',
@@ -117,8 +116,9 @@ I18n.TEXTES.de = {
     */
     'documents.place-libre': 'Frei',
     'documents.place': '{libre} %',
-    'menu.projets': 'Textwerkstatt',
     'projets.nouveau': 'Neues Dokument',
+    'projets.rechercher': 'Dokument suchen',
+    'projets.aucun': 'Kein Dokument gefunden.',
     'projets.supprimer-aria': 'Dokument löschen: {titre}',
     'confirmer-suppression.projet': 'Dieses Dokument löschen? Seine Quellen bleiben in der Bibliothek.',
     'documents.nom': 'Name des Dokuments',

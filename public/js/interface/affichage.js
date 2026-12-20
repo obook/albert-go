@@ -79,7 +79,7 @@ function afficher() {
     $('chat').hidden = !connecte || redaction;
     $('saisie-zone').hidden = !connecte || redaction;
     $('redaction').hidden = !connecte || !redaction;
-    for (const id of ['ouvrir-reglages', 'nouvelle', 'resume-reglages', 'trait-outils', 'menu-outils', 'menu-projets', 'trait-historique', 'menu-historique', 'titre-entete']) {
+    for (const id of ['ouvrir-reglages', 'resume-reglages', 'trait-outils', 'menu-outils', 'menu-projets', 'menu-historique', 'titre-entete']) {
         $(id).hidden = !connecte;
     }
     /* Clé de l'utilisateur : en ligne seulement. */

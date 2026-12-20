@@ -130,6 +130,7 @@ function sauverConversation() {
  * Suit la conversation ouverte : titre de l'en-tête sur grand écran (la
  * conversation enregistrée, sinon le module) et invite de la saisie.
  * Composition garde le module : le nom du document est déjà au-dessus du fil.
+ * Dans le menu, sa ligne est marquée comme le module actif.
  */
 function afficherCourante() {
     const entree = conversations.find(c => c.id === conversationId);
@@ -139,6 +140,22 @@ function afficherCourante() {
     $('saisie').placeholder = t(commence ? 'invite.modifier' : 'invite.' + outilActuel);
     /* Document sans nom : son titre dans la liste (première source, puis première demande). */
     $('nom-projet').placeholder = entree && Albert.estProjet(entree) ? entree.titre : t('documents.nom');
+    for (const ligne of document.querySelectorAll('.liste-historique .titre-conversation')) {
+        marquerLigne(ligne);
+    }
+}
+
+/**
+ * Marque une ligne du menu si sa conversation est celle qui est ouverte.
+ *
+ * @param {HTMLButtonElement} ligne - Bouton du titre (ligneHistorique).
+ */
+function marquerLigne(ligne) {
+    if (ligne.dataset.id === conversationId) {
+        ligne.setAttribute('aria-current', 'true');
+    } else {
+        ligne.removeAttribute('aria-current');
+    }
 }
 
 /**
@@ -324,7 +341,7 @@ function sansAccents(texte) {
 }
 
 /**
- * Conversations dont le titre ou un message contient le texte cherché.
+ * Conversations dont le titre, le nom ou un message contient le texte cherché.
  *
  * @param {Object[]} liste - Conversations enregistrées.
  * @param {string} texte - Texte saisi dans la recherche.
@@ -335,27 +352,31 @@ function filtrerConversations(liste, texte) {
     if (!cherche) {
         return liste;
     }
-    return liste.filter(c => [c.titre, ...c.messages.map(m => m.affiche || m.content)]
+    return liste.filter(c => [c.titre, c.nom, ...c.messages.map(m => m.affiche || m.content)]
         .some(x => typeof x === 'string' && sansAccents(x).includes(cherche)));
 }
 
 /**
- * Remplit la liste des conversations dans le menu, filtrée par la recherche.
+ * Remplit les listes du menu, discussions et documents, chacune filtrée par sa recherche.
  */
 function afficherHistorique() {
-    /* Les projets ont leur propre liste, sans recherche : ils sont dix au plus. */
     const discussions = conversations.filter(c => !Albert.estProjet(c));
     const trouvees = filtrerConversations(discussions, $('recherche-historique').value);
     $('liste-historique').replaceChildren(...trouvees.map(ligneHistorique));
     $('recherche-historique').hidden = discussions.length === 0;
     $('historique-vide').hidden = trouvees.length > 0;
     $('historique-vide').textContent = t(discussions.length > 0 ? 'historique.aucune' : 'historique.vide');
-    $('liste-projets').replaceChildren(...conversations.filter(c => Albert.estProjet(c)).map(ligneHistorique));
+    const documents = conversations.filter(c => Albert.estProjet(c));
+    const documentsTrouves = filtrerConversations(documents, $('recherche-projets').value);
+    $('liste-projets').replaceChildren(...documentsTrouves.map(ligneHistorique));
+    $('recherche-projets').hidden = documents.length === 0;
+    $('projets-vide').hidden = documents.length === 0 || documentsTrouves.length > 0;
 }
 
 /* Sauté sous Node. */
 if (typeof document !== 'undefined') {
     $('recherche-historique').addEventListener('input', afficherHistorique);
+    $('recherche-projets').addEventListener('input', afficherHistorique);
 }
 
 /**
@@ -369,6 +390,8 @@ function ligneHistorique(entree) {
     const bouton = document.createElement('button');
     bouton.type = 'button';
     bouton.className = 'titre-conversation';
+    bouton.dataset.id = entree.id;
+    marquerLigne(bouton);
     bouton.textContent = libelle;
     bouton.title = libelle + '\n' + I18n.dateHeure(entree.date);
     bouton.addEventListener('click', () => {
