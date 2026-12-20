@@ -94,10 +94,11 @@ async function consigne(outil, champ = 'consigne', tailles = null) {
     }
     /* Le modèle ne connaît ni la date, ni l'heure, ni son propre nom. Dans
        un module à fil, le Calendrier donne la date et l'heure : leur icône
-       sous la réponse prouve qu'elles viennent de l'appareil. Ailleurs, ou
-       Calendrier désactivé, elles partent avec la consigne. */
+       sous la réponse prouve qu'elles viennent de l'appareil. Ailleurs, elles
+       partent avec la consigne. Calendrier désactivé, le modèle ne les a pas
+       (demande du 21/12/2026). */
     const contexte = [];
-    if (!Albert.OUTILS[outil].fil || !reglages.calendrier) {
+    if (reglages.calendrier && !Albert.OUTILS[outil].fil) {
         contexte.push(t('consigne.date', Calendrier.maintenant(I18n.langue)));
     }
     const modele = modeleActuel();

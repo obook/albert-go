@@ -65,6 +65,13 @@ test("iPad (WebKit) : chaque compétence activée part avec la consigne, et plus
     assert.match(await page.evaluate(() => consigne('projet')), /No repetition/);
     await page.evaluate(() => $('sans-redite').click());
     assert.doesNotMatch(await page.evaluate(() => consigne('projet')), /No repetition/);
+    /* Date et heure : avec Calendrier, dans la consigne d'un module sans fil (l'outil les donne ailleurs) ; sans Calendrier, nulle part. */
+    await page.evaluate(() => { reglages.calendrier = true; });
+    assert.match(await page.evaluate(() => consigne('reformuler')), /Today is/);
+    assert.doesNotMatch(await page.evaluate(() => consigne('discuter')), /Today is/);
+    await page.evaluate(() => { reglages.calendrier = false; });
+    assert.doesNotMatch(await page.evaluate(() => consigne('reformuler')), /Today is/);
+    assert.doesNotMatch(await page.evaluate(() => consigne('discuter')), /Today is/);
 });
 
 test("iPad (WebKit) : Discussion régénère une réponse, modifie la question et passe d'une version à l'autre", async (t) => {
