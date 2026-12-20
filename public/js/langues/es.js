@@ -408,7 +408,7 @@ I18n.TEXTES.es = {
     'info.appels.pluriel': 'llamadas',
     'menu.empreinte': 'Huella',
     'obtenir.titre': 'Obtener Albert Go',
-    'obtenir.intro': 'Elija cómo usar Albert Go en ordenador, tableta o teléfono:',
+    'obtenir.intro': 'Elija cómo usarlo en ordenador, tableta o teléfono:',
     'obtenir.en-ligne': 'En línea: cada persona abre la página con su propia clave API; requiere un servidor web externo (Pages).',
     'obtenir.intranet': 'En un servidor de intranet: un equipo de la red, con o sin clave API.',
     'obtenir.cle-usb': 'En una memoria USB: Albert Go arranca sin instalación como servidor quiosco; una sola clave API basta para todo un grupo en la formación y la educación en IA.',

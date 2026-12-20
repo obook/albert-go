@@ -408,7 +408,7 @@ I18n.TEXTES.en = {
     'info.appels.pluriel': 'calls',
     'menu.empreinte': 'Footprint',
     'obtenir.titre': 'Get Albert Go',
-    'obtenir.intro': 'Choose how to use Albert Go on a computer, tablet or phone:',
+    'obtenir.intro': 'Choose how to use it on a computer, tablet or phone:',
     'obtenir.en-ligne': 'Online: everyone opens the page with their own API key; requires an external web server (Pages).',
     'obtenir.intranet': 'On an intranet server: a computer on the network, with or without an API key.',
     'obtenir.cle-usb': 'On a USB stick: Albert Go starts as a kiosk server with no installation; a single API key covers a whole group for AI training and education.',
