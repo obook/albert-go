@@ -411,7 +411,7 @@ I18n.TEXTES.en = {
     'obtenir.intro': 'Choose how to use Albert Go on a computer, tablet or phone:',
     'obtenir.en-ligne': 'Online: everyone opens the page with their own API key; requires an external web server (Pages).',
     'obtenir.intranet': 'On an intranet server: a computer on the network, with or without an API key.',
-    'obtenir.cle-usb': 'On a USB stick: Albert Go as a kiosk server, ready in a flash with no installation, for group AI training and education.',
+    'obtenir.cle-usb': 'On a USB stick: Albert Go starts as a kiosk server with no installation; a single API key covers a whole group for AI training and education.',
     'obtenir.bouton.en-ligne': 'Online',
     'obtenir.bouton.intranet': 'Intranet',
     'obtenir.bouton.cle-usb': 'USB stick',
