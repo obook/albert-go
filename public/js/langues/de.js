@@ -411,7 +411,7 @@ I18n.TEXTES.de = {
     'obtenir.intro': 'Wählen Sie, wie Sie es auf Computer, Tablet oder Smartphone nutzen:',
     'obtenir.en-ligne': 'Online: Jede Person öffnet die Seite mit ihrem eigenen API-Schlüssel; erfordert einen externen Webserver (Pages).',
     'obtenir.intranet': 'Auf einem Intranet-Server: ein Rechner im Netzwerk, mit oder ohne API-Schlüssel.',
-    'obtenir.cle-usb': 'Auf einem USB-Stick: Albert Go startet ohne Installation als Kiosk-Server; ein einziger API-Schlüssel reicht, damit eine ganze Gruppe sofort mit KI lernen kann.',
+    'obtenir.cle-usb': 'Auf einem USB-Stick: Albert Go startet ohne Installation im Kiosk-Modus; ein einziger API-Schlüssel reicht, damit eine ganze Gruppe sofort mit KI lernen kann.',
     'obtenir.bouton.en-ligne': 'Online',
     'obtenir.bouton.intranet': 'Intranet',
     'obtenir.bouton.cle-usb': 'USB-Stick',

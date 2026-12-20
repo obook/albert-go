@@ -27,7 +27,7 @@ Chatbot minimal pour [Albert](https://ia.numerique.gouv.fr/outils-ia/albert-api/
 <a href="docs/INTRANET.md"><img src="media/bouton-intranet.svg" alt="Serveur intranet : pour un établissement"></a>
 </p>
 
-- Clé USB : Albert Go démarre sans installation en serveur kiosque ; une seule clé API suffit à tout un groupe pour se former à l'IA sans attendre.
+- Clé USB : Albert Go démarre sans installation en mode kiosque ; une seule clé API suffit à tout un groupe pour se former à l'IA sans attendre.
 - En ligne : chacun ouvre la page avec sa propre clé API, nécessite un serveur web externe (PAGES).
 - Serveur intranet : un poste du réseau avec ou sans clé API.
 
