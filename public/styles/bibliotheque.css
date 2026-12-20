@@ -143,6 +143,8 @@
         background: var(--fond-volet);
     }
     .volet-droit:not([open]) { transform: none; }
+    /* Colonne ouverte : le bouton de l'en-tête s'efface, la flèche du volet la replie (comme le burger du menu). */
+    body:has(> .volet-droit[open]) #ouvrir-bibliotheque { display: none; }
     /* Retiré le 21/11/2026 : en colonne, seul le bouton de l'en-tête la repliait ; sa flèche vers la droite le fait aussi.
     .fermer-bibliotheque { display: none; }
     .section-volet > .aide { right: 0; }
