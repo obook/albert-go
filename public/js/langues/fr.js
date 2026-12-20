@@ -410,7 +410,7 @@ I18n.TEXTES.fr = {
     'obtenir.titre': 'Obtenir Albert Go',
     'obtenir.intro': 'Choisissez comment l\'utiliser sur ordinateur, tablette ou téléphone :',
     'obtenir.en-ligne': 'En ligne : rien à installer ni à héberger ; chacun ouvre la page avec sa propre clé API, que son navigateur garde, sur un site externe (GitHub Pages ou ForgeÉdu).',
-    'obtenir.intranet': 'Sur un serveur intranet : un poste du réseau (Raspberry Pi, Ubuntu) sert tout l\'établissement ; il garde une clé API commune ou, en mode kiosque, n\'en enregistre aucune.',
+    'obtenir.intranet': 'Sur un serveur intranet : un poste du réseau (PC, Raspberry Pi, etc.) sert tout l\'établissement ; il garde une clé API commune ou, en mode kiosque, demande un accès par clé individuelle.',
     'obtenir.cle-usb': 'Sur une clé USB : Albert Go démarre sans installation en mode kiosque ; une seule clé API suffit à tout un groupe pour se former à l\'IA sans attendre.',
     'obtenir.bouton.en-ligne': 'En ligne',
     'obtenir.bouton.intranet': 'Intranet',

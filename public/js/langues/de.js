@@ -410,7 +410,7 @@ I18n.TEXTES.de = {
     'obtenir.titre': 'Albert Go erhalten',
     'obtenir.intro': 'Wählen Sie, wie Sie es auf Computer, Tablet oder Smartphone nutzen:',
     'obtenir.en-ligne': 'Online: nichts zu installieren oder zu hosten; jede Person öffnet die Seite mit ihrem eigenen API-Schlüssel, den ihr Browser verwahrt, auf einer externen Website (GitHub Pages oder ForgeÉdu).',
-    'obtenir.intranet': 'Auf einem Intranet-Server: Ein Rechner im Netzwerk (Raspberry Pi, Ubuntu) bedient die ganze Einrichtung; er verwahrt einen gemeinsamen API-Schlüssel oder, im Kiosk-Modus, gar keinen.',
+    'obtenir.intranet': 'Auf einem Intranet-Server: Ein Rechner im Netzwerk (PC, Raspberry Pi usw.) bedient die ganze Einrichtung; er verwahrt einen gemeinsamen API-Schlüssel oder verlangt im Kiosk-Modus einen Zugang mit individuellem Schlüssel.',
     'obtenir.cle-usb': 'Auf einem USB-Stick: Albert Go startet ohne Installation im Kiosk-Modus; ein einziger API-Schlüssel reicht, damit eine ganze Gruppe sofort mit KI lernen kann.',
     'obtenir.bouton.en-ligne': 'Online',
     'obtenir.bouton.intranet': 'Intranet',
