@@ -193,7 +193,7 @@ I18n.TEXTES.es = {
     'langue.la': 'Latín',
 
     /* Pantalla de la clave. */
-    'cle.intro': 'La IA del Estado francés para charlar, corregir, reformular, traducir y redactar. Acceso reservado a los agentes públicos.',
+    'cle.intro': 'La IA del Estado francés para charlar, corregir, reformular, traducir y redactar.<br>Acceso reservado a los agentes públicos.',
     'cle.etape-acces': '¿Todavía sin clave?',
     'cle.etape-saisie': 'Tengo una clave',
     'cle.exemple': 'sk-...',

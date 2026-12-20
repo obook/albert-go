@@ -193,7 +193,7 @@ I18n.TEXTES.en = {
     'langue.la': 'Latin',
 
     /* Key screen. */
-    'cle.intro': 'The French State AI to chat, correct, rephrase, translate and write. Access reserved for public servants.',
+    'cle.intro': 'The French State AI to chat, correct, rephrase, translate and write.<br>Access reserved for public servants.',
     'cle.etape-acces': 'No key yet?',
     'cle.etape-saisie': 'I have a key',
     'cle.exemple': 'sk-...',
