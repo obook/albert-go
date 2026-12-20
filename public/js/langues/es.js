@@ -409,7 +409,7 @@ I18n.TEXTES.es = {
     'menu.empreinte': 'Huella',
     'obtenir.titre': 'Obtener Albert Go',
     'obtenir.intro': 'Elija cómo usarlo en ordenador, tableta o teléfono:',
-    'obtenir.en-ligne': 'En línea: cada persona abre la página con su propia clave API; requiere un servidor web externo (Pages).',
+    'obtenir.en-ligne': 'En línea: nada que instalar ni alojar; cada persona abre la página con su propia clave API, que guarda su navegador, en un sitio externo (GitHub Pages o ForgeÉdu).',
     'obtenir.intranet': 'En un servidor de intranet: un equipo de la red, con o sin clave API.',
     'obtenir.cle-usb': 'En una memoria USB: Albert Go arranca sin instalación en modo quiosco; una sola clave API basta para que todo un grupo se forme en IA sin esperar.',
     'obtenir.bouton.en-ligne': 'En línea',
