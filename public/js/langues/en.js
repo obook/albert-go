@@ -410,7 +410,7 @@ I18n.TEXTES.en = {
     'obtenir.titre': 'Get Albert Go',
     'obtenir.intro': 'Choose how to use it on a computer, tablet or phone:',
     'obtenir.en-ligne': 'Online: nothing to install or host; everyone opens the page with their own API key, kept by their browser, on an external site (GitHub Pages or ForgeÉdu).',
-    'obtenir.intranet': 'On an intranet server: a computer on the network, with or without an API key.',
+    'obtenir.intranet': 'On an intranet server: a computer on the network (Raspberry Pi, Ubuntu) serves the whole school or office; it keeps a shared API key or, in kiosk mode, stores none.',
     'obtenir.cle-usb': 'On a USB stick: Albert Go starts in kiosk mode with no installation; a single API key lets a whole group start learning about AI right away.',
     'obtenir.bouton.en-ligne': 'Online',
     'obtenir.bouton.intranet': 'Intranet',
