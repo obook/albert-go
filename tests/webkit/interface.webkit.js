@@ -49,7 +49,9 @@ test("Grand écran (WebKit) : le menu s'ouvre au lancement et reste ouvert aprè
     const colonne = await page.locator('#bibliotheque').boundingBox();
     await page.mouse.click(colonne.x + colonne.width / 2, colonne.y + colonne.height - 40);
     assert.ok(await page.evaluate(() => $('bibliotheque').open), 'bibliothèque repliée par un clic dans son vide');
-    await page.click('#ouvrir-bibliotheque');
+    /* Ouverte, le bouton de l'en-tête s'efface : sa flèche la replie. */
+    assert.ok(!await page.isVisible('#ouvrir-bibliotheque'), 'bouton de l\'en-tête visible sur la colonne ouverte');
+    await page.click('.fermer-bibliotheque');
     /* Seul son bouton le replie : ni une nouvelle discussion, ni un module, ni Composition, ni Réglages. */
     for (const choix of ['#nouvelle', '#nouveau-projet', '[data-outil="discuter"]', '#ouvrir-reglages']) {
         /* Clic par script : le groupe des modules reste masqué tant qu'il n'y en a qu'un. */
