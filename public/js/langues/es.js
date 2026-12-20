@@ -279,7 +279,7 @@ I18n.TEXTES.es = {
     'reglages.carte-reponse': 'IA',
     'reglages.carte-application': 'Aplicación',
     'reglages.competences': 'Reglas de escritura',
-    'reglages.aide-competences': 'La IA las sigue en cada respuesta.',
+    'reglages.aide-competences': 'Las competencias que la IA sigue en cada respuesta.',
     'reglages.ecriture-soignee': 'Escritura cuidada',
     'reglages.aide-ecriture-soignee': 'Ortografía, puntuación y números según las reglas del español.',
     'reglages.style-direct': 'Estilo directo',

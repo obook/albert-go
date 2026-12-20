@@ -279,7 +279,7 @@ I18n.TEXTES.de = {
     'reglages.carte-reponse': 'KI',
     'reglages.carte-application': 'App',
     'reglages.competences': 'Schreibregeln',
-    'reglages.aide-competences': 'Die KI befolgt sie bei jeder Antwort.',
+    'reglages.aide-competences': 'Die Kompetenzen, die die KI bei jeder Antwort befolgt.',
     'reglages.ecriture-soignee': 'Sorgfältiges Schreiben',
     'reglages.aide-ecriture-soignee': 'Rechtschreibung, Zeichensetzung und Zahlen nach deutschen Regeln.',
     'reglages.style-direct': 'Klarer Stil',
