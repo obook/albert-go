@@ -341,5 +341,5 @@ n'avaient pas la même largeur. Le préfixe .pico passe devant son sélecteur. *
 .temperature output { font-weight: 700; }
 /* Sans valeur affichée à droite (top-k), le second repère va jusqu'au bord. */
 .temperature span:last-child { grid-column: 2 / -1; }
-/* Titre d'aide : il reçoit le focus à l'ouverture (aide.html), sans cadre. */
-#titre-aide:focus { outline: none; }
+/* Titre d'une boîte de texte : il reçoit le focus à l'ouverture (aide.html), sans cadre. */
+.reglages h2:focus { outline: none; }

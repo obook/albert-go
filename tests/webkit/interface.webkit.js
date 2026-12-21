@@ -266,3 +266,16 @@ test("iPad (WebKit) : Empreinte montre l'eau, seulement si Albert donne l'énerg
     await demander(page, 'Encore');
     assert.match(await eau(), /^21\smL /);
 });
+
+test("iPad (WebKit) : une boîte de texte s'ouvre sur son titre, pas défilée jusqu'à un bouton", async (t) => {
+    const { page } = await lancer(t, []);
+    for (const boite of ['aide', 'guide', 'empreinte', 'obtenir']) {
+        /* Le focus est vérifié, pas le défilement : ce WebKit ne défile pas jusqu'au bouton, Chrome si. */
+        assert.strictEqual(await page.evaluate((boite) => {
+            $(boite).showModal();
+            const focus = document.activeElement.id;
+            $(boite).close();
+            return focus;
+        }, boite), 'titre-' + boite);
+    }
+});
