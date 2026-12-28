@@ -301,7 +301,7 @@ function ajouterAttente(demande = '') {
         } else if (secondes >= 60) {
             message = t('attente.longue');
         } else if (secondes >= 20) {
-            message = t('attente.lente');
+            message = t(Albert.choixModele() ? 'attente.lente-choix' : 'attente.lente');
         }
         /* Réécrire le même texte chaque seconde ferait répéter le lecteur d'écran. */
         if (palier.textContent !== message) {

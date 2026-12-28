@@ -238,15 +238,19 @@ Object.assign(Albert, {
     async vecteurs(textes, annulation) {
         const resultat = [];
         for (let i = 0; i < textes.length; i += this.LOT_VECTEURS) {
+            const requete = { model: this.MODELE_VECTEURS, input: textes.slice(i, i + this.LOT_VECTEURS) };
+            const signal = AbortSignal.any([annulation, AbortSignal.timeout(this.DELAI_MS)]);
             const res = await fetch(this.BASE + '/embeddings', {
                 method: 'POST',
                 headers: this.entetes({ 'Content-Type': 'application/json' }),
-                body: JSON.stringify({ model: this.MODELE_VECTEURS, input: textes.slice(i, i + this.LOT_VECTEURS) }),
-                signal: AbortSignal.any([annulation, AbortSignal.timeout(this.DELAI_MS)])
+                body: JSON.stringify(requete),
+                signal: signal
+            }).catch((err) => {
+                throw signal.aborted ? this.erreurAbandon(signal, requete) : err;
             });
             const corps = await res.json().catch(() => null);
             if (!res.ok) {
-                throw new Error(this.messageErreur(res.status, corps));
+                throw this.erreurModele(res.status, corps, requete) || new Error(this.messageErreur(res.status, corps));
             }
             if (!corps || !Array.isArray(corps.data)) {
                 throw new Error(t('erreur.reponse-illisible'));
