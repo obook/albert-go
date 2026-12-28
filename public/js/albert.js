@@ -196,6 +196,7 @@ const Albert = {
                 relaisRepond = true;
             }, () => sonde.abort(new Error(this.texte('erreur.relais-hs'))));
         }, this.SONDE_MS) : null;
+        const signal = AbortSignal.any([annulation, sonde.signal, AbortSignal.timeout(this.DELAI_MS)]);
         let res, corps;
         const debut = Date.now();
         try {
@@ -204,19 +205,23 @@ const Albert = {
                 headers: this.entetes({ 'Content-Type': 'application/json' }),
                 /* body: JSON.stringify(this.plafonnee(requete)), */
                 body: JSON.stringify(requete),
-                signal: AbortSignal.any([annulation, sonde.signal, AbortSignal.timeout(this.DELAI_MS)])
+                signal: signal
             });
             corps = await res.json().catch(() => null);
         } catch (err) {
-            throw this.erreurAppel(err, Date.now() - debut, relaisRepond);
+            throw signal.aborted ? this.erreurAbandon(signal, requete) : this.erreurAppel(err, Date.now() - debut, relaisRepond, requete);
         } finally {
             clearTimeout(minuterie);
         }
-        /* Sonde échouée pendant la lecture du corps, avalée par le catch du json. */
-        if (sonde.signal.aborted) {
-            throw sonde.signal.reason;
+        /* Abandon pendant la lecture du corps, avalé par le catch du json. */
+        if (signal.aborted) {
+            throw this.erreurAbandon(signal, requete);
         }
         if (!res.ok) {
+            const indisponible = this.erreurModele(res.status, corps, requete);
+            if (indisponible) {
+                throw indisponible;
+            }
             const erreur = new Error(this.messageErreur(res.status, corps));
             erreur.status = res.status;
             throw erreur;
@@ -247,15 +252,16 @@ const Albert = {
      *
      * @param {Error} err - Erreur de fetch.
      * @param {number} duree - Temps écoulé depuis l'envoi, en millisecondes.
-     * @param {boolean} [relaisRepond] - true si /stats a répondu pendant l'attente.
+     * @param {boolean} relaisRepond - true si /stats a répondu pendant l'attente.
+     * @param {Object} requete - Corps envoyé à Albert, pour nommer le modèle.
      * @returns {Error} L'erreur d'origine, ou une erreur "coupure" avec son message.
      */
-    erreurAppel(err, duree, relaisRepond = false) {
+    erreurAppel(err, duree, relaisRepond, requete) {
         const coupee = duree >= this.COUPURE_RELAIS_MS || relaisRepond;
         if (!this.EN_LIGNE || !(err instanceof TypeError) || !coupee) {
             return err;
         }
-        const coupure = new Error(t('erreur.relais-coupure', { secondes: Math.round(duree / 1000) }));
+        const coupure = this.erreurDelai(requete);
         coupure.name = 'CoupureRelais';
         return coupure;
     },
@@ -464,4 +470,5 @@ if (typeof module !== 'undefined') {
     require('./albert/passages.js');
     require('./albert/reponses.js');
     require('./albert/mesure.js');
+    require('./albert/panne.js');
 }

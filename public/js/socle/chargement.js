@@ -53,6 +53,7 @@ const SCRIPTS = [
     'js/albert/passages.js',
     'js/albert/reponses.js',
     'js/albert/mesure.js',
+    'js/albert/panne.js',
     /* Avant stockage.js : le réglage cx part de Recherche.CX. */
     'js/tools/calcul/calcul.js',
     'js/tools/calcul/formel.js',

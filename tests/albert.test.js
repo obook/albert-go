@@ -250,7 +250,7 @@ test('repondre en ligne : un échec réseau après 55 s est la coupure du relais
     try {
         await assert.rejects(Albert.repondre({ model: 'm', messages: [] }, new AbortController().signal), (err) => {
             assert.strictEqual(err.name, 'CoupureRelais');
-            assert.match(err.message, /^Le relais a coupé la réponse au bout de 61 s/);
+            assert.match(err.message, /^Le modèle m n'a pas répondu à temps\./);
             return true;
         });
         /* Échec rapide : le réseau, l'erreur reste une TypeError. */
@@ -278,9 +278,10 @@ test('erreurAppel : relais vivant pendant l\'attente, l\'échec à 30 s est auss
     Albert.EN_LIGNE = true;
     try {
         const reseau = new TypeError('Load failed');
-        assert.strictEqual(Albert.erreurAppel(reseau, 30000, true).name, 'CoupureRelais');
-        assert.match(Albert.erreurAppel(reseau, 30000, true).message, /au bout de 30 s/);
-        assert.strictEqual(Albert.erreurAppel(reseau, 30000, false), reseau);
+        const requete = { model: 'openweight-large' };
+        assert.strictEqual(Albert.erreurAppel(reseau, 30000, true, requete).name, 'CoupureRelais');
+        assert.match(Albert.erreurAppel(reseau, 30000, true, requete).message, /^Le modèle Large n'a pas répondu à temps\./);
+        assert.strictEqual(Albert.erreurAppel(reseau, 30000, false, requete), reseau);
         /* Une annulation n'est jamais une coupure. */
         const arret = new DOMException('stop', 'AbortError');
         assert.strictEqual(Albert.erreurAppel(arret, 70000, true), arret);
